@@ -1,0 +1,2745 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>초등 3D 티볼 전술 코치보드 (10인제)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 360px;
+      max-height: 620px;
+      background: #1e293b;
+      border-radius: 1rem;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #threeContainer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #drawCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      pointer-events: none;
+    }
+    #drawCanvas.drawing-active {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+    .glass-hud {
+      background: rgba(15, 23, 42, 0.80);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-inner shrink-0">
+          <i data-lucide="trophy" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">초등 3D 티볼 전술 코치보드</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">10인제 · 전원타격제</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-tight">학교스포츠클럽 초등부 공식 규칙(루간 18.29m · 11인치 공 · 잔루인정제) 3D 시뮬레이터</p>
+        </div>
+      </div>
+
+      <!-- 메인 탭 -->
+      <nav class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl" role="tablist">
+        <button id="tabBtnBoard" data-tab="board" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 text-white shadow transition flex items-center gap-1.5">
+          <i data-lucide="box" class="w-4 h-4"></i><span>3D 작전판</span>
+        </button>
+        <button id="tabBtnQuiz" data-tab="quiz" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <i data-lucide="brain" class="w-4 h-4"></i><span>생각하는 퀴즈</span>
+        </button>
+        <button id="tabBtnRules" data-tab="rules" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <i data-lucide="book-open" class="w-4 h-4"></i><span>초등 티볼 규칙북</span>
+        </button>
+              <button type="button" onclick="openRyongCreditModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700/80 flex items-center gap-1 transition" title="제작자 및 라이선스 안내">
+          <i data-lucide="info" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">안내</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4">
+
+    <!-- ===================== TAB 1: 3D 작전판 ===================== -->
+    <section id="viewBoard" class="space-y-3">
+      <!-- 상단 툴바: 카메라 시점 & 판서 도구 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-2.5 flex flex-wrap items-center justify-between gap-2">
+        <!-- 카메라 시점 프리셋 -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold text-slate-500 mr-1 flex items-center gap-1">
+            <i data-lucide="video" class="w-3.5 h-3.5 text-emerald-600"></i>시점
+          </span>
+          <button data-cam="broadcast" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition">중계 시점</button>
+          <button data-cam="batter" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">타자 시점</button>
+          <button data-cam="outfield" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">외야수 시점</button>
+          <button data-cam="firstbase" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">1루 옆 실사</button>
+          <button data-cam="top" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">탑뷰(2D)</button>
+        </div>
+
+        <!-- 판서 & 표시 옵션 -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="toolOrbit" data-tool="orbit" class="draw-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white flex items-center gap-1 transition" title="3D 화면 자유 회전">
+            <i data-lucide="move-3d" class="w-3.5 h-3.5"></i><span>3D 회전</span>
+          </button>
+          <button id="toolPen" data-tool="pen" class="draw-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1 transition" title="자유 펜 판서">
+            <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i><span>펜</span>
+          </button>
+          <button id="toolArrow" data-tool="arrow" class="draw-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1 transition" title="전술 화살표 그리기">
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i><span>화살표</span>
+          </button>
+          <button id="toolZone" data-tool="zone" class="draw-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1 transition" title="수비·타구 구역 표시">
+            <i data-lucide="circle-dashed" class="w-3.5 h-3.5"></i><span>구역</span>
+          </button>
+
+          <div class="h-5 w-px bg-slate-200 mx-0.5 hidden sm:block"></div>
+
+          <!-- 펜 색상 -->
+          <div class="flex items-center gap-1">
+            <button data-color="#facc15" class="color-btn w-5 h-5 rounded-full bg-yellow-400 ring-2 ring-offset-1 ring-slate-800" title="노랑"></button>
+            <button data-color="#ef4444" class="color-btn w-5 h-5 rounded-full bg-red-500 border border-slate-300" title="빨강"></button>
+            <button data-color="#38bdf8" class="color-btn w-5 h-5 rounded-full bg-sky-400 border border-slate-300" title="하늘"></button>
+            <button data-color="#4ade80" class="color-btn w-5 h-5 rounded-full bg-green-400 border border-slate-300" title="초록"></button>
+          </div>
+
+          <button id="btnUndoDraw" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="판서 실행취소">
+            <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="btnClearDraw" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-600 text-slate-700 transition" title="판서 지우기">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="btnToggleLabels" class="px-2 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1 transition" title="수비 포지션 표시">
+            <i data-lucide="tag" class="w-3.5 h-3.5"></i><span>포지션</span>
+          </button>
+          <button id="btnCapturePng" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm transition" title="3D 화면과 판서를 이미지로 저장">
+            <i data-lucide="camera" class="w-3.5 h-3.5"></i><span>캡처</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 메인 2컬럼 그리드: 3D 경기장 + 우측 전술 패널 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- 좌측 8컬럼: 3D 뷰포트 & 재생 컨트롤 -->
+        <div class="lg:col-span-8 space-y-3">
+          <div class="viewport-wrap shadow-lg border border-slate-300" id="viewportWrap">
+            <div id="threeContainer"></div>
+            <canvas id="drawCanvas"></canvas>
+
+            <!-- 상단 좌측 HUD: 실시간 타구/송구 높이 & 핵심 선수 -->
+            <div class="absolute top-3 left-3 z-20 flex flex-wrap gap-2 pointer-events-none">
+              <div class="glass-hud text-white rounded-xl px-3 py-2 text-xs shadow-lg">
+                <div class="flex items-center gap-2 mb-0.5">
+                  <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                  <span class="text-slate-300 font-medium">핵심 플레이</span>
+                  <span id="hudActor" class="font-extrabold text-amber-300">파랑 타자 (배팅티 스윙)</span>
+                </div>
+                <div class="flex items-center gap-3 text-[11px]">
+                  <span>공 높이: <strong id="hudBallHeight" class="text-emerald-300 text-sm">0.80m</strong></span>
+                  <span id="hudBallType" class="px-1.5 py-0.5 rounded bg-emerald-500/30 text-emerald-200 font-bold">배팅티 타격</span>
+                </div>
+              </div>
+
+              <!-- 주자 & 상황 배지 -->
+              <div class="glass-hud text-white rounded-xl px-3 py-2 text-xs shadow-lg flex flex-col justify-center">
+                <span class="text-[10px] text-slate-300">전원타격제 · 주자 상황</span>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <span id="hudSituation" class="font-extrabold text-sky-300 text-xs">주자 없음 · 타자 출발</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 상단 우측 HUD: 공식 규격 & 스코어 -->
+            <div class="absolute top-3 right-3 z-20 hidden sm:flex flex-col items-end gap-1.5 pointer-events-none">
+              <div class="glass-hud text-white rounded-xl px-3 py-1.5 text-[11px] font-semibold flex items-center gap-2">
+                <span class="text-sky-300 font-extrabold">파랑 5</span>
+                <span class="text-slate-400">:</span>
+                <span class="text-rose-300 font-extrabold">4 빨강</span>
+                <span class="text-slate-400">|</span>
+                <span class="text-amber-300">2회말 · 3이닝제</span>
+              </div>
+              <div class="glass-hud text-slate-200 rounded-lg px-2.5 py-1 text-[10px]">
+                루간 18.29m · 1루 더블 안전베이스 · 10인제
+              </div>
+            </div>
+
+            <!-- 하단 좌측: 단계 자막 배너 -->
+            <div class="absolute bottom-3 left-3 right-3 z-20 pointer-events-none flex items-end justify-between gap-2">
+              <div class="glass-hud text-white rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold max-w-xl shadow-lg">
+                <span id="hudStepBadge" class="inline-block px-1.5 py-0.5 rounded bg-emerald-500 text-white text-[10px] mr-1.5 align-middle">STEP 1</span>
+                <span id="hudStepText" class="align-middle">배팅티 위 공을 풀스윙으로 치고 배트를 안전하게 내려놓습니다!</span>
+              </div>
+              <div class="hidden md:block glass-hud text-slate-300 rounded-lg px-2.5 py-1 text-[10px]">
+                드래그: 시점 회전 · 휠: 확대/축소
+              </div>
+            </div>
+          </div>
+
+          <!-- 재생 컨트롤 바 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <button id="btnPlayPause" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                <i data-lucide="play" class="w-4 h-4"></i><span id="playPauseLabel">일시정지</span>
+              </button>
+              <button id="btnReplay" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="처음부터 다시 보기">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="flex-1 min-w-[160px] flex items-center gap-2.5">
+              <input id="timeSlider" type="range" min="0" max="100" value="0" step="0.5" class="w-full accent-emerald-600 cursor-pointer" />
+              <span id="timeLabel" class="text-xs font-mono font-bold text-slate-600 w-12 text-right">0.0s</span>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <span class="text-[11px] font-bold text-slate-500 mr-1">속도</span>
+              <button data-speed="0.5" class="speed-btn px-2 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">0.5x</button>
+              <button data-speed="1" class="speed-btn px-2 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white">1.0x</button>
+              <button data-speed="1.5" class="speed-btn px-2 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">1.5x</button>
+            </div>
+          </div>
+
+          <!-- 아이와 함께 생각하는 전술 질문 & 코칭 포인트 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+              <div class="flex items-center gap-1.5 text-amber-800 font-extrabold text-xs mb-1.5">
+                <i data-lucide="help-circle" class="w-4 h-4 text-amber-600"></i>
+                <span>아이와 함께 생각해보기</span>
+              </div>
+              <p id="tacticQuestion" class="text-xs sm:text-sm text-amber-950 font-medium leading-relaxed"></p>
+            </div>
+
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+              <div class="flex items-center gap-1.5 text-emerald-800 font-extrabold text-xs mb-1.5">
+                <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
+                <span>코치 핵심 포인트 (초등 티볼)</span>
+              </div>
+              <p id="tacticCoaching" class="text-xs sm:text-sm text-emerald-950 font-medium leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측 4컬럼: 전술 목록 & 나만의 작전 추가 -->
+        <div class="lg:col-span-4 space-y-3">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-sm font-extrabold text-slate-900">초등 티볼 전술 라이브러리</h2>
+                <p class="text-[11px] text-slate-500">교본 기반 공격 10 · 수비 10 상황을 3D로 익혀보세요</p>
+              </div>
+              <button id="btnOpenCustomModal" class="px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm transition shrink-0">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>나만의 작전</span>
+              </button>
+            </div>
+
+            <!-- 필터 버튼 -->
+            <div class="flex items-center gap-1.5 mb-3">
+              <button data-tfilter="all" class="tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">전체 (20)</button>
+              <button data-tfilter="attack" class="tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">공격 (10)</button>
+              <button data-tfilter="defense" class="tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">수비 (10)</button>
+            </div>
+
+            <!-- 전술 카드 리스트 -->
+            <div id="tacticList" class="space-y-2 max-h-[440px] overflow-y-auto scrollbar-thin pr-1"></div>
+          </div>
+
+          <!-- 10인제 수비 포지션 안내 카드 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5">
+            <h3 class="text-xs font-extrabold text-slate-800 mb-2 flex items-center gap-1.5">
+              <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i>
+              <span>초등 티볼 10인제 공식 수비 포지션</span>
+            </h3>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
+                <div class="font-extrabold text-amber-800 mb-0.5">내야 6명 (1~6번)</div>
+                <div class="text-slate-600 leading-snug">본루수 · 1루 · 2루 · 3루<br/>제1유격수 · 제2유격수</div>
+              </div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+                <div class="font-extrabold text-emerald-800 mb-0.5">외야 4명 (7~10번)</div>
+                <div class="text-slate-600 leading-snug">좌익수 · 제1중견수<br/>제2중견수 · 우익수</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 2: 생각하는 퀴즈 ===================== -->
+    <section id="viewQuiz" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 max-w-4xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 mb-1">
+              <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>생각하며 배우는 초등 티볼
+            </span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">상황 판단 & 초등 티볼 규칙 퀴즈</h2>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <div class="text-[11px] text-slate-500 font-semibold">현재 점수</div>
+              <div id="quizScoreText" class="text-lg font-extrabold text-emerald-600">0 / 8</div>
+            </div>
+            <button id="btnResetQuiz" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">다시 풀기</button>
+          </div>
+        </div>
+
+        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden my-4">
+          <div id="quizProgressBar" class="bg-gradient-to-r from-emerald-500 to-teal-600 h-full transition-all duration-300" style="width: 12.5%"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+          <div class="md:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-col items-center">
+            <div class="text-xs font-bold text-slate-600 mb-2">티볼 다이아몬드 상황도</div>
+            <div id="quizSvgContainer" class="w-full max-w-[280px]"></div>
+          </div>
+
+          <div class="md:col-span-7 space-y-3">
+            <div class="flex items-center gap-2">
+              <span id="quizNumBadge" class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">Q1 / 8</span>
+              <span id="quizCategoryBadge" class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">티볼 규칙</span>
+            </div>
+            <h3 id="quizQuestionText" class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug"></h3>
+            <div id="quizOptions" class="space-y-2 pt-1"></div>
+
+            <div id="quizFeedback" class="hidden rounded-2xl p-3.5 text-sm leading-relaxed border"></div>
+
+            <div class="flex items-center justify-between pt-2">
+              <button id="btnQuizPrev" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">이전 문제</button>
+              <button id="btnQuizNext" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">다음 문제 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: 초등 티볼 규칙북 ===================== -->
+    <section id="viewRules" class="hidden space-y-4">
+      <div class="bg-gradient-to-r from-slate-900 via-emerald-900 to-teal-900 text-white rounded-2xl p-5 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 text-xs font-bold border border-emerald-300/30 mb-1.5">전국학교스포츠클럽 축전 · 한국티볼연맹 초등부 기준</span>
+            <h2 class="text-lg sm:text-xl font-extrabold">초등부 10인제 티볼 공식 경기규칙북</h2>
+            <p class="text-xs sm:text-sm text-emerald-100/80 mt-1">투수 없이 배팅티로 타격하는 전원타격제·잔루인정제·안전 규칙을 초등학생 눈높이로 정리했습니다.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-center">
+            <div class="bg-white/10 rounded-xl px-3 py-2 border border-white/15">
+              <div class="text-[10px] text-emerald-200">경기 인원</div>
+              <div class="text-sm font-extrabold">10명 vs 10명</div>
+            </div>
+            <div class="bg-white/10 rounded-xl px-3 py-2 border border-white/15">
+              <div class="text-[10px] text-emerald-200">루간 거리</div>
+              <div class="text-sm font-extrabold">18.29m</div>
+            </div>
+            <div class="bg-white/10 rounded-xl px-3 py-2 border border-white/15">
+              <div class="text-[10px] text-emerald-200">경기 방식</div>
+              <div class="text-sm font-extrabold">전원타격·3이닝</div>
+            </div>
+            <div class="bg-white/10 rounded-xl px-3 py-2 border border-white/15">
+              <div class="text-[10px] text-emerald-200">1루 안전</div>
+              <div class="text-sm font-extrabold">더블베이스</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button data-rfilter="all" class="rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition">전체 규칙</button>
+        <button data-rfilter="field" class="rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">경기장 · 포지션</button>
+        <button data-rfilter="core" class="rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">전원타격 · 잔루인정</button>
+        <button data-rfilter="safety" class="rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">안전 · 아웃 규칙</button>
+      </div>
+
+      <div id="rulesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+
+  </main>
+
+  <!-- ===================== 나만의 작전 추가 모달 ===================== -->
+  <div id="customModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">나만의 티볼 작전 만들기</h3>
+            <p class="text-[11px] text-slate-500">타구 방향과 높이를 고르면 3D 타구·수비·주루가 자동 생성됩니다</p>
+          </div>
+        </div>
+        <button id="btnCloseCustomModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="customTacticForm" class="space-y-3.5 mt-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">작전 구분</label>
+            <select id="ctType" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="attack">공격 작전</option>
+              <option value="defense">수비 작전</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">타구 형태 (높이)</label>
+            <select id="ctArc" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ground">빠른 땅볼 (0.3m)</option>
+              <option value="liner">강한 라이너 안타 (2.8m)</option>
+              <option value="fly">높은 외야 뜬공 (9.5m)</option>
+              <option value="homerun">외야 펜스 넘기는 홈런 (12m)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">작전 이름</label>
+          <input id="ctTitle" type="text" required placeholder="예: 우리 반 우익수 앞 밀어치기 작전" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">타구 방향</label>
+            <select id="ctDir" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="left">좌익수 방면 (당겨치기)</option>
+              <option value="center">좌·우중간 중견수 방면</option>
+              <option value="right">우익수 방면 (밀어치기)</option>
+              <option value="infield">유격수·2루수 내야 방면</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">주자 진루 목표</label>
+            <select id="ctRunTo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="1">1루 안전베이스 진루</option>
+              <option value="2">2루까지 2루타 진루</option>
+              <option value="3">3루까지 3루타 진루</option>
+              <option value="4">홈까지 베이스 일주</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">아이와 함께 생각할 질문</label>
+          <input id="ctQuestion" type="text" required placeholder="예: 수비수가 1루로 던질 때 우익수는 어디로 백업해야 할까?" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">코칭 포인트 (핵심 동작)</label>
+          <textarea id="ctCoaching" rows="2" required placeholder="예: 배팅티 위 공을 끝까지 보고 풀스윙한 뒤, 배트를 안전하게 내려놓고 적색 베이스로 전력질주하세요." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="btnCancelCustom" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">취소</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">3D 작전 저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2 border border-slate-700">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">저장되었습니다.</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 공식 10인제 티볼 다이아몬드 좌표 상수 (루간 거리 18.29m)
+    // =========================================================================
+    const BASE_DIAG = 12.93; // 18.29 / sqrt(2)
+    const BASES = {
+      home: [0, BASE_DIAG],
+      b1:   [BASE_DIAG, 0],
+      b1s:  [BASE_DIAG + 0.85, 0.85], // 1루 바깥쪽 적색 안전베이스(주자용)
+      b2:   [0, -BASE_DIAG],
+      b3:   [-BASE_DIAG, 0]
+    };
+
+    // 수비 10명 (빨강팀) 공식 10인제 티볼 포지션
+    const FIELDER_BASE_POS = [
+      { num: 1,  role: '본루수',    x: -2.0,  z: 14.3 },   // 0 (타격 전 타자 반대편 서클 밖 대기)
+      { num: 2,  role: '1루수',     x: 11.2,  z: -2.0 },   // 1
+      { num: 3,  role: '2루수',     x:  5.8,  z: -9.8 },   // 2
+      { num: 4,  role: '3루수',     x: -11.2, z: -2.0 },   // 3
+      { num: 5,  role: '제1유격수', x: -6.2,  z: -9.5 },   // 4
+      { num: 6,  role: '제2유격수', x:  0.0,  z: -7.5 },   // 5
+      { num: 7,  role: '좌익수',    x: -15.5, z: -12.5 },  // 6
+      { num: 8,  role: '제1중견수', x: -6.2,  z: -20.5 },  // 7
+      { num: 9,  role: '제2중견수', x:  6.2,  z: -20.5 },  // 8
+      { num: 10, role: '우익수',    x: 15.5,  z: -12.5 }   // 9
+    ];
+
+    // =========================================================================
+    // 2. 초등 티볼 교본·지도서 기반 공격 10가지 & 수비 10가지 (총 20가지)
+    // =========================================================================
+    const BUILTIN_TACTICS = [
+      // ===================== 공격 작전 10가지 =====================
+      {
+        id: 'tb_atk_1',
+        type: 'attack',
+        title: '공격 1. 기본 풀스윙 → 1루 적색 안전베이스 전력질주',
+        badge: '교본 · 타격·주루 기본',
+        summary: '배팅티 위 공을 풀스윙으로 치고 배트를 안전하게 내려놓은 뒤, 1루 바깥쪽 적색 안전베이스를 밟고 전력질주(오버런)합니다.',
+        question: '1루로 달릴 때 왜 안쪽 백색 베이스가 아니라 바깥쪽 적색 안전베이스를 밟고 끝까지 달려야 할까요?',
+        coaching: '1루수(백색)와 주자(적색)의 충돌을 막기 위한 티볼 핵심 규칙입니다! 1루 앞에서 속도를 줄이지 말고 적색 베이스를 밟고 파울지역으로 통과(오버런)하세요.',
+        situation: '주자 없음 · 1루 안전베이스 전력질주',
+        duration: 4.8,
+        segments: [
+          {
+            t0: 0.0, t1: 1.9,
+            from: [0, 0.82, 12.7], to: [11.0, 0.25, -7.8], peakY: 1.6,
+            actor: '파랑 타자 (배팅티 풀스윙)', ballType: '빠른 내야 땅볼', arcColor: 0xf97316,
+            stepText: '배팅티 공을 정확히 풀스윙! 배트를 안전하게 놓고 1루 적색 베이스로 전력질주!'
+          },
+          {
+            t0: 1.9, t1: 3.4,
+            from: [11.0, 0.25, -7.8], to: [12.5, 1.1, -0.1], peakY: 2.3,
+            actor: '빨강 2루수 → 1루 송구', ballType: '1루 송구 승부', arcColor: 0x38bdf8,
+            stepText: '2루수가 공을 잡아 1루 백색 베이스로 송구하지만 타자가 먼저 적색 베이스 통과!'
+          },
+          {
+            t0: 3.4, t1: 4.8,
+            from: [12.5, 1.1, -0.1], to: [12.5, 1.1, -0.1], peakY: 1.1,
+            actor: '파랑 타자 1루 세이프!', ballType: '1루 오버런 세이프', arcColor: 0x10b981,
+            stepText: '1루 적색 안전베이스를 밟고 파울지역으로 오버런! 깔끔한 내야안타 세이프!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1s'], startAt: 0.2, endAt: 3.1 }
+        ],
+        fielderMoves: {
+          1: { x: 12.4, z: -0.2 },
+          2: { x: 10.6, z: -7.8 }
+        }
+      },
+      {
+        id: 'tb_atk_2',
+        type: 'attack',
+        title: '공격 2. 좌·우중간 빈 공간 갈라치기 2루타',
+        badge: '교본 · 장타 공략',
+        summary: '외야수 정면이 아닌 좌익수와 제1중견수 사이 넓은 빈 공간(좌중간)으로 강한 라이너 타구를 날려 2루까지 진루합니다.',
+        question: '외야수 머리 위로 정면 타구를 치는 것과, 외야수 두 명 사이 빈 공간으로 치는 것 중 왜 빈 공간이 2루타 확률이 높을까요?',
+        coaching: '스윙 전 좌익수와 중견수 사이 빈 틈을 눈으로 확인하고 어깨를 맞춰 스윙하세요. 공이 외야 뒤로 빠지는 것을 보며 1루 베이스 안쪽을 둥글게 돌아 2루로 질주합니다.',
+        situation: '주자 없음 · 좌중간 2루타',
+        duration: 5.4,
+        segments: [
+          {
+            t0: 0.0, t1: 2.3,
+            from: [0, 0.82, 12.7], to: [-13.5, 0.3, -24.5], peakY: 4.2,
+            actor: '파랑 타자 (좌중간 강타)', ballType: '좌중간 라이너 (4.2m)', arcColor: 0xf97316,
+            stepText: '좌익수와 제1중견수 사이 넓은 빈 공간으로 쭉 뻗는 강한 라이너 타구!'
+          },
+          {
+            t0: 2.3, t1: 4.1,
+            from: [-13.5, 0.3, -24.5], to: [-5.5, 1.3, -10.5], peakY: 3.4,
+            actor: '빨강 좌익수 → 제1유격수 중계', ballType: '외야 중계 송구', arcColor: 0x38bdf8,
+            stepText: '좌익수가 공을 쫓아 유격수에게 중계하는 사이 타자가 1루를 돌아 2루로!'
+          },
+          {
+            t0: 4.1, t1: 5.4,
+            from: [-5.5, 1.3, -10.5], to: [0.0, 1.1, -12.8], peakY: 2.1,
+            actor: '파랑 타자 2루타 세이프!', ballType: '2루 송구', arcColor: 0x10b981,
+            stepText: '슬라이딩 없이 서서 정확하게 2루 베이스 터치! 멋진 좌중간 2루타!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1', 'b2'], startAt: 0.2, endAt: 4.5 }
+        ],
+        fielderMoves: {
+          2: { x: 0.0, z: -12.5 },
+          4: { x: -5.5, z: -10.5 },
+          6: { x: -13.5, z: -24.0 }
+        }
+      },
+      {
+        id: 'tb_atk_3',
+        type: 'attack',
+        title: '공격 3. 내야수 사이 빠른 땅볼 안타 (1·2루간 돌파)',
+        badge: '교본 · 밀어치기',
+        summary: '수비수가 몰린 왼쪽 대신 1루수와 2루수 사이 빈 틈으로 공을 밀어 쳐 빠른 땅볼 안타를 만들어냅니다.',
+        question: '힘껏 높이 띄운 뜬공과 내야수 사이를 빠르게 빠져나가는 땅볼 중 초등 티볼에서 안타가 되기 쉬운 타구는?',
+        coaching: '배팅티 높이를 허리 높이에 맞추고 공의 가운데를 수평으로 밀어 치세요. 뜬공은 외야수에게 잡히기 쉽지만 빠른 땅볼은 수비수 사이를 쉽게 통과합니다.',
+        situation: '주자 없음 · 우전 안타',
+        duration: 4.6,
+        segments: [
+          {
+            t0: 0.0, t1: 2.2,
+            from: [0, 0.82, 12.7], to: [13.8, 0.2, -11.5], peakY: 0.9,
+            actor: '파랑 타자 (우측 밀어치기)', ballType: '빠른 1·2루간 땅볼', arcColor: 0xf97316,
+            stepText: '1루수와 2루수 사이 빈 틈을 정확히 빠져나가는 빠른 우전 땅볼 안타!'
+          },
+          {
+            t0: 2.2, t1: 4.6,
+            from: [13.8, 0.2, -11.5], to: [11.8, 1.2, -0.5], peakY: 2.6,
+            actor: '빨강 우익수 포구 → 1루 연결', ballType: '외야 송구', arcColor: 0x38bdf8,
+            stepText: '우익수가 달려 나와 처리하는 동안 타자는 여유 있게 1루 안착!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1s'], startAt: 0.2, endAt: 3.0 }
+        ],
+        fielderMoves: {
+          9: { x: 13.8, z: -11.5 }
+        }
+      },
+      {
+        id: 'tb_atk_4',
+        type: 'attack',
+        title: '공격 4. 주자 2루 시 외야 안타 → 홈 쇄도 득점',
+        badge: '교본 · 득점권 주루',
+        summary: '2루 주자는 타자가 공을 치기 전까지 리드하지 않고 베이스를 밟고 기다렸다가, 외야 안타를 확인하자마자 3루를 돌아 홈까지 득점합니다.',
+        question: '티볼에서 2루 주자는 타자가 배트를 휘두르기 전에 미리 발을 떼고 나가(리드) 기다려도 될까요?',
+        coaching: '티볼은 리드·도루가 금지입니다! 타격 소리와 동시에 출발해 공이 외야로 빠지면 3루 베이스 안쪽을 밟고 홈까지 멈추지 않고 달려 득점하세요.',
+        situation: '주자 2루 → 홈 득점 + 타자 1루',
+        duration: 5.2,
+        segments: [
+          {
+            t0: 0.0, t1: 2.1,
+            from: [0, 0.82, 12.7], to: [6.8, 0.3, -18.5], peakY: 3.2,
+            actor: '파랑 타자 (중전 적시타)', ballType: '중전 라이너 안타', arcColor: 0xf97316,
+            stepText: '타격과 동시에 2루 주자 출발! 공이 내야를 넘어 중견수 앞 안타가 됩니다!'
+          },
+          {
+            t0: 2.1, t1: 4.0,
+            from: [6.8, 0.3, -18.5], to: [0.0, 1.2, 12.4], peakY: 4.5,
+            actor: '빨강 제2중견수 → 홈 송구', ballType: '홈 승부 송구', arcColor: 0x38bdf8,
+            stepText: '중견수가 홈으로 힘껏 송구하지만 2루 주자가 3루를 돌아 먼저 홈인!'
+          },
+          {
+            t0: 4.0, t1: 5.2,
+            from: [0.0, 1.2, 12.4], to: [0.0, 1.2, 12.4], peakY: 1.2,
+            actor: '파랑 2루 주자 홈 득점!', ballType: '1점 득점 성공!', arcColor: 0x10b981,
+            stepText: '리드 없이 정확한 타이밍에 출발한 2루 주자의 멋진 홈 득점!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1'], startAt: 0.2, endAt: 3.2 },
+          { path: ['b2', 'b3', 'home'], startAt: 0.25, endAt: 3.9 }
+        ],
+        fielderMoves: {
+          0: { x: 0.0, z: 12.2 },
+          8: { x: 6.8, z: -18.2 }
+        }
+      },
+      {
+        id: 'tb_atk_5',
+        type: 'attack',
+        title: '공격 5. 외야 뜬공 시 3루 주자 태그업(희생플라이) 득점',
+        badge: '교본 · 태그업 주루',
+        summary: '깊은 외야 뜬공이 올라갔을 때 3루 주자는 미리 달리지 않고 3루 베이스를 밟고 있다가, 외야수가 공을 잡는 순간(태그업) 홈으로 달려 득점합니다.',
+        question: '외야로 높이 뜬 공을 보고 3루 주자가 공이 잡히기도 전에 홈으로 먼저 달려가면 어떻게 될까요?',
+        coaching: '뜬공이 잡히기 전에 베이스를 떠나면 3루에 공이 들어올 때 아웃됩니다! 외야수 글러브에 공이 들어가는 순간을 딱 보고 출발하는 "태그업"이 핵심입니다.',
+        situation: '주자 3루 · 외야 뜬공 태그업 득점',
+        duration: 5.6,
+        segments: [
+          {
+            t0: 0.0, t1: 2.7,
+            from: [0, 0.82, 12.7], to: [-6.5, 1.4, -22.5], peakY: 10.5,
+            actor: '파랑 타자 (깊은 중견수 뜬공)', ballType: '높은 외야 뜬공 (10.5m)', arcColor: 0xf97316,
+            stepText: '중견수 쪽으로 높고 깊은 뜬공! 3루 주자는 3루 베이스를 밟고 대기합니다!'
+          },
+          {
+            t0: 2.7, t1: 4.5,
+            from: [-6.5, 1.4, -22.5], to: [0.0, 1.2, 12.4], peakY: 5.2,
+            actor: '외야 포구 직후 3루 주자 태그업!', ballType: '홈 송구 승부', arcColor: 0x38bdf8,
+            stepText: '제1중견수가 공을 잡는 순간 3루 주자 출발! 홈 송구보다 빠르게 홈 터치!'
+          },
+          {
+            t0: 4.5, t1: 5.6,
+            from: [0.0, 1.2, 12.4], to: [0.0, 1.2, 12.4], peakY: 1.2,
+            actor: '3루 주자 태그업 득점 성공!', ballType: '희생플라이 1득점', arcColor: 0x10b981,
+            stepText: '타자는 플라이 아웃이지만 3루 주자가 귀중한 1점을 올린 팀플레이!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1'], startAt: 0.2, endAt: 2.7 },
+          { path: ['b3', 'home'], startAt: 2.7, endAt: 4.5 }
+        ],
+        fielderMoves: {
+          0: { x: 0.0, z: 12.2 },
+          7: { x: -6.5, z: -22.5 }
+        }
+      },
+      {
+        id: 'tb_atk_6',
+        type: 'attack',
+        title: '공격 6. 전원타격제 10번 타자 → 주자 싹쓸이 3루타',
+        badge: '전원타격제 특화',
+        summary: '티볼은 10명 전원이 타격하면 이닝이 끝납니다. 마지막 10번 타자가 우중간 깊숙한 장타를 쳐서 누상의 모든 주자를 홈으로 불러들입니다.',
+        question: '전원타격제에서 마지막 10번 타자 차례에는 어떤 타격·주루 전략이 가장 효과적일까요?',
+        coaching: '마지막 타자는 다음 타자가 없으므로 주자 전원이 최대한 홈까지 득점해야 합니다! 우중간 깊은 외야로 장타를 치고 1·2루 주자는 멈추지 않고 홈으로 쇄도하세요.',
+        situation: '10번 타자 · 주자 1·2루 싹쓸이!',
+        duration: 5.8,
+        segments: [
+          {
+            t0: 0.0, t1: 2.4,
+            from: [0, 0.82, 12.7], to: [15.0, 0.3, -24.5], peakY: 5.8,
+            actor: '파랑 10번 타자 (우중간 장타)', ballType: '우중간 깊은 3루타!', arcColor: 0xf97316,
+            stepText: '마지막 10번 타자가 우중간 펜스 앞까지 굴러가는 대형 장타 작렬!'
+          },
+          {
+            t0: 2.4, t1: 4.3,
+            from: [15.0, 0.3, -24.5], to: [5.5, 1.3, -10.5], peakY: 3.6,
+            actor: '빨강 우익수 → 2루수 중계', ballType: '외야 중계 송구', arcColor: 0x38bdf8,
+            stepText: '2루 주자와 1루 주자가 연달아 홈인! 타자도 3루까지 전력질주합니다!'
+          },
+          {
+            t0: 4.3, t1: 5.8,
+            from: [5.5, 1.3, -10.5], to: [-12.5, 1.1, 0.0], peakY: 3.0,
+            actor: '2득점 + 3루 잔루 확보!', ballType: '3루 송구', arcColor: 0x10b981,
+            stepText: '2점 대량 득점 성공! 3루에 남은 타자는 다음 이닝 3루 잔루로 이어집니다!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1', 'b2', 'b3'], startAt: 0.2, endAt: 5.2 },
+          { path: ['b1', 'b2', 'b3', 'home'], startAt: 0.25, endAt: 4.8 },
+          { path: ['b2', 'b3', 'home'], startAt: 0.25, endAt: 3.5 }
+        ],
+        fielderMoves: {
+          2: { x: 5.5, z: -10.5 },
+          3: { x: -12.5, z: 0.0 },
+          9: { x: 15.0, z: -24.2 }
+        }
+      },
+      {
+        id: 'tb_atk_7',
+        type: 'attack',
+        title: '공격 7. 잔루인정제 전략: 무리하지 않고 1·2루 안전 진루',
+        badge: '잔루인정제 특화',
+        summary: '티볼은 이닝이 끝나도 살아남은 주자(잔루)가 다음 이닝에 그대로 이어집니다! 아웃될 위험한 진루보다 안전하게 베이스를 지키는 영리한 판단입니다.',
+        question: '마지막 타자 때 외야수가 공을 이미 잡았는데 무리하게 3루로 뛰다 아웃되면 다음 이닝에 어떤 손해가 생길까요?',
+        coaching: '잔루인정제에서는 살아남은 주자가 다음 이닝 첫 타자 때 그대로 득점권에 서게 됩니다! 무리한 주루로 아웃되지 말고 안전하게 2루를 지키는 것이 훨씬 유리합니다.',
+        situation: '잔루인정제 · 1·2루 안전 잔루 확보',
+        duration: 4.8,
+        segments: [
+          {
+            t0: 0.0, t1: 1.9,
+            from: [0, 0.82, 12.7], to: [-12.5, 0.3, -12.0], peakY: 2.5,
+            actor: '파랑 타자 (좌전 짧은 안타)', ballType: '좌전 짧은 안타', arcColor: 0xf97316,
+            stepText: '좌익수 앞에 떨어지는 짧은 안타! 1루 주자가 2루로 안전하게 이동합니다.'
+          },
+          {
+            t0: 1.9, t1: 3.6,
+            from: [-12.5, 0.3, -12.0], to: [-11.8, 1.2, -0.2], peakY: 2.4,
+            actor: '빨강 좌익수 빠른 포구 → 3루 견제', ballType: '3루 송구 대비', arcColor: 0x38bdf8,
+            stepText: '좌익수가 공을 빨리 잡은 것을 확인한 주자가 3루 욕심을 버리고 2루에 멈춤!'
+          },
+          {
+            t0: 3.6, t1: 4.8,
+            from: [-11.8, 1.2, -0.2], to: [-11.8, 1.2, -0.2], peakY: 1.2,
+            actor: '1·2루 안전 잔루 확보!', ballType: '다음 이닝 승계!', arcColor: 0x10b981,
+            stepText: '아웃 없이 1·2루 주자를 모두 살려 다음 이닝 무사 1·2루 찬스로 승계!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1'], startAt: 0.2, endAt: 2.9 },
+          { path: ['b1', 'b2'], startAt: 0.25, endAt: 3.1 }
+        ],
+        fielderMoves: {
+          3: { x: -11.8, z: -0.2 },
+          6: { x: -12.5, z: -12.0 }
+        }
+      },
+      {
+        id: 'tb_atk_8',
+        type: 'attack',
+        title: '공격 8. 주자 1·3루 내야 땅볼 → 3루 주자 홈 득점 판단',
+        badge: '교본 · 상황 판단',
+        summary: '주자 1·3루 상황에서 2루수 앞 깊은 땅볼이 나오면, 수비가 1루로 던지는 틈을 타 3루 주자가 홈으로 재빨리 들어와 득점합니다.',
+        question: '주자 1·3루에서 타자가 2루수 쪽으로 땅볼을 쳤을 때, 3루 주자는 수비수의 공이 어디로 향하는지 보고 뛰어야 할까요?',
+        coaching: '수비수가 홈이 아닌 1루(또는 2루)로 송구하는 순간을 확인하면 3루 주자는 망설이지 말고 홈으로 전력질주하세요. 1아웃과 1점을 맞바꾸는 영리한 공격입니다.',
+        situation: '주자 1·3루 → 3루 주자 홈 득점',
+        duration: 5.0,
+        segments: [
+          {
+            t0: 0.0, t1: 1.8,
+            from: [0, 0.82, 12.7], to: [6.5, 0.25, -9.5], peakY: 1.1,
+            actor: '파랑 타자 (2루수 땅볼)', ballType: '내야 깊은 땅볼', arcColor: 0xf97316,
+            stepText: '2루수 쪽으로 향하는 깊은 땅볼! 3루 주자가 홈 출발 타이밍을 봅니다!'
+          },
+          {
+            t0: 1.8, t1: 3.4,
+            from: [6.5, 0.25, -9.5], to: [12.5, 1.1, -0.1], peakY: 2.3,
+            actor: '빨강 2루수 → 1루 송구 선택', ballType: '1루 포스아웃 송구', arcColor: 0x38bdf8,
+            stepText: '2루수가 1루로 송구하는 사이 3루 주자가 홈으로 전력질주해 세이프!'
+          },
+          {
+            t0: 3.4, t1: 5.0,
+            from: [12.5, 1.1, -0.1], to: [0.0, 1.2, 12.4], peakY: 2.8,
+            actor: '3루 주자 홈 득점 성공!', ballType: '1점 선취!', arcColor: 0x10b981,
+            stepText: '1루에서 타자가 아웃되더라도 3루 주자가 홈을 밟아 귀중한 1점 획득!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1s'], startAt: 0.2, endAt: 3.4 },
+          { path: ['b1', 'b2'], startAt: 0.25, endAt: 3.2 },
+          { path: ['b3', 'home'], startAt: 0.4, endAt: 3.5 }
+        ],
+        fielderMoves: {
+          0: { x: 0.0, z: 12.2 },
+          1: { x: 12.4, z: -0.2 },
+          2: { x: 6.5, z: -9.5 }
+        }
+      },
+      {
+        id: 'tb_atk_9',
+        type: 'attack',
+        title: '공격 9. 1루 통과 후 2루 진입 vs 멈춤 순간 판단',
+        badge: '교본 · 베이스 러닝',
+        summary: '타자가 1루를 밟고 돌 때(오버런 금지 구간 진입 전), 외야수의 포구 속도를 눈으로 확인하고 2루로 갈지 1루로 돌아올지 순간 판단합니다.',
+        question: '1루는 바깥쪽으로 통과(오버런)해도 태그아웃되지 않지만, 2루 쪽으로 방향을 틀었다가 멈추면 어떻게 될까요?',
+        coaching: '1루 적색 베이스를 밟은 뒤 파울지역으로 빠지면 안전하지만, 2루로 가려는 동작을 보이면 태그 대상이 됩니다! 외야수가 공을 더듬을 때만 과감히 2루로 달리세요.',
+        situation: '주자 없음 · 1루 턴 후 2루 판단',
+        duration: 5.0,
+        segments: [
+          {
+            t0: 0.0, t1: 2.1,
+            from: [0, 0.82, 12.7], to: [14.5, 0.25, -13.0], peakY: 2.8,
+            actor: '파랑 타자 (우전 안타)', ballType: '우익수 앞 안타', arcColor: 0xf97316,
+            stepText: '우익수 앞 안타! 타자가 1루를 돌며 우익수의 포구 상태를 확인합니다.'
+          },
+          {
+            t0: 2.1, t1: 3.5,
+            from: [14.5, 0.25, -13.0], to: [16.5, 0.2, -16.0], peakY: 0.9,
+            actor: '빨강 우익수 공 살짝 뒤로 빠짐!', ballType: '수비 틈새 발생!', arcColor: 0xfacc15,
+            stepText: '우익수 옆으로 공이 살짝 빠지는 것을 보고 타자가 곧바로 2루로 가속!'
+          },
+          {
+            t0: 3.5, t1: 5.0,
+            from: [16.5, 0.2, -16.0], to: [0.0, 1.1, -12.7], peakY: 3.2,
+            actor: '타자 판단력 2루 진루 성공!', ballType: '2루 세이프!', arcColor: 0x10b981,
+            stepText: '수비수 움직임을 끝까지 보고 뛴 덕분에 1루타를 2루타로 바꿨습니다!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1', 'b2'], startAt: 0.2, endAt: 4.5 }
+        ],
+        fielderMoves: {
+          2: { x: 0.0, z: -12.5 },
+          9: { x: 16.5, z: -16.0 }
+        }
+      },
+      {
+        id: 'tb_atk_10',
+        type: 'attack',
+        title: '공격 10. 외야 펜스 너머 장타 홈런 (배트 안전 거치)',
+        badge: '교본 · 홈런 & 안전',
+        summary: '배팅티 공을 정확히 띄워 외야 펜스를 넘기는 통쾌한 홈런! 기뻐서 배트를 던지면 아웃되므로 반드시 배트를 안전하게 내려놓고 베이스를 일주합니다.',
+        question: '멋진 홈런을 치고 너무 기뻐서 배트를 멀리 집어 던지고 뛰면 티볼 규칙상 어떻게 판정될까요?',
+        coaching: '티볼에서 "배트 던지기"는 가장 위험한 반칙입니다! 아무리 큰 홈런을 쳐도 배트를 안전하게 내려놓고 1·2·3루를 차례대로 밟아야 득점이 인정됩니다.',
+        situation: '주자 1루 · 투런 홈런!',
+        duration: 5.8,
+        segments: [
+          {
+            t0: 0.0, t1: 3.2,
+            from: [0, 0.82, 12.7], to: [-2.0, 2.5, -33.0], peakY: 12.5,
+            actor: '파랑 타자 (중앙 펜스 홈런!)', ballType: '대형 홈런 포물선 (12.5m)', arcColor: 0xfacc15,
+            stepText: '배팅티 공이 중앙 외야 펜스(43m)를 훌쩍 넘어가는 통쾌한 투런 홈런!'
+          },
+          {
+            t0: 3.2, t1: 5.8,
+            from: [-2.0, 2.5, -33.0], to: [-2.0, 0.3, -34.5], peakY: 2.5,
+            actor: '배트 안전 거치 후 베이스 일주!', ballType: '투런 홈런 2득점!', arcColor: 0x10b981,
+            stepText: '배트를 안전하게 내려놓은 뒤 1루 주자와 함께 1·2·3루·홈을 차례로 밟아 2득점!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1', 'b2', 'b3', 'home'], startAt: 0.3, endAt: 5.6 },
+          { path: ['b1', 'b2', 'b3', 'home'], startAt: 0.3, endAt: 4.5 }
+        ],
+        fielderMoves: {
+          7: { x: -5.0, z: -26.5 },
+          8: { x:  4.0, z: -26.5 }
+        }
+      },
+
+      // ===================== 수비 작전 10가지 =====================
+      {
+        id: 'tb_def_1',
+        type: 'defense',
+        title: '수비 1. 내야 땅볼 포구 → 1루 백색 베이스 정확 송구',
+        badge: '교본 · 기본 포스아웃',
+        summary: '제1유격수가 정면 땅볼을 낮은 자세로 두 손 포구한 뒤, 1루수(안쪽 백색 베이스) 가슴을 향해 정확히 송구해 포스아웃을 잡습니다.',
+        question: '1루수가 공을 받을 때 바깥쪽 적색 베이스가 아니라 안쪽 백색 베이스를 밟아야 하는 이유는 무엇일까요?',
+        coaching: '내야수는 공을 잡을 때 무릎을 굽혀 글러브를 땅에 대고 두 손으로 포구하세요. 1루수는 안쪽 백색 베이스를 발끝으로 밟고 주자(적색)와 부딪히지 않게 팔을 뻗어 잡습니다.',
+        situation: '주자 없음 · 1루 포스아웃 수비',
+        duration: 4.6,
+        segments: [
+          {
+            t0: 0.0, t1: 1.85,
+            from: [0, 0.82, 12.7], to: [-6.0, 0.25, -8.5], peakY: 1.0,
+            actor: '빨강 제1유격수 땅볼 포구', ballType: '내야 땅볼', arcColor: 0xf97316,
+            stepText: '제1유격수(5번)가 무릎을 낮추고 두 손으로 안정적인 땅볼 포구!'
+          },
+          {
+            t0: 1.85, t1: 3.4,
+            from: [-6.0, 0.25, -8.5], to: [12.4, 1.15, -0.15], peakY: 2.5,
+            actor: '제1유격수 → 1루 백색 베이스 송구', ballType: '정확한 1루 송구', arcColor: 0x38bdf8,
+            stepText: '1루수(2번)가 안쪽 백색 베이스를 밟고 가슴 높이 송구를 깔끔하게 포구!'
+          },
+          {
+            t0: 3.4, t1: 4.6,
+            from: [12.4, 1.15, -0.15], to: [12.4, 1.15, -0.15], peakY: 1.15,
+            actor: '1루 포스아웃 성공!', ballType: '깔끔한 수비 아웃', arcColor: 0x10b981,
+            stepText: '주자가 적색 베이스에 닿기 전에 1루수가 백색 베이스 포구 완료! 아웃!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1s'], startAt: 0.2, endAt: 3.9 }
+        ],
+        fielderMoves: {
+          1: { x: 12.4, z: -0.15 },
+          4: { x: -6.0, z: -8.5 }
+        }
+      },
+      {
+        id: 'tb_def_2',
+        type: 'defense',
+        title: '수비 2. 주자 1루 땅볼 → 2루 선행주자 & 1루 병살(더블플레이)',
+        badge: '교본 · 더블플레이',
+        summary: '주자 1루에서 내야 땅볼이 왔을 때 2루 베이스를 먼저 밟아 선행주자를 포스아웃하고, 곧바로 1루로 던져 타자까지 잡는 최고의 팀플레이입니다.',
+        question: '주자가 1루에 있을 때 땅볼이 오면 왜 1루보다 2루에 먼저 던지는 것이 유리할까요?',
+        coaching: '주자 1루 상황에서는 1루 주자가 반드시 2루로 뛰어야 하므로(포스 상황) 태그 없이 2루 베이스만 밟아도 아웃! 제1유격수 → 2루수 → 1루수 호흡이 핵심입니다.',
+        situation: '주자 1루 · 5→3→2 더블플레이!',
+        duration: 5.2,
+        segments: [
+          {
+            t0: 0.0, t1: 1.65,
+            from: [0, 0.82, 12.7], to: [-5.8, 0.25, -8.8], peakY: 0.9,
+            actor: '빨강 제1유격수 빠른 포구', ballType: '내야 땅볼', arcColor: 0xf97316,
+            stepText: '주자 1루 땅볼! 제1유격수(5번)가 빠르게 포구하며 2루 베이스를 봅니다!'
+          },
+          {
+            t0: 1.65, t1: 2.8,
+            from: [-5.8, 0.25, -8.8], to: [0.0, 1.1, -12.7], peakY: 1.8,
+            actor: '2루수(3번) 2루 포스아웃!', ballType: '2루 선행주자 아웃', arcColor: 0x38bdf8,
+            stepText: '2루수가 베이스를 밟아 1루 주자를 먼저 포스아웃! 곧바로 1루로 턴 송구!'
+          },
+          {
+            t0: 2.8, t1: 4.3,
+            from: [0.0, 1.1, -12.7], to: [12.4, 1.15, -0.15], peakY: 2.4,
+            actor: '1루수 포구 → 더블플레이 완성!', ballType: '2명 동시 아웃!', arcColor: 0x10b981,
+            stepText: '1루수까지 완벽하게 연결! 단 한 번의 땅볼로 주자 2명을 모두 잡았습니다!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1s'], startAt: 0.2, endAt: 4.6 },
+          { path: ['b1', 'b2'], startAt: 0.25, endAt: 3.3 }
+        ],
+        fielderMoves: {
+          1: { x: 12.4, z: -0.15 },
+          2: { x: 0.0,  z: -12.5 },
+          4: { x: -5.8, z: -8.8 }
+        }
+      },
+      {
+        id: 'tb_def_3',
+        type: 'defense',
+        title: '수비 3. 외야 깊은 장타 시 유격수 컷오프(중계플레이)',
+        badge: '교본 · 중계플레이',
+        summary: '초등학생은 외야 깊은 곳에서 내야까지 한 번에 멀리 던지기 어렵습니다. 유격수가 외야수와 베이스 일직선상으로 나가 공을 받아 연결하는 중계플레이가 필수입니다!',
+        question: '외야 끝에서 공을 잡았을 때 무리하게 홈이나 3루까지 한 번에 던지지 않고 왜 내야수에게 중계(컷오프)할까요?',
+        coaching: '어깨 힘이 부족한 초등 경기에서 무리한 장거리 송구는 악송구로 이어집니다! 제1유격수가 양손을 들고 "여기!"를 외치며 중간 다리 역할을 해주면 빠르고 정확하게 막을 수 있습니다.',
+        situation: '주자 1루 · 외야 중계로 3루 진루 저지',
+        duration: 5.4,
+        segments: [
+          {
+            t0: 0.0, t1: 2.1,
+            from: [0, 0.82, 12.7], to: [-17.5, 0.3, -21.0], peakY: 4.8,
+            actor: '파랑 타자 좌익수 깊은 장타', ballType: '외야 깊은 타구', arcColor: 0xf97316,
+            stepText: '좌익수 뒤로 빠지는 깊은 타구! 제1유격수(5번)가 외야 쪽으로 중계 위치를 잡습니다!'
+          },
+          {
+            t0: 2.1, t1: 3.6,
+            from: [-17.5, 0.3, -21.0], to: [-12.5, 1.35, -10.5], peakY: 3.0,
+            actor: '좌익수 → 제1유격수 컷오프!', ballType: '1차 중계 송구', arcColor: 0x10b981,
+            stepText: '좌익수가 일직선상에 선 제1유격수 가슴으로 정확하게 1차 중계!'
+          },
+          {
+            t0: 3.6, t1: 5.4,
+            from: [-12.5, 1.35, -10.5], to: [-12.7, 1.15, 0.0], peakY: 2.2,
+            actor: '제1유격수 → 3루 정확 송구!', ballType: '3루 주자 저지!', arcColor: 0x38bdf8,
+            stepText: '유격수가 3루수에게 빠르게 2차 송구해 1루 주자의 3루 진루를 완벽히 차단!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1'], startAt: 0.2, endAt: 3.2 },
+          { path: ['b1', 'b2', 'b3'], startAt: 0.25, endAt: 5.2 }
+        ],
+        fielderMoves: {
+          3: { x: -12.7, z: 0.0 },
+          4: { x: -12.5, z: -10.5 },
+          6: { x: -17.5, z: -20.8 }
+        }
+      },
+      {
+        id: 'tb_def_4',
+        type: 'defense',
+        title: '수비 4. 1루 송구 악송구 대비 우익수(10번) 뒤쪽 백업',
+        badge: '교본 · 백업 수비',
+        summary: '내야수가 1루로 공을 던질 때 우익수(10번)는 가만히 구경하지 않고 1루 뒤쪽 파울지역으로 미리 달려가 악송구가 빠져도 추가 진루를 막습니다.',
+        question: '3루수가 1루로 송구할 때 공이 옆으로 빗나가면 타자가 2루·3루까지 갈 수 있어요. 누가 미리 뒤를 받쳐줘야 할까요?',
+        coaching: '공이 없는 외야수도 쉬지 않습니다! 내야 땅볼이 나오면 우익수(10번)는 자동으로 1루 뒤 5m 지점으로 달려가 백업하세요. 이것이 실점을 절반으로 줄이는 비결입니다.',
+        situation: '1루 악송구 → 우익수 백업 성공',
+        duration: 5.2,
+        segments: [
+          {
+            t0: 0.0, t1: 1.65,
+            from: [0, 0.82, 12.7], to: [-10.5, 0.25, -1.8], peakY: 0.9,
+            actor: '빨강 3루수 포구', ballType: '3루 앞 땅볼', arcColor: 0xf97316,
+            stepText: '3루 땅볼! 3루수가 포구하는 순간 우익수(10번)가 1루 뒤로 백업 출발합니다!'
+          },
+          {
+            t0: 1.65, t1: 3.4,
+            from: [-10.5, 0.25, -1.8], to: [17.0, 0.35, 3.2], peakY: 3.4,
+            actor: '1루 송구 빗나감 (악송구!)', ballType: '1루 뒤로 빠진 공', arcColor: 0xf43f5e,
+            stepText: '3루수 송구가 1루수 키를 살짝 넘어 파울지역으로 흐릅니다!'
+          },
+          {
+            t0: 3.4, t1: 5.2,
+            from: [17.0, 0.35, 3.2], to: [0.0, 1.15, -12.6], peakY: 3.1,
+            actor: '우익수(10번) 백업 포구 → 2루 차단!', ballType: '백업 수비 성공!', arcColor: 0x10b981,
+            stepText: '미리 달려와 있던 우익수가 공을 즉시 잡아 타자의 2루 추가 진루를 완벽히 차단!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1s'], startAt: 0.2, endAt: 3.2 }
+        ],
+        fielderMoves: {
+          1: { x: 12.4, z: -0.2 },
+          3: { x: -10.5, z: -1.8 },
+          9: { x: 17.0, z: 3.0 }
+        }
+      },
+      {
+        id: 'tb_def_5',
+        type: 'defense',
+        title: '수비 5. 3루 송구 대비 좌익수(7번) 파울라인 백업',
+        badge: '교본 · 백업 수비',
+        summary: '우측 안타 후 3루로 송구할 때 좌익수(7번)가 3루 뒤 파울지역으로 재빨리 이동해 공이 뒤로 빠져 홈 득점을 내주는 것을 막습니다.',
+        question: '우익수가 3루로 길게 송구할 때 좌익수가 제자리에 서 있으면 공이 빠졌을 때 어떤 큰 실점이 날까요?',
+        coaching: '반대편 외야로 타구가 가도 좌익수(7번)는 3루 뒤 백업 위치로 이동해야 합니다! 공이 3루수를 지나쳐도 좌익수가 잡아내면 주자의 홈 득점을 막을 수 있습니다.',
+        situation: '주자 1루 · 3루 송구 좌익수 백업',
+        duration: 5.2,
+        segments: [
+          {
+            t0: 0.0, t1: 1.9,
+            from: [0, 0.82, 12.7], to: [14.5, 0.3, -12.5], peakY: 2.9,
+            actor: '파랑 타자 우전 안타', ballType: '우전 안타', arcColor: 0xf97316,
+            stepText: '우전 안타! 1루 주자가 3루로 뛰는 것을 보고 좌익수(7번)가 3루 뒤로 백업 이동!'
+          },
+          {
+            t0: 1.9, t1: 3.6,
+            from: [14.5, 0.3, -12.5], to: [-16.8, 0.35, 3.0], peakY: 3.9,
+            actor: '우익수 3루 송구 바운드 빗나감!', ballType: '3루 뒤 흘러간 공', arcColor: 0xf43f5e,
+            stepText: '우익수의 3루 송구가 3루수 옆을 살짝 스쳐 파울지역으로 흐릅니다!'
+          },
+          {
+            t0: 3.6, t1: 5.2,
+            from: [-16.8, 0.35, 3.0], to: [0.0, 1.15, 12.3], peakY: 3.2,
+            actor: '좌익수(7번) 백업 → 홈 득점 저지!', ballType: '백업 홈 방어!', arcColor: 0x10b981,
+            stepText: '3루 뒤에 자리 잡았던 좌익수가 즉시 잡아 홈으로 송구, 실점을 막아냈습니다!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1'], startAt: 0.2, endAt: 3.0 },
+          { path: ['b1', 'b2', 'b3'], startAt: 0.25, endAt: 4.5 }
+        ],
+        fielderMoves: {
+          0: { x: 0.0, z: 12.2 },
+          3: { x: -12.5, z: -0.2 },
+          6: { x: -16.8, z: 2.8 },
+          9: { x: 14.5, z: -12.5 }
+        }
+      },
+      {
+        id: 'tb_def_6',
+        type: 'defense',
+        title: '수비 6. 외야 뜬공 시 중견수 2명 "내 거!" 콜 & 백업',
+        badge: '교본 · 콜 플레이',
+        summary: '티볼 외야에는 제1중견수(8번)와 제2중견수(9번)가 있습니다! 가운데로 뜬 공이 올 때 충돌하지 않도록 먼저 잡을 선수가 "내 거!"를 외치고, 다른 선수는 뒤로 백업합니다.',
+        question: '두 외야수 사이로 높이 뜬 공이 날아올 때 아무도 소리치지 않으면 어떤 위험이 생길까요?',
+        coaching: '서로 미루다 공을 떨어뜨리거나 부딪혀 다칠 수 있습니다! 먼저 낙하지점에 도착한 선수가 두 손을 흔들며 "내 거! 내 거!"를 크게 외치고, 옆 선수는 3m 뒤에서 백업하세요.',
+        situation: '중앙 외야 뜬공 · 8번 콜 & 9번 백업',
+        duration: 4.6,
+        segments: [
+          {
+            t0: 0.0, t1: 2.7,
+            from: [0, 0.82, 12.7], to: [0.0, 1.35, -21.5], peakY: 10.2,
+            actor: '제1중견수 "내 거!" 콜 플레이!', ballType: '중앙 높은 뜬공 (10.2m)', arcColor: 0xf97316,
+            stepText: '중앙으로 높이 뜬 공! 제1중견수(8번)가 "내 거!"를 외치고 제2중견수(9번)는 뒤로 백업!'
+          },
+          {
+            t0: 2.7, t1: 4.6,
+            from: [0.0, 1.35, -21.5], to: [0.0, 1.2, -12.5], peakY: 2.6,
+            actor: '제1중견수 플라이 아웃 → 내야 반환', ballType: '안전 포구 아웃!', arcColor: 0x10b981,
+            stepText: '충돌 없이 깔끔하게 두 손 포구 아웃! 즉시 내야로 공을 돌려보냅니다.'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1'], startAt: 0.2, endAt: 2.8 }
+        ],
+        fielderMoves: {
+          7: { x: 0.0, z: -21.5 },
+          8: { x: 1.5, z: -24.5 }
+        }
+      },
+      {
+        id: 'tb_def_7',
+        type: 'defense',
+        title: '수비 7. 3루 주자 홈 쇄도 시 본루수(1번) 홈 커버 & 태그',
+        badge: '교본 · 본루수 수비',
+        summary: '타격 전에는 안전을 위해 서클 밖에 대기하던 본루수(1번)가 타격 직후 홈 베이스로 빠르게 이동해, 3루 주자를 막는 태그 수비를 펼칩니다.',
+        question: '본루수는 타자가 공을 치기 전까지 어디에 있어야 하며, 타격이 끝나자마자 어디로 이동해야 할까요?',
+        coaching: '타격 전에는 반드시 타자 반대편 서클 밖에 대기해 배트에 맞지 않도록 하세요. 타격이 끝나면 즉시 홈 앞쪽으로 이동해 송구를 받아 주자를 안전하게 태그합니다.',
+        situation: '주자 3루 · 홈 베이스 태그 아웃!',
+        duration: 4.8,
+        segments: [
+          {
+            t0: 0.0, t1: 1.75,
+            from: [0, 0.82, 12.7], to: [-9.8, 0.25, -1.5], peakY: 0.9,
+            actor: '빨강 3루수 빠른 전진 포구', ballType: '3루 앞 느린 땅볼', arcColor: 0xf97316,
+            stepText: '타격 완료 즉시 본루수(1번)가 홈으로 이동! 3루수가 땅볼을 빠르게 잡습니다!'
+          },
+          {
+            t0: 1.75, t1: 3.3,
+            from: [-9.8, 0.25, -1.5], to: [0.0, 1.05, 12.4], peakY: 2.1,
+            actor: '3루수 → 본루수 홈 정확 송구!', ballType: '홈 승부 송구', arcColor: 0x38bdf8,
+            stepText: '3루수가 홈으로 정확히 송구! 본루수(1번)가 공을 잡고 홈 앞을 지킵니다!'
+          },
+          {
+            t0: 3.3, t1: 4.8,
+            from: [0.0, 1.05, 12.4], to: [0.0, 1.05, 12.4], peakY: 1.05,
+            actor: '본루수 홈 태그 아웃 성공!', ballType: '실점 완벽 차단!', arcColor: 0x10b981,
+            stepText: '3루 주자가 홈에 닿기 전 글러브로 가볍게 태그 아웃! 1점을 지켜냈습니다!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1s'], startAt: 0.2, endAt: 3.5 },
+          { path: ['b3', 'home'], startAt: 0.3, endAt: 3.9 }
+        ],
+        fielderMoves: {
+          0: { x: 0.0, z: 12.3 },
+          3: { x: -9.8, z: -1.5 }
+        }
+      },
+      {
+        id: 'tb_def_8',
+        type: 'defense',
+        title: '수비 8. 강타자 대비 외야 4인 깊은 수비 시프트',
+        badge: '교본 · 수비 시프트',
+        summary: '멀리 치는 강타자가 타석에 서면 외야수 4명(좌익·제1중견·제2중견·우익)이 모두 4~5보 뒤로 물러나 머리 위로 넘어가는 장타를 원천 봉쇄합니다.',
+        question: '힘이 좋은 강타자가 나왔을 때 외야수가 평소처럼 앞에 서 있으면 어떤 일이 생길까요?',
+        coaching: '외야수 키를 넘는 타구는 곧바로 3루타나 홈런이 됩니다! 강타자 차례에는 외야 4명이 서로 눈을 맞추고 함께 뒤로 물러나 "앞에 떨어지는 1루타는 줘도 장타는 안 준다"는 마음으로 수비하세요.',
+        situation: '강타자 등장 · 외야 4인 깊은 시프트',
+        duration: 4.8,
+        segments: [
+          {
+            t0: 0.0, t1: 2.8,
+            from: [0, 0.82, 12.7], to: [7.0, 1.45, -26.5], peakY: 11.0,
+            actor: '파랑 강타자 대형 외야 뜬공!', ballType: '우중간 깊은 뜬공 (11m)', arcColor: 0xf97316,
+            stepText: '강타자의 대형 타구! 미리 뒤로 물러나 있던 외야 4인 시프트가 빛을 발합니다!'
+          },
+          {
+            t0: 2.8, t1: 4.8,
+            from: [7.0, 1.45, -26.5], to: [2.0, 1.2, -10.0], peakY: 3.4,
+            actor: '제2중견수(9번) 펜스 앞 완벽 포구!', ballType: '장타 완벽 봉쇄!', arcColor: 0x10b981,
+            stepText: '미리 5보 물러나 있던 제2중견수가 여유 있게 플라이 아웃 처리!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1'], startAt: 0.2, endAt: 2.9 }
+        ],
+        fielderMoves: {
+          6: { x: -17.5, z: -17.0 },
+          7: { x: -7.0,  z: -25.5 },
+          8: { x:  7.0,  z: -26.5 },
+          9: { x: 17.5,  z: -17.0 }
+        }
+      },
+      {
+        id: 'tb_def_9',
+        type: 'defense',
+        title: '수비 9. 1루·2루 사이 애매한 내야 뜬공 콜 & 베이스 커버',
+        badge: '교본 · 내야 협력',
+        summary: '1루수와 2루수 사이에 애매하게 높이 뜬 내야 플라이! 2루수가 달려 나오며 "내 거!" 콜을 하고, 1루수는 베이스를 지키거나 백업하며 호흡을 맞춥니다.',
+        question: '1루수와 2루수 사이에 공이 높이 떴을 때 둘 다 공만 쳐다보고 달려가다 부딪히지 않으려면 어떻게 해야 할까요?',
+        coaching: '내야 뜬공은 공을 정면으로 보고 달려 나오는 2루수나 유격수가 잡는 것이 더 안전합니다. 잡는 선수가 크게 "내가!"라고 외치고, 1루수는 뒤로 물러나 1루 베이스를 지켜주세요.',
+        situation: '주자 1루 · 내야 뜬공 콜 & 베이스 커버',
+        duration: 4.5,
+        segments: [
+          {
+            t0: 0.0, t1: 2.5,
+            from: [0, 0.82, 12.7], to: [8.5, 1.35, -5.2], peakY: 8.4,
+            actor: '빨강 2루수 "내 거!" 콜!', ballType: '내야 높은 뜬공 (8.4m)', arcColor: 0xf97316,
+            stepText: '1루와 2루 사이 애매한 뜬공! 2루수(3번)가 "내 거!"를 외치며 달려 나옵니다!'
+          },
+          {
+            t0: 2.5, t1: 4.5,
+            from: [8.5, 1.35, -5.2], to: [12.4, 1.15, -0.2], peakY: 2.0,
+            actor: '2루수 포구 → 1루 베이스 커버 확인', ballType: '플라이 아웃 성공!', arcColor: 0x10b981,
+            stepText: '2루수가 안전하게 포구 아웃! 1루수가 베이스를 지켜 1루 주자 귀루까지 확인!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1'], startAt: 0.2, endAt: 2.6 }
+        ],
+        fielderMoves: {
+          1: { x: 12.4, z: -0.2 },
+          2: { x: 8.5,  z: -5.2 }
+        }
+      },
+      {
+        id: 'tb_def_10',
+        type: 'defense',
+        title: '수비 10. 주자 2·3루 위기 시 내야 전진 수비 → 홈 승부',
+        badge: '교본 · 전진 수비',
+        summary: '1점이 중요한 접전 주자 2·3루 위기! 내야수들이 평소보다 2~3보 앞으로 나와 전진 수비를 펼치고, 땅볼이 오면 1루 대신 홈으로 던져 실점을 막습니다.',
+        question: '1점 차로 이기고 있는 마지막 이닝 주자 2·3루 위기! 내야수가 평소 위치보다 앞으로 나와 서는 이유는 무엇일까요?',
+        coaching: '평소 위치에서 땅볼을 잡으면 3루 주자가 이미 홈에 들어와 버립니다! 2~3보 앞으로 전진해 공을 빨리 잡아 본루수(1번)에게 송구하면 결승점을 지켜낼 수 있습니다.',
+        situation: '주자 2·3루 접전 · 내야 전진 수비 홈 아웃!',
+        duration: 4.8,
+        segments: [
+          {
+            t0: 0.0, t1: 1.55,
+            from: [0, 0.82, 12.7], to: [0.2, 0.25, -3.2], peakY: 0.8,
+            actor: '제2유격수(6번) 전진 대시 포구!', ballType: '중앙 빠른 땅볼', arcColor: 0xf97316,
+            stepText: '내야 전진 수비 적중! 제2유격수(6번)가 평소보다 앞에서 공을 재빨리 포구!'
+          },
+          {
+            t0: 1.55, t1: 3.1,
+            from: [0.2, 0.25, -3.2], to: [0.0, 1.1, 12.3], peakY: 2.0,
+            actor: '제2유격수 → 본루수 홈 직송구!', ballType: '홈 승부 아웃!', arcColor: 0x38bdf8,
+            stepText: '1루를 보지 않고 즉시 홈으로 송구! 본루수(1번)가 3루 주자를 홈에서 아웃!'
+          },
+          {
+            t0: 3.1, t1: 4.8,
+            from: [0.0, 1.1, 12.3], to: [0.0, 1.1, 12.3], peakY: 1.1,
+            actor: '결승점 수비 완벽 성공!', ballType: '실점 차단!', arcColor: 0x10b981,
+            stepText: '전진 수비와 정확한 홈 송구로 2·3루 위기를 무실점으로 막아냈습니다!'
+          }
+        ],
+        runners: [
+          { path: ['home', 'b1s'], startAt: 0.2, endAt: 3.3 },
+          { path: ['b2', 'b3'], startAt: 0.25, endAt: 3.2 },
+          { path: ['b3', 'home'], startAt: 0.3, endAt: 3.7 }
+        ],
+        fielderMoves: {
+          0: { x: 0.0,  z: 12.2 },
+          2: { x: 4.5,  z: -5.2 },
+          4: { x: -4.5, z: -5.2 },
+          5: { x: 0.2,  z: -3.2 }
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 3. 생각하는 퀴즈 8문항 (전국학교스포츠클럽 초등부 티볼 공식 규칙 기반)
+    // =========================================================================
+    const QUIZ_DATA = [
+      {
+        category: '전원타격제',
+        question: '초등부 학교스포츠클럽 티볼 경기에서는 공격과 수비를 언제 교대할까요?',
+        options: [
+          '야구처럼 3아웃이 되면 바로 교대한다.',
+          '공격 팀 10명 전원이 타격을 마쳤을 때 교대한다(전원타격제).',
+          '5점을 먼저 얻으면 교대한다.',
+          '시간 5분이 지나면 교대한다.'
+        ],
+        answer: 1,
+        explanation: '초등 티볼은 모든 학생이 타격에 참여할 수 있도록 10명 전원이 타격을 마치면 공수를 교대하는 "전원타격제"로 진행합니다.',
+        diagram: 'all_bat'
+      },
+      {
+        category: '잔루인정제',
+        question: '1회말 10번 타자까지 모두 쳤을 때 2루와 3루에 주자가 남아 있었습니다. 2회말 공격을 시작할 때 이 주자들은 어떻게 될까요?',
+        options: [
+          '이닝이 바뀌었으므로 주자가 모두 사라지고 무사로 시작한다.',
+          '이전 이닝의 잔루 주자가 2루와 3루에서 그대로 출발한다(잔루인정제).',
+          '1루로 한 칸씩 뒤로 물러난다.',
+          '자동으로 홈 득점으로 인정된다.'
+        ],
+        answer: 1,
+        explanation: '티볼의 "잔루인정제"에 따라 이전 이닝에 살아남은 잔루 주자는 다음 이닝 시작 시 자기 루에서 그대로 출발하며, 최종 동점 시 잔루가 많은 팀이 승리합니다.',
+        diagram: 'left_on_base'
+      },
+      {
+        category: '1루 안전베이스',
+        question: '1루에 설치된 더블(안전) 베이스에서 타자 주자와 1루수(수비)가 각각 밟아야 하는 베이스 색깔은?',
+        options: [
+          '주자는 안쪽 백색, 수비는 바깥쪽 적색(주황색)',
+          '주자는 바깥쪽 적색(주황색), 수비는 안쪽 백색',
+          '아무 색깔이나 먼저 밟는 사람이 유리하다.',
+          '둘 다 백색 베이스만 밟아야 한다.'
+        ],
+        answer: 1,
+        explanation: '1루 충돌 사고를 막기 위해 파울라인 바깥쪽 적색(주황색) 베이스는 주자가, 안쪽 백색 베이스는 수비수(1루수)가 밟도록 규정되어 있습니다.',
+        diagram: 'double_base'
+      },
+      {
+        category: '안전 · 금지 규칙',
+        question: '초등 티볼 경기에서 안전과 공정한 경기를 위해 금지되어 있는 플레이가 아닌 것은?',
+        options: [
+          '번트 및 푸시번트',
+          '주자의 도루·리드 및 슬라이딩',
+          '타격 후 배트를 던지는 행위',
+          '1루 적색 베이스를 밟고 파울지역으로 지나가는 오버런'
+        ],
+        answer: 3,
+        explanation: '티볼에서는 번트, 도루/리드, 주자 슬라이딩, 배트 던지기가 모두 금지되어 있습니다. 반면 1루 적색 베이스를 밟고 파울지역으로 통과하는 오버런은 허용됩니다.',
+        diagram: 'safety_rules'
+      },
+      {
+        category: '10인제 수비 포지션',
+        question: '한국티볼연맹 공식 10인제 수비 포지션에서 타자가 타격을 완료할 때까지 타자 반대편 서클 밖에 대기해야 하는 포지션은?',
+        options: [
+          '본루수 (1번)',
+          '제1유격수 (5번)',
+          '제2중견수 (9번)',
+          '우익수 (10번)'
+        ],
+        answer: 0,
+        explanation: '본루수(포수 역할)는 타자의 풀스윙 배트에 맞지 않도록 타격이 완전히 끝날 때까지 타자 반대편 서클 밖에 안전하게 대기해야 합니다.',
+        diagram: 'positions_10'
+      },
+      {
+        category: '주루 판단 (태그업)',
+        question: '주자 3루에서 타자가 깊은 외야 뜬공을 쳤습니다. 3루 주자가 아웃되지 않고 홈으로 득점하는 올바른 방법은?',
+        options: [
+          '타격하자마자 3루를 떠나 홈으로 달린다.',
+          '3루 베이스를 밟고 기다리다가 외야수가 공을 잡는 순간(태그업) 홈으로 달린다.',
+          '2루로 되돌아간다.',
+          '외야수가 공을 던질 때까지 가만히 서 있는다.'
+        ],
+        answer: 1,
+        explanation: '뜬공이 잡히기 전에 베이스를 떠나면 3루에 공이 들어올 때 아웃됩니다. 베이스를 밟고 있다가 외야수 포구 직후 출발하는 "태그업"으로 득점해야 합니다.',
+        diagram: 'tag_up'
+      },
+      {
+        category: '수비 전술 (중계)',
+        question: '외야 펜스 깊숙한 곳으로 공이 빠졌을 때, 외야수가 홈이나 3루로 공을 보내는 가장 정확하고 빠른 방법은?',
+        options: [
+          '공을 들고 3루까지 직접 뛰어간다.',
+          '힘껏 한 번에 홈까지 멀리 던진다.',
+          '일직선상으로 나온 유격수(컷오프)에게 정확히 중계 송구해 연결한다.',
+          '공을 바닥에 굴려 보낸다.'
+        ],
+        answer: 2,
+        explanation: '초등학생 경기에서는 무리한 장거리 송구보다 유격수·2루수가 중간에서 받아 연결하는 "컷오프(중계플레이)"가 훨씬 빠르고 악송구도 줄여줍니다.',
+        diagram: 'cutoff'
+      },
+      {
+        category: '수비 전술 (백업)',
+        question: '3루수가 땅볼을 잡아 1루로 송구하려고 합니다. 이때 우익수(10번)의 가장 훌륭한 움직임은?',
+        options: [
+          '외야 제자리에 서서 응원한다.',
+          '악송구에 대비해 1루 뒤쪽 파울지역으로 빠르게 달려가 백업한다.',
+          '2루 베이스로 뛰어간다.',
+          '홈 베이스 앞으로 달려간다.'
+        ],
+        answer: 1,
+        explanation: '1루 송구가 빠지면 타자가 2루·3루까지 진루할 수 있습니다. 우익수가 미리 1루 뒤쪽으로 백업 들어가면 악송구로 인한 추가 실점을 완벽히 막을 수 있습니다.',
+        diagram: 'backup_1b'
+      }
+    ];
+
+    // =========================================================================
+    // 4. 초등 티볼 공식 규칙북 데이터
+    // =========================================================================
+    const RULES_DATA = [
+      {
+        cat: 'field',
+        badge: '경기장 규격',
+        color: 'emerald',
+        title: '루간 거리 18.29m · 홈~2루 25.87m',
+        body: '기본 루간 거리는 18.29m이며 초등 운동장 환경에 따라 조절할 수 있습니다. 외야 펜스 거리는 좌우 : 중앙 = 5 : 6 비율로 구성합니다.'
+      },
+      {
+        cat: 'field',
+        badge: '10인제 포지션',
+        color: 'emerald',
+        title: '수비 10명 (내야 6명 · 외야 4명)',
+        body: '본루수·1루수·2루수·3루수·제1유격수·제2유격수(내야 6명)와 좌익수·제1중견수·제2중견수·우익수(외야 4명) 총 10명이 수비합니다.'
+      },
+      {
+        cat: 'field',
+        badge: '1루 더블베이스',
+        color: 'amber',
+        title: '안쪽 백색(수비) · 바깥쪽 적색(주자)',
+        body: '충돌 방지를 위해 1루 베이스는 2개로 놓습니다. 타자 주자는 파울라인 바깥쪽 적색 베이스를, 1루수는 안쪽 백색 베이스를 밟아야 합니다.'
+      },
+      {
+        cat: 'core',
+        badge: '전원타격제',
+        color: 'sky',
+        title: '10명 전원 타격 후 공수 교대 · 3이닝제',
+        body: '야구의 3아웃 교대와 달리, 공격 팀 10명 전원이 타격을 마쳐야 공수를 교대합니다. 기본 경기는 3이닝으로 진행합니다.'
+      },
+      {
+        cat: 'core',
+        badge: '잔루인정제',
+        color: 'indigo',
+        title: '남은 주자는 다음 이닝에 그대로 승계!',
+        body: '이닝 종료 시 베이스에 남아 있던 잔루 주자는 다음 이닝 공격 시작 때 자기 루에서 그대로 출발합니다. 동점 시 잔루가 많은 팀이 승리합니다.'
+      },
+      {
+        cat: 'core',
+        badge: '배팅티 · 사용구',
+        color: 'sky',
+        title: '투수 없음 · 11인치 안전구 · 배팅티 타격',
+        body: '투수가 공을 던지지 않고 배팅티(Tee) 위에 11인치 안전 티볼을 올려놓고 2스텝 이내로 풀스윙 타격합니다.'
+      },
+      {
+        cat: 'safety',
+        badge: '타격 안전 규칙',
+        color: 'rose',
+        title: '배트 던지기 금지 · 번트/푸시번트 금지',
+        body: '타격 후 배트를 던지면 매우 위험하므로 반드시 안전하게 내려놓고 출발해야 합니다. 번트나 푸시번트도 금지됩니다.'
+      },
+      {
+        cat: 'safety',
+        badge: '주루 안전 규칙',
+        color: 'rose',
+        title: '도루·리드 금지 · 주자 슬라이딩 금지',
+        body: '주자는 타자가 공을 치기 전까지 베이스에서 발을 떼면 안 되며(리드·도루 금지), 부상 방지를 위해 주자 슬라이딩도 금지됩니다.'
+      },
+      {
+        cat: 'safety',
+        badge: '본루수 · 아웃 규칙',
+        color: 'amber',
+        title: '본루수 서클 밖 대기 · 추월/겹침 아웃',
+        body: '본루수는 타격 완료까지 타자 반대편 서클 밖에 대기해야 합니다. 주자가 앞 주자를 추월하거나 한 루에 2명이 같이 서면 뒷 주자가 아웃됩니다.'
+      }
+    ];
+
+    // =========================================================================
+    // 5. 앱 상태 관리
+    // =========================================================================
+    const STORAGE_KEY = 'elem_teeball_3d_custom_tactics_v1';
+    let customTactics = [];
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) customTactics = JSON.parse(raw);
+    } catch (e) {
+      customTactics = [];
+    }
+
+    const appState = {
+      activeTab: 'board',
+      tacticFilter: 'all',
+      ruleFilter: 'all',
+      currentTacticId: BUILTIN_TACTICS[0].id,
+      isPlaying: true,
+      speed: 1.0,
+      simTime: 0,
+      showLabels: true,
+      activeCam: 'broadcast',
+      drawTool: 'orbit',
+      drawColor: '#facc15',
+      drawings: [],
+      quizIndex: 0,
+      quizAnswers: {}
+    };
+
+    function getAllTactics() {
+      return [...BUILTIN_TACTICS, ...customTactics];
+    }
+
+    function getCurrentTactic() {
+      const all = getAllTactics();
+      return all.find(t => t.id === appState.currentTacticId) || all[0];
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMsg').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
+    }
+
+    // =========================================================================
+    // 6. Three.js 3D 실사 초등 티볼 경기장 엔진
+    // =========================================================================
+    let scene, camera, renderer;
+    let fielders = [], runnerMeshes = [], batterBatPivot;
+    let ballMesh, ballShadow, heightDropLine, activeRing;
+    let trajectoryGroup, labelSprites = [];
+
+    const camState = {
+      theta: Math.PI * 0.5,
+      phi: 1.02,
+      radius: 44.0,
+      target: new THREE.Vector3(0, 1.0, -3.5),
+      goalTheta: Math.PI * 0.5,
+      goalPhi: 1.02,
+      goalRadius: 44.0,
+      goalTarget: new THREE.Vector3(0, 1.0, -3.5),
+      isDragging: false,
+      lastX: 0,
+      lastY: 0
+    };
+
+    const CAM_PRESETS = {
+      broadcast: { theta: Math.PI * 0.5,  phi: 1.04, radius: 43.0, target: [0, 1.0, -3.5] },
+      batter:    { theta: Math.PI * 0.5,  phi: 1.38, radius: 16.5, target: [0, 1.5, 4.0] },
+      outfield:  { theta: -Math.PI * 0.5, phi: 1.24, radius: 40.0, target: [0, 1.2, 2.0] },
+      firstbase: { theta: Math.PI * 0.16, phi: 1.22, radius: 22.0, target: [8.5, 1.2, 2.5] },
+      top:       { theta: Math.PI * 0.5,  phi: 0.12, radius: 52.0, target: [0, 0.5, -5.0] }
+    };
+
+    function createGrassTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#3f7d43';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 512; i += 64) {
+        ctx.fillStyle = (i / 64) % 2 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+        ctx.fillRect(0, i, 512, 64);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(6, 6);
+      return tex;
+    }
+
+    function createDirtTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#b08256';
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 600; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(60,35,15,0.06)';
+        ctx.fillRect((i * 73) % 256, (i * 41) % 256, 3, 3);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(4, 4);
+      return tex;
+    }
+
+    function createLabelSprite(text, bgHex) {
+      const c = document.createElement('canvas');
+      c.width = 240; c.height = 68;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bgHex;
+      ctx.beginPath();
+      ctx.roundRect(6, 6, 228, 56, 16);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 26px "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 120, 35);
+      const tex = new THREE.CanvasTexture(c);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(3.4, 0.96, 1);
+      return sprite;
+    }
+
+    function createScoreboardTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 160;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 512, 160);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, 504, 152);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 26px "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('파랑 (공격팀)', 120, 44);
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillText('빨강 (수비팀)', 392, 44);
+
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 22px "Noto Sans KR", sans-serif';
+      ctx.fillText('2회말 · 전원타격제', 256, 44);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 64px monospace';
+      ctx.fillText('5', 120, 118);
+      ctx.fillText('4', 392, 118);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(':', 256, 114);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function buildTeeballField() {
+      // 1. 전체 잔디 운동장
+      const grassTex = createGrassTexture();
+      const fieldMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(110, 110),
+        new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.85, metalness: 0.02 })
+      );
+      fieldMesh.rotation.x = -Math.PI / 2;
+      fieldMesh.position.y = -0.02;
+      fieldMesh.receiveShadow = true;
+      scene.add(fieldMesh);
+
+      // 2. 내야 흙 다이아몬드 (부채꼴 + 주루 흙길)
+      const dirtTex = createDirtTexture();
+      const dirtMat = new THREE.MeshStandardMaterial({ map: dirtTex, roughness: 0.82, metalness: 0.02 });
+
+      // 내야 흙 원호
+      const infieldArc = new THREE.Mesh(new THREE.CircleGeometry(18.5, 48), dirtMat);
+      infieldArc.rotation.x = -Math.PI / 2;
+      infieldArc.position.set(0, 0.0, -1.2);
+      infieldArc.receiveShadow = true;
+      scene.add(infieldArc);
+
+      // 내야 안쪽 잔디 다이아몬드
+      const innerGrass = new THREE.Mesh(
+        new THREE.PlaneGeometry(15.2, 15.2),
+        new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.84 })
+      );
+      innerGrass.rotation.x = -Math.PI / 2;
+      innerGrass.rotation.z = Math.PI / 4;
+      innerGrass.position.set(0, 0.01, 0);
+      innerGrass.receiveShadow = true;
+      scene.add(innerGrass);
+
+      // 홈플레이트 타격 서클 (흙)
+      const homeCircle = new THREE.Mesh(new THREE.CircleGeometry(3.1, 24), dirtMat);
+      homeCircle.rotation.x = -Math.PI / 2;
+      homeCircle.position.set(0, 0.015, BASE_DIAG);
+      homeCircle.receiveShadow = true;
+      scene.add(homeCircle);
+
+      // 3. 선명한 5cm 파울라인 (좌/우 36.7m)
+      const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const addFoulLine = (x1, z1, x2, z2) => {
+        const len = Math.hypot(x2 - x1, z2 - z1);
+        const angle = Math.atan2(x2 - x1, z2 - z1);
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(0.14, len), lineMat);
+        m.rotation.x = -Math.PI / 2;
+        m.rotation.z = angle;
+        m.position.set((x1 + x2) / 2, 0.025, (z1 + z2) / 2);
+        scene.add(m);
+      };
+      addFoulLine(0, BASE_DIAG,  26.0, BASE_DIAG - 26.0); // 1루 우측 파울라인
+      addFoulLine(0, BASE_DIAG, -26.0, BASE_DIAG - 26.0); // 3루 좌측 파울라인
+
+      // 4. 베이스 (홈플레이트, 1루 더블 안전베이스, 2루, 3루)
+      const whiteBaseMat  = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+      const orangeBaseMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4 });
+
+      const addBase = (x, z, mat, size = 0.72) => {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(size, 0.08, size), mat);
+        b.rotation.y = Math.PI / 4;
+        b.position.set(x, 0.04, z);
+        b.castShadow = true;
+        scene.add(b);
+      };
+      addBase(0, BASE_DIAG, whiteBaseMat, 0.65);               // 홈플레이트
+      addBase(BASE_DIAG - 0.35, 0, whiteBaseMat, 0.72);        // 1루 안쪽 백색 (수비)
+      addBase(BASE_DIAG + 0.42, 0.72, orangeBaseMat, 0.72);    // 1루 바깥쪽 주황/적색 (주자 안전베이스)
+      addBase(0, -BASE_DIAG, whiteBaseMat, 0.72);              // 2루
+      addBase(-BASE_DIAG, 0, whiteBaseMat, 0.72);              // 3루
+
+      // 5. 배팅티 (Tee) — 홈플레이트 앞
+      const teeBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.36, 0.06, 16),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 })
+      );
+      teeBase.position.set(0, 0.03, BASE_DIAG - 0.25);
+      scene.add(teeBase);
+
+      const teeStem = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.035, 0.045, 0.78, 10),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 })
+      );
+      teeStem.position.set(0, 0.42, BASE_DIAG - 0.25);
+      teeStem.castShadow = true;
+      scene.add(teeStem);
+
+      // 6. 외야 홈런 펜스 (5:6 비율 곡선 펜스 + 상단 노란 안전바)
+      const fenceMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.75 });
+      const topBarMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+      const segs = 22;
+      for (let i = 0; i < segs; i++) {
+        const a1 = -Math.PI * 0.75 + (Math.PI * 0.5) * (i / segs);
+        const a2 = -Math.PI * 0.75 + (Math.PI * 0.5) * ((i + 1) / segs);
+        const r1 = 37.0 + Math.cos((a1 + Math.PI * 0.5) * 2) * 5.2;
+        const r2 = 37.0 + Math.cos((a2 + Math.PI * 0.5) * 2) * 5.2;
+        const x1 = Math.cos(a1) * r1, z1 = BASE_DIAG + Math.sin(a1) * r1;
+        const x2 = Math.cos(a2) * r2, z2 = BASE_DIAG + Math.sin(a2) * r2;
+        const len = Math.hypot(x2 - x1, z2 - z1);
+        const ang = Math.atan2(x2 - x1, z2 - z1);
+
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1.85, len + 0.08), fenceMat);
+        wall.position.set((x1 + x2) / 2, 0.92, (z1 + z2) / 2);
+        wall.rotation.y = ang;
+        wall.castShadow = true;
+        scene.add(wall);
+
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.16, len + 0.08), topBarMat);
+        bar.position.set((x1 + x2) / 2, 1.88, (z1 + z2) / 2);
+        bar.rotation.y = ang;
+        scene.add(bar);
+      }
+
+      // 7. 외야 중앙 디지털 전광판
+      const sb = new THREE.Mesh(
+        new THREE.PlaneGeometry(12.5, 3.9),
+        new THREE.MeshBasicMaterial({ map: createScoreboardTexture() })
+      );
+      sb.position.set(0, 6.2, -31.5);
+      scene.add(sb);
+    }
+
+    function createPlayerMesh(team, labelText, hasBat = false) {
+      const group = new THREE.Group();
+      const jerseyColor = team === 'blue' ? 0x2563eb : 0xe11d48;
+      const capColor    = team === 'blue' ? 0x1d4ed8 : 0xbe123c;
+      const pantsColor  = 0xf8fafc;
+      const skinColor   = 0xfde0c5;
+
+      const jerseyMat = new THREE.MeshStandardMaterial({ color: jerseyColor, roughness: 0.65 });
+      const pantsMat  = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.7 });
+      const skinMat   = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.7 });
+      const capMat    = new THREE.MeshStandardMaterial({ color: capColor, roughness: 0.65 });
+
+      // 다리 (초등학생 시인성 위해 살짝 1.25x 스케일업)
+      const legGeo = new THREE.CylinderGeometry(0.11, 0.09, 0.85, 10);
+      const legL = new THREE.Mesh(legGeo, pantsMat); legL.position.set(-0.18, 0.44, 0); legL.castShadow = true;
+      const legR = new THREE.Mesh(legGeo, pantsMat); legR.position.set( 0.18, 0.44, 0); legR.castShadow = true;
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.75, 12), jerseyMat);
+      torso.position.y = 1.22; torso.castShadow = true;
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 14), skinMat);
+      head.position.y = 1.82; head.castShadow = true;
+
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.275, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.52), capMat);
+      cap.position.y = 1.84;
+
+      const armGeo = new THREE.CylinderGeometry(0.08, 0.07, 0.68, 8);
+      const armL = new THREE.Mesh(armGeo, skinMat); armL.position.set(-0.36, 1.24, 0); armL.castShadow = true;
+      const armR = new THREE.Mesh(armGeo, skinMat); armR.position.set( 0.36, 1.24, 0); armR.castShadow = true;
+
+      group.add(legL, legR, torso, head, cap, armL, armR);
+
+      if (hasBat) {
+        const batPivot = new THREE.Group();
+        batPivot.position.set(0.35, 1.35, 0.15);
+        const bat = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.06, 0.035, 1.15, 10),
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4 })
+        );
+        bat.position.set(0, 0.5, 0);
+        bat.rotation.z = -0.7;
+        batPivot.add(bat);
+        group.add(batPivot);
+        group.userData.batPivot = batPivot;
+      }
+
+      if (labelText) {
+        const sp = createLabelSprite(labelText, team === 'blue' ? 'rgba(37,99,235,0.88)' : 'rgba(225,29,72,0.88)');
+        sp.position.y = 2.75;
+        group.add(sp);
+        labelSprites.push(sp);
+      }
+
+      group.userData.legL = legL;
+      group.userData.legR = legR;
+      scene.add(group);
+      return group;
+    }
+
+    function buildTrajectoryArcs(tactic) {
+      if (trajectoryGroup) scene.remove(trajectoryGroup);
+      trajectoryGroup = new THREE.Group();
+
+      tactic.segments.forEach(seg => {
+        const dist = Math.hypot(seg.to[0] - seg.from[0], seg.to[2] - seg.from[2]);
+        if (dist < 0.2) return;
+        const pts = [];
+        const steps = 30;
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const x = seg.from[0] + (seg.to[0] - seg.from[0]) * u;
+          const z = seg.from[2] + (seg.to[2] - seg.from[2]) * u;
+          const linY = seg.from[1] + (seg.to[1] - seg.from[1]) * u;
+          const arcBoost = Math.max(0, seg.peakY - Math.max(seg.from[1], seg.to[1])) * 4 * u * (1 - u);
+          pts.push(new THREE.Vector3(x, Math.max(0.22, linY + arcBoost), z));
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const tubeGeo = new THREE.TubeGeometry(curve, 30, 0.085, 8, false);
+        const tubeMat = new THREE.MeshBasicMaterial({ color: seg.arcColor, transparent: true, opacity: 0.78 });
+        trajectoryGroup.add(new THREE.Mesh(tubeGeo, tubeMat));
+      });
+      scene.add(trajectoryGroup);
+    }
+
+    function initThree() {
+      const container = document.getElementById('threeContainer');
+      const w = container.clientWidth || 720;
+      const h = container.clientHeight || 450;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x87ceeb);
+      scene.fog = new THREE.Fog(0x9bd6f0, 62, 125);
+
+      camera = new THREE.PerspectiveCamera(44, w / h, 0.2, 180);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      // 밸런스 야외 주광 조명
+      const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x3b6e3f, 0.62);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.78);
+      dirLight.position.set(22, 36, 26);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.left = -35;
+      dirLight.shadow.camera.right = 35;
+      dirLight.shadow.camera.top = 35;
+      dirLight.shadow.camera.bottom = -35;
+      scene.add(dirLight);
+
+      buildTeeballField();
+
+      // 빨강 수비수 10명 생성
+      fielders = FIELDER_BASE_POS.map(p => {
+        const m = createPlayerMesh('red', `${p.num} ${p.role}`, false);
+        m.position.set(p.x, 0, p.z);
+        m.lookAt(0, 0, BASE_DIAG);
+        m.userData.baseX = p.x;
+        m.userData.baseZ = p.z;
+        return m;
+      });
+
+      // 파랑 타자(0) + 주자(1, 2) 풀 생성
+      runnerMeshes = [
+        createPlayerMesh('blue', '타자', true),
+        createPlayerMesh('blue', '주자1', false),
+        createPlayerMesh('blue', '주자2', false)
+      ];
+      batterBatPivot = runnerMeshes[0].userData.batPivot;
+
+      // 11인치 티볼 공 (시인성 좋은 밝은 노랑/흰색 안전구)
+      ballMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 18, 18),
+        new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.4 })
+      );
+      ballMesh.castShadow = true;
+      scene.add(ballMesh);
+
+      ballShadow = new THREE.Mesh(
+        new THREE.CircleGeometry(0.45, 16),
+        new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.42 })
+      );
+      ballShadow.rotation.x = -Math.PI / 2;
+      ballShadow.position.y = 0.03;
+      scene.add(ballShadow);
+
+      const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 1, 0)]);
+      heightDropLine = new THREE.Line(
+        lineGeo,
+        new THREE.LineDashedMaterial({ color: 0xfacc15, dashSize: 0.35, gapSize: 0.2 })
+      );
+      heightDropLine.computeLineDistances();
+      scene.add(heightDropLine);
+
+      activeRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.65, 0.92, 24),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
+      );
+      activeRing.rotation.x = -Math.PI / 2;
+      activeRing.position.y = 0.04;
+      scene.add(activeRing);
+
+      setupOrbitControls(renderer.domElement);
+      loadTactic(appState.currentTacticId);
+      updateCameraImmediate();
+    }
+
+    function setupOrbitControls(dom) {
+      dom.addEventListener('pointerdown', e => {
+        if (appState.drawTool !== 'orbit') return;
+        camState.isDragging = true;
+        camState.lastX = e.clientX;
+        camState.lastY = e.clientY;
+        dom.setPointerCapture(e.pointerId);
+      });
+      dom.addEventListener('pointermove', e => {
+        if (!camState.isDragging) return;
+        const dx = e.clientX - camState.lastX;
+        const dy = e.clientY - camState.lastY;
+        camState.lastX = e.clientX;
+        camState.lastY = e.clientY;
+        camState.goalTheta -= dx * 0.008;
+        camState.goalPhi = Math.max(0.10, Math.min(1.48, camState.goalPhi - dy * 0.007));
+      });
+      dom.addEventListener('pointerup', () => { camState.isDragging = false; });
+      dom.addEventListener('wheel', e => {
+        if (appState.drawTool !== 'orbit') return;
+        e.preventDefault();
+        camState.goalRadius = Math.max(12, Math.min(68, camState.goalRadius + e.deltaY * 0.025));
+      }, { passive: false });
+    }
+
+    function updateCameraImmediate() {
+      const r = camState.radius;
+      const sinPhi = Math.sin(camState.phi);
+      camera.position.set(
+        camState.target.x + r * sinPhi * Math.cos(camState.theta),
+        camState.target.y + r * Math.cos(camState.phi),
+        camState.target.z + r * sinPhi * Math.sin(camState.theta)
+      );
+      camera.lookAt(camState.target);
+    }
+
+    function setCameraPreset(presetName) {
+      const p = CAM_PRESETS[presetName];
+      if (!p) return;
+      appState.activeCam = presetName;
+      camState.goalTheta = p.theta;
+      camState.goalPhi = p.phi;
+      camState.goalRadius = p.radius;
+      camState.goalTarget.set(p.target[0], p.target[1], p.target[2]);
+
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        const active = btn.dataset.cam === presetName;
+        btn.className = active
+          ? 'cam-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition'
+          : 'cam-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      });
+    }
+
+    // =========================================================================
+    // 7. 3D 시뮬레이션 프레임 업데이트 (타구·수비 이동·주자 베이스 러닝)
+    // =========================================================================
+    function interpolatePath(pathKeys, frac) {
+      const pts = pathKeys.map(k => BASES[k] || BASES.home);
+      if (pts.length === 1) return { x: pts[0][0], z: pts[0][1], dx: 0, dz: -1 };
+      const totalSegs = pts.length - 1;
+      const scaled = Math.max(0, Math.min(1, frac)) * totalSegs;
+      const idx = Math.min(totalSegs - 1, Math.floor(scaled));
+      const u = scaled - idx;
+      const p0 = pts[idx], p1 = pts[idx + 1];
+      return {
+        x: p0[0] + (p1[0] - p0[0]) * u,
+        z: p0[1] + (p1[1] - p0[1]) * u,
+        dx: p1[0] - p0[0],
+        dz: p1[1] - p0[1]
+      };
+    }
+
+    function updateSimulation(tactic, t) {
+      let seg = tactic.segments[0], segIdx = 0;
+      for (let i = 0; i < tactic.segments.length; i++) {
+        if (t >= tactic.segments[i].t0 && t <= tactic.segments[i].t1) {
+          seg = tactic.segments[i]; segIdx = i; break;
+        }
+        if (t > tactic.segments[i].t1) {
+          seg = tactic.segments[i]; segIdx = i;
+        }
+      }
+
+      const span = Math.max(0.01, seg.t1 - seg.t0);
+      const u = Math.max(0, Math.min(1, (t - seg.t0) / span));
+
+      // 공 포물선 위치
+      const bx = seg.from[0] + (seg.to[0] - seg.from[0]) * u;
+      const bz = seg.from[2] + (seg.to[2] - seg.from[2]) * u;
+      const linY = seg.from[1] + (seg.to[1] - seg.from[1]) * u;
+      const arcBoost = Math.max(0, seg.peakY - Math.max(seg.from[1], seg.to[1])) * 4 * u * (1 - u);
+      const by = Math.max(0.24, linY + arcBoost);
+
+      ballMesh.position.set(bx, by, bz);
+      ballShadow.position.set(bx, 0.03, bz);
+      const sScale = Math.max(0.45, 1.15 - by * 0.06);
+      ballShadow.scale.set(sScale, sScale, 1);
+
+      const posArr = heightDropLine.geometry.attributes.position.array;
+      posArr[0] = bx; posArr[1] = 0.04; posArr[2] = bz;
+      posArr[3] = bx; posArr[4] = by;   posArr[5] = bz;
+      heightDropLine.geometry.attributes.position.needsUpdate = true;
+      heightDropLine.computeLineDistances();
+
+      // 수비수 10명 이동
+      const moveProgress = Math.min(1, t / Math.max(0.6, tactic.duration * 0.55));
+      const fMoves = tactic.fielderMoves || {};
+      fielders.forEach((f, idx) => {
+        const mv = fMoves[idx];
+        const tx = mv ? mv.x : f.userData.baseX;
+        const tz = mv ? mv.z : f.userData.baseZ;
+        f.position.x = f.userData.baseX + (tx - f.userData.baseX) * moveProgress;
+        f.position.z = f.userData.baseZ + (tz - f.userData.baseZ) * moveProgress;
+        f.lookAt(bx, 0, bz);
+      });
+
+      // 타자 및 주자 애니메이션
+      const rList = tactic.runners || [];
+      runnerMeshes.forEach((rm, idx) => {
+        const rd = rList[idx];
+        if (!rd) {
+          rm.visible = false;
+          return;
+        }
+        rm.visible = true;
+        const frac = (t - rd.startAt) / Math.max(0.1, rd.endAt - rd.startAt);
+        const pos = interpolatePath(rd.path, frac);
+        // 타격 시작 전 타자는 홈 왼쪽 타석에 위치
+        if (idx === 0 && t < 0.25) {
+          rm.position.set(-1.1, 0, BASE_DIAG);
+          rm.rotation.y = Math.PI * 0.5;
+          if (batterBatPivot) {
+            batterBatPivot.visible = true;
+            batterBatPivot.rotation.y = -1.2 + (t / 0.25) * 2.5;
+          }
+        } else {
+          if (idx === 0 && batterBatPivot) batterBatPivot.visible = false;
+          rm.position.set(pos.x, 0, pos.z);
+          if (Math.hypot(pos.dx, pos.dz) > 0.01) {
+            rm.rotation.y = Math.atan2(pos.dx, pos.dz);
+          }
+          // 달리기 다리 모션
+          const running = frac > 0 && frac < 1;
+          rm.userData.legL.rotation.x = running ? Math.sin(t * 14) * 0.55 : 0;
+          rm.userData.legR.rotation.x = running ? -Math.sin(t * 14) * 0.55 : 0;
+        }
+      });
+
+      // 활성 링 위치 (공 낙하/수비 지점 강조)
+      activeRing.position.set(bx, 0.04, bz);
+
+      // 실시간 HUD 업데이트
+      document.getElementById('hudActor').textContent = seg.actor;
+      document.getElementById('hudBallHeight').textContent = `${by.toFixed(2)}m`;
+      document.getElementById('hudBallType').textContent = seg.ballType;
+      document.getElementById('hudSituation').textContent = tactic.situation;
+      document.getElementById('hudStepBadge').textContent = `STEP ${segIdx + 1}`;
+      document.getElementById('hudStepText').textContent = seg.stepText;
+
+      const pct = (t / tactic.duration) * 100;
+      document.getElementById('timeSlider').value = pct.toFixed(1);
+      document.getElementById('timeLabel').textContent = `${t.toFixed(1)}s`;
+    }
+
+    let lastFrameTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      camState.theta  += (camState.goalTheta  - camState.theta)  * 0.1;
+      camState.phi    += (camState.goalPhi    - camState.phi)    * 0.1;
+      camState.radius += (camState.goalRadius - camState.radius) * 0.1;
+      camState.target.lerp(camState.goalTarget, 0.1);
+      updateCameraImmediate();
+
+      const tactic = getCurrentTactic();
+      if (appState.isPlaying && appState.activeTab === 'board') {
+        appState.simTime += dt * appState.speed;
+        if (appState.simTime > tactic.duration) appState.simTime = 0;
+      }
+      updateSimulation(tactic, appState.simTime);
+
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    // =========================================================================
+    // 8. 2D 투명 전술 판서 오버레이 + PNG 합본 캡처
+    // =========================================================================
+    let drawCtx, isDrawing = false, currentShape = null;
+
+    function resizeDrawCanvas() {
+      const wrap = document.getElementById('viewportWrap');
+      const canvas = document.getElementById('drawCanvas');
+      if (!wrap || !canvas) return;
+      canvas.width = wrap.clientWidth;
+      canvas.height = wrap.clientHeight;
+      drawCtx = canvas.getContext('2d');
+      redrawOverlay();
+
+      if (renderer && camera) {
+        const w = wrap.clientWidth || 720;
+        const h = wrap.clientHeight || 450;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+    }
+
+    function redrawOverlay() {
+      if (!drawCtx) return;
+      const canvas = document.getElementById('drawCanvas');
+      drawCtx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const all = currentShape ? [...appState.drawings, currentShape] : appState.drawings;
+      all.forEach(item => {
+        drawCtx.strokeStyle = item.color;
+        drawCtx.fillStyle = item.color;
+        drawCtx.lineWidth = 4;
+        drawCtx.lineCap = 'round';
+        drawCtx.lineJoin = 'round';
+
+        if (item.tool === 'pen' && item.pts.length > 1) {
+          drawCtx.beginPath();
+          drawCtx.moveTo(item.pts[0].x, item.pts[0].y);
+          for (let i = 1; i < item.pts.length; i++) drawCtx.lineTo(item.pts[i].x, item.pts[i].y);
+          drawCtx.stroke();
+        } else if (item.tool === 'arrow') {
+          const { x1, y1, x2, y2 } = item;
+          drawCtx.beginPath(); drawCtx.moveTo(x1, y1); drawCtx.lineTo(x2, y2); drawCtx.stroke();
+          const angle = Math.atan2(y2 - y1, x2 - x1);
+          const head = 16;
+          drawCtx.beginPath();
+          drawCtx.moveTo(x2, y2);
+          drawCtx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+          drawCtx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+          drawCtx.closePath(); drawCtx.fill();
+        } else if (item.tool === 'zone') {
+          const r = Math.hypot(item.x2 - item.x1, item.y2 - item.y1);
+          drawCtx.save();
+          drawCtx.setLineDash([8, 6]);
+          drawCtx.beginPath(); drawCtx.arc(item.x1, item.y1, r, 0, Math.PI * 2); drawCtx.stroke();
+          drawCtx.globalAlpha = 0.18; drawCtx.fill();
+          drawCtx.restore();
+        }
+      });
+    }
+
+    function initDrawOverlay() {
+      const canvas = document.getElementById('drawCanvas');
+      const getPos = e => {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      };
+      canvas.addEventListener('pointerdown', e => {
+        if (appState.drawTool === 'orbit') return;
+        isDrawing = true;
+        const p = getPos(e);
+        currentShape = appState.drawTool === 'pen'
+          ? { tool: 'pen', color: appState.drawColor, pts: [p] }
+          : { tool: appState.drawTool, color: appState.drawColor, x1: p.x, y1: p.y, x2: p.x, y2: p.y };
+        canvas.setPointerCapture(e.pointerId);
+        redrawOverlay();
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!isDrawing || !currentShape) return;
+        const p = getPos(e);
+        if (currentShape.tool === 'pen') currentShape.pts.push(p);
+        else { currentShape.x2 = p.x; currentShape.y2 = p.y; }
+        redrawOverlay();
+      });
+      canvas.addEventListener('pointerup', () => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        if (currentShape) {
+          appState.drawings.push(currentShape);
+          currentShape = null;
+          redrawOverlay();
+        }
+      });
+    }
+
+    function setDrawTool(tool) {
+      appState.drawTool = tool;
+      const canvas = document.getElementById('drawCanvas');
+      canvas.classList.toggle('drawing-active', tool !== 'orbit');
+      document.querySelectorAll('.draw-tool-btn').forEach(btn => {
+        const active = btn.dataset.tool === tool;
+        btn.className = active
+          ? 'draw-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white flex items-center gap-1 transition'
+          : 'draw-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1 transition';
+      });
+    }
+
+    function captureCompositePng() {
+      const threeCanvas = renderer.domElement;
+      const drawCanvas  = document.getElementById('drawCanvas');
+      const out = document.createElement('canvas');
+      out.width = threeCanvas.width;
+      out.height = threeCanvas.height;
+      const ctx = out.getContext('2d');
+      ctx.drawImage(threeCanvas, 0, 0);
+      ctx.drawImage(drawCanvas, 0, 0, out.width, out.height);
+      const link = document.createElement('a');
+      link.download = `teeball_3d_tactic_${Date.now()}.png`;
+      if (typeof drawRyongWatermark === 'function') drawRyongWatermark(ctx, out.width, out.height);
+      link.href = out.toDataURL('image/png');
+      link.click();
+      showToast('3D 티볼 화면과 판서를 이미지로 저장했습니다!');
+    }
+
+    // =========================================================================
+    // 9. 전술 목록 & 나만의 작전 추가
+    // =========================================================================
+    function loadTactic(id) {
+      appState.currentTacticId = id;
+      appState.simTime = 0;
+      const t = getCurrentTactic();
+      document.getElementById('tacticQuestion').textContent = t.question;
+      document.getElementById('tacticCoaching').textContent = t.coaching;
+      buildTrajectoryArcs(t);
+      renderTacticList();
+    }
+
+    function renderTacticList() {
+      const list = document.getElementById('tacticList');
+      const allTactics = getAllTactics();
+      const atkCount = allTactics.filter(t => t.type === 'attack').length;
+      const defCount = allTactics.filter(t => t.type === 'defense').length;
+      document.querySelectorAll('.tfilter-btn').forEach(b => {
+        if (b.dataset.tfilter === 'all') b.textContent = `전체 (${allTactics.length})`;
+        else if (b.dataset.tfilter === 'attack') b.textContent = `공격 (${atkCount})`;
+        else if (b.dataset.tfilter === 'defense') b.textContent = `수비 (${defCount})`;
+      });
+
+      const tactics = allTactics.filter(t => appState.tacticFilter === 'all' || t.type === appState.tacticFilter);
+      list.innerHTML = tactics.map(t => {
+        const active = t.id === appState.currentTacticId;
+        const badgeCls = t.type === 'attack' ? 'bg-orange-100 text-orange-700' : 'bg-emerald-100 text-emerald-700';
+        const delBtn = t.isCustom
+          ? `<button data-del-id="${t.id}" class="del-custom-btn p-1 rounded hover:bg-rose-100 text-slate-400 hover:text-rose-600 transition" title="작전 삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`
+          : '';
+        return `
+          <div data-tid="${t.id}" class="tactic-card cursor-pointer rounded-xl p-3 border transition ${active ? 'bg-emerald-50 border-emerald-400 ring-1 ring-emerald-400' : 'bg-slate-50/70 border-slate-200 hover:bg-slate-100/80'}">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${badgeCls}">${t.badge}</span>
+              <div class="flex items-center gap-1">
+                ${t.isCustom ? '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-700 text-[10px] font-bold">우리 반 작전</span>' : ''}
+                ${delBtn}
+              </div>
+            </div>
+            <div class="text-xs font-extrabold text-slate-900 leading-snug mb-1">${t.title}</div>
+            <p class="text-[11px] text-slate-600 leading-relaxed line-clamp-2">${t.summary}</p>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+
+      list.querySelectorAll('.tactic-card').forEach(card => {
+        card.addEventListener('click', e => {
+          if (e.target.closest('.del-custom-btn')) return;
+          loadTactic(card.dataset.tid);
+        });
+      });
+
+      list.querySelectorAll('.del-custom-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const id = btn.dataset.delId;
+          customTactics = customTactics.filter(ct => ct.id !== id);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(customTactics)); } catch (err) {}
+          if (appState.currentTacticId === id) {
+            appState.currentTacticId = BUILTIN_TACTICS[0].id;
+            loadTactic(appState.currentTacticId);
+          } else {
+            renderTacticList();
+          }
+          showToast('나만의 작전을 삭제했습니다.');
+        });
+      });
+    }
+
+    function createCustomTacticFromForm(e) {
+      e.preventDefault();
+      const type = document.getElementById('ctType').value;
+      const arc  = document.getElementById('ctArc').value;
+      const title = document.getElementById('ctTitle').value.trim();
+      const dir  = document.getElementById('ctDir').value;
+      const runTo = parseInt(document.getElementById('ctRunTo').value, 10);
+      const question = document.getElementById('ctQuestion').value.trim();
+      const coaching = document.getElementById('ctCoaching').value.trim();
+
+      const destMap = {
+        left:    [-15.0, 0.3, -19.5],
+        center:  [0.0,   0.3, -24.5],
+        right:   [15.0,  0.3, -19.5],
+        infield: [-5.8,  0.25, -8.5]
+      };
+      const dest = arc === 'homerun' ? [0.0, 2.2, -33.0] : (destMap[dir] || destMap.center);
+      const peakMap = { ground: 0.9, liner: 3.2, fly: 9.5, homerun: 12.2 };
+      const pathMap = {
+        1: ['home', 'b1s'],
+        2: ['home', 'b1', 'b2'],
+        3: ['home', 'b1', 'b2', 'b3'],
+        4: ['home', 'b1', 'b2', 'b3', 'home']
+      };
+
+      const newTactic = {
+        id: 'custom_tb_' + Date.now(),
+        isCustom: true,
+        type,
+        title,
+        badge: type === 'attack' ? '커스텀 공격' : '커스텀 수비',
+        summary: `우리 반 맞춤 티볼 작전 (${dir} 방면 · ${arc} 타구)`,
+        situation: `우리 반 커스텀 작전 · ${runTo === 4 ? '홈 일주' : runTo + '루 진루'}`,
+        question,
+        coaching,
+        duration: 5.0,
+        segments: [
+          {
+            t0: 0.0, t1: 2.5,
+            from: [0, 0.82, 12.7], to: dest, peakY: peakMap[arc] || 3.2,
+            actor: '파랑 타자 (배팅티 타격)', ballType: '커스텀 타구', arcColor: 0xf97316,
+            stepText: `'${title}' 작전 시작! 목표 방향으로 정확하게 타격합니다!`
+          },
+          {
+            t0: 2.5, t1: 5.0,
+            from: dest, to: [0.0, 1.15, -12.5], peakY: 3.0,
+            actor: '수비 연결 & 주자 진루', ballType: '내야 중계 송구', arcColor: type === 'attack' ? 0x10b981 : 0x38bdf8,
+            stepText: '수비수의 빠른 송구와 주자의 전력질주가 맞붙습니다!'
+          }
+        ],
+        runners: [
+          { path: pathMap[runTo] || ['home', 'b1s'], startAt: 0.2, endAt: 4.5 }
+        ],
+        fielderMoves: {}
+      };
+
+      customTactics.push(newTactic);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(customTactics)); } catch (err) {}
+
+      document.getElementById('customModal').classList.add('hidden');
+      document.getElementById('customTacticForm').reset();
+      loadTactic(newTactic.id);
+      showToast(`'${title}' 티볼 작전이 추가되었습니다!`);
+    }
+
+    // =========================================================================
+    // 10. 생각하는 퀴즈 & 미니 티볼 다이아몬드 SVG
+    // =========================================================================
+    function buildQuizSvg(type) {
+      const base = `
+        <svg viewBox="0 0 240 200" class="w-full h-auto rounded-xl border border-slate-200 bg-emerald-700">
+          <path d="M 120 175 L 25 80 A 135 135 0 0 1 215 80 Z" fill="#3f7d43" stroke="#facc15" stroke-width="3"/>
+          <polygon points="120,175 180,115 120,55 60,115" fill="#b08256" stroke="#ffffff" stroke-width="2.5"/>
+          <polygon points="120,162 167,115 120,68 73,115" fill="#3f7d43"/>
+          <rect x="116" y="171" width="8" height="8" fill="#ffffff"/>
+          <rect x="176" y="111" width="8" height="8" fill="#ffffff"/>
+          <rect x="184" y="113" width="8" height="8" fill="#f97316"/>
+          <rect x="116" y="51" width="8" height="8" fill="#ffffff"/>
+          <rect x="56"  y="111" width="8" height="8" fill="#ffffff"/>
+      `;
+      let overlay = '';
+      if (type === 'double_base') {
+        overlay = `
+          <circle cx="184" cy="115" r="16" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <text x="120" y="25" text-anchor="middle" font-size="11" font-weight="bold" fill="#fef08a">1루 더블(안전) 베이스</text>
+          <text x="185" y="145" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff">백색(수비) / 적색(주자)</text>
+        `;
+      } else if (type === 'tag_up') {
+        overlay = `
+          <path d="M 120 170 Q 100 60 120 28" fill="none" stroke="#f97316" stroke-width="3"/>
+          <path d="M 60 115 L 116 171" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="4 2"/>
+          <circle cx="60" cy="115" r="7" fill="#2563eb"/>
+          <text x="120" y="20" text-anchor="middle" font-size="10" font-weight="bold" fill="#fef08a">포구 순간 3루 출발(태그업)!</text>
+        `;
+      } else if (type === 'cutoff' || type === 'backup_1b') {
+        overlay = type === 'cutoff'
+          ? `<path d="M 50 45 L 85 82 L 62 114" fill="none" stroke="#38bdf8" stroke-width="3"/><circle cx="85" cy="82" r="7" fill="#e11d48"/><text x="120" y="22" text-anchor="middle" font-size="10" font-weight="bold" fill="#fef08a">유격수 컷오프(중계플레이)</text>`
+          : `<path d="M 62 115 L 178 115" fill="none" stroke="#38bdf8" stroke-width="3"/><path d="M 190 55 L 205 125" fill="none" stroke="#4ade80" stroke-width="3" stroke-dasharray="4 2"/><circle cx="205" cy="125" r="7" fill="#e11d48"/><text x="120" y="22" text-anchor="middle" font-size="10" font-weight="bold" fill="#fef08a">우익수 1루 뒤쪽 백업!</text>`;
+      } else {
+        const label = type === 'all_bat' ? '10명 전원타격 후 교대' : (type === 'left_on_base' ? '이전 이닝 잔루 승계!' : (type === 'positions_10' ? '내야 6명 · 외야 4명 (10인제)' : '번트·도루·슬라이딩 금지'));
+        overlay = `
+          <rect x="28" y="84" width="184" height="36" rx="8" fill="rgba(15,23,42,0.86)"/>
+          <text x="120" y="106" text-anchor="middle" font-size="11" font-weight="bold" fill="#fef08a">${label}</text>
+        `;
+      }
+      return base + overlay + '</svg>';
+    }
+
+    function renderQuiz() {
+      const q = QUIZ_DATA[appState.quizIndex];
+      const total = QUIZ_DATA.length;
+      const chosen = appState.quizAnswers[appState.quizIndex];
+
+      document.getElementById('quizNumBadge').textContent = `Q${appState.quizIndex + 1} / ${total}`;
+      document.getElementById('quizCategoryBadge').textContent = q.category;
+      document.getElementById('quizQuestionText').textContent = q.question;
+      document.getElementById('quizSvgContainer').innerHTML = buildQuizSvg(q.diagram);
+      document.getElementById('quizProgressBar').style.width = `${((appState.quizIndex + 1) / total) * 100}%`;
+
+      let score = 0;
+      Object.keys(appState.quizAnswers).forEach(k => {
+        if (appState.quizAnswers[k] === QUIZ_DATA[k].answer) score++;
+      });
+      document.getElementById('quizScoreText').textContent = `${score} / ${total}`;
+
+      const optWrap = document.getElementById('quizOptions');
+      optWrap.innerHTML = q.options.map((opt, idx) => {
+        let cls = 'bg-slate-50 border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 text-slate-800';
+        if (chosen !== undefined) {
+          if (idx === q.answer) cls = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold ring-1 ring-emerald-500';
+          else if (idx === chosen) cls = 'bg-rose-50 border-rose-400 text-rose-900';
+          else cls = 'bg-slate-50 border-slate-200 text-slate-400';
+        }
+        return `
+          <button data-opt="${idx}" class="quiz-opt-btn w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm transition flex items-center gap-2.5 ${cls}">
+            <span class="w-6 h-6 rounded-full bg-white border border-slate-300 flex items-center justify-center text-xs font-extrabold shrink-0">${idx + 1}</span>
+            <span>${opt}</span>
+          </button>
+        `;
+      }).join('');
+
+      optWrap.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.quizAnswers[appState.quizIndex] = parseInt(btn.dataset.opt, 10);
+          renderQuiz();
+        });
+      });
+
+      const fb = document.getElementById('quizFeedback');
+      if (chosen !== undefined) {
+        const correct = chosen === q.answer;
+        fb.classList.remove('hidden');
+        fb.className = correct
+          ? 'rounded-2xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-emerald-50 border-emerald-300 text-emerald-950'
+          : 'rounded-2xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-rose-50 border-rose-300 text-rose-950';
+        fb.innerHTML = `<div class="font-extrabold mb-1">${correct ? '정답입니다! 멋진 티볼 감각이에요.' : '아쉬워요! 해설을 함께 확인해 볼까요?'}</div><div>${q.explanation}</div>`;
+      } else {
+        fb.classList.add('hidden');
+      }
+
+      document.getElementById('btnQuizPrev').disabled = appState.quizIndex === 0;
+      document.getElementById('btnQuizNext').textContent = appState.quizIndex === total - 1 ? '첫 문제로' : '다음 문제 →';
+    }
+
+    // =========================================================================
+    // 11. 규칙북 렌더링
+    // =========================================================================
+    function renderRules() {
+      const grid = document.getElementById('rulesGrid');
+      const items = RULES_DATA.filter(r => appState.ruleFilter === 'all' || r.cat === appState.ruleFilter);
+      const colorMap = {
+        emerald: 'bg-emerald-100 text-emerald-800',
+        sky:     'bg-sky-100 text-sky-800',
+        indigo:  'bg-indigo-100 text-indigo-800',
+        amber:   'bg-amber-100 text-amber-800',
+        rose:    'bg-rose-100 text-rose-800'
+      };
+      grid.innerHTML = items.map(r => `
+        <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 hover:shadow-md transition">
+          <span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold mb-2 ${colorMap[r.color]}">${r.badge}</span>
+          <h3 class="text-sm font-extrabold text-slate-900 mb-1.5">${r.title}</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">${r.body}</p>
+        </article>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 12. 이벤트 바인딩 & 초기화
+    // =========================================================================
+    function bindEvents() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          appState.activeTab = tab;
+          document.getElementById('viewBoard').classList.toggle('hidden', tab !== 'board');
+          document.getElementById('viewQuiz').classList.toggle('hidden', tab !== 'quiz');
+          document.getElementById('viewRules').classList.toggle('hidden', tab !== 'rules');
+
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            const on = b.dataset.tab === tab;
+            b.className = on
+              ? 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 text-white shadow transition flex items-center gap-1.5'
+              : 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5';
+          });
+          if (tab === 'board') setTimeout(resizeDrawCanvas, 50);
+        });
+      });
+
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
+      });
+      document.querySelectorAll('.draw-tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => setDrawTool(btn.dataset.tool));
+      });
+      document.querySelectorAll('.color-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.drawColor = btn.dataset.color;
+          document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-800'));
+          btn.classList.add('ring-2', 'ring-offset-1', 'ring-slate-800');
+          if (appState.drawTool === 'orbit') setDrawTool('pen');
+        });
+      });
+
+      document.getElementById('btnUndoDraw').addEventListener('click', () => { appState.drawings.pop(); redrawOverlay(); });
+      document.getElementById('btnClearDraw').addEventListener('click', () => { appState.drawings = []; redrawOverlay(); });
+      document.getElementById('btnCapturePng').addEventListener('click', captureCompositePng);
+
+      document.getElementById('btnToggleLabels').addEventListener('click', () => {
+        appState.showLabels = !appState.showLabels;
+        labelSprites.forEach(sp => { sp.visible = appState.showLabels; });
+        const btn = document.getElementById('btnToggleLabels');
+        btn.className = appState.showLabels
+          ? 'px-2 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1 transition'
+          : 'px-2 py-1.5 rounded-lg bg-slate-100 text-slate-500 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition';
+      });
+
+      document.getElementById('btnPlayPause').addEventListener('click', () => {
+        appState.isPlaying = !appState.isPlaying;
+        document.getElementById('playPauseLabel').textContent = appState.isPlaying ? '일시정지' : '재생';
+      });
+      document.getElementById('btnReplay').addEventListener('click', () => {
+        appState.simTime = 0; appState.isPlaying = true;
+        document.getElementById('playPauseLabel').textContent = '일시정지';
+      });
+      document.getElementById('timeSlider').addEventListener('input', e => {
+        const tactic = getCurrentTactic();
+        appState.isPlaying = false;
+        document.getElementById('playPauseLabel').textContent = '재생';
+        appState.simTime = (parseFloat(e.target.value) / 100) * tactic.duration;
+      });
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.speed = parseFloat(btn.dataset.speed);
+          document.querySelectorAll('.speed-btn').forEach(b => {
+            const on = parseFloat(b.dataset.speed) === appState.speed;
+            b.className = on
+              ? 'speed-btn px-2 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white'
+              : 'speed-btn px-2 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+          });
+        });
+      });
+
+      document.querySelectorAll('.tfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.tacticFilter = btn.dataset.tfilter;
+          document.querySelectorAll('.tfilter-btn').forEach(b => {
+            const on = b.dataset.tfilter === appState.tacticFilter;
+            b.className = on
+              ? 'tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition'
+              : 'tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+          });
+          renderTacticList();
+        });
+      });
+
+      document.getElementById('btnOpenCustomModal').addEventListener('click', () => document.getElementById('customModal').classList.remove('hidden'));
+      document.getElementById('btnCloseCustomModal').addEventListener('click', () => document.getElementById('customModal').classList.add('hidden'));
+      document.getElementById('btnCancelCustom').addEventListener('click', () => document.getElementById('customModal').classList.add('hidden'));
+      document.getElementById('customTacticForm').addEventListener('submit', createCustomTacticFromForm);
+
+      document.getElementById('btnQuizPrev').addEventListener('click', () => {
+        if (appState.quizIndex > 0) { appState.quizIndex--; renderQuiz(); }
+      });
+      document.getElementById('btnQuizNext').addEventListener('click', () => {
+        appState.quizIndex = (appState.quizIndex + 1) % QUIZ_DATA.length; renderQuiz();
+      });
+      document.getElementById('btnResetQuiz').addEventListener('click', () => {
+        appState.quizIndex = 0; appState.quizAnswers = {}; renderQuiz();
+        showToast('퀴즈를 처음부터 다시 시작합니다!');
+      });
+
+      document.querySelectorAll('.rfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.ruleFilter = btn.dataset.rfilter;
+          document.querySelectorAll('.rfilter-btn').forEach(b => {
+            const on = b.dataset.rfilter === appState.ruleFilter;
+            b.className = on
+              ? 'rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition'
+              : 'rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition';
+          });
+          renderRules();
+        });
+      });
+
+      window.addEventListener('resize', resizeDrawCanvas);
+    }
+
+    window.addEventListener('load', () => {
+      lucide.createIcons();
+      initThree();
+      initDrawOverlay();
+      resizeDrawCanvas();
+      renderTacticList();
+      renderQuiz();
+      renderRules();
+      bindEvents();
+      requestAnimationFrame(animate);
+    });
+  </script>
+
+  <!-- 룡쌤의 플레이북 (Ryong's Playbook) 제작자 크레딧 · 라이선스 푸터 -->
+  <div id="ryongCreditBar" class="w-full bg-slate-900 text-slate-300 border-t border-slate-800 px-4 py-2 text-[11px] sm:text-xs shrink-0">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="font-extrabold text-white">© 2027 룡쌤의 플레이북 (Ryong's Playbook)</span>
+        <span class="text-slate-500">·</span>
+        <span>초등 3D 티볼 전술 코치보드 v1.0</span>
+      </div>
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-200 font-semibold">CC BY-NC-SA 4.0 · 출처 표기 · 비영리 학교 수업 무료</span>
+        <button type="button" onclick="openRyongCreditModal()" class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-2">제작자 · 라이선스 안내</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 제작자 · 라이선스 안내 모달 -->
+  <div id="ryongCreditModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeRyongCreditModal()">
+    <div class="bg-white text-slate-900 rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3.5">
+      <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-extrabold tracking-wide mb-1">RYONG'S PLAYBOOK</span>
+          <h3 class="text-base font-extrabold text-slate-900">룡쌤의 플레이북 (Ryong's Playbook)</h3>
+        </div>
+        <button type="button" onclick="closeRyongCreditModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="닫기">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        본 <strong>초등 3D 티볼 전술 코치보드</strong>는 초등 체육 수업과 학교스포츠클럽 현장에서 학생들이 <strong>'생각하면서 게임하는 즐거움'</strong>을 익힐 수 있도록 기획·제작된 무료 3D 교육자료입니다.
+      </p>
+
+      <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2 text-xs text-slate-700 leading-relaxed">
+        <div class="font-extrabold text-slate-900">이용 허락 조건 (CC BY-NC-SA 4.0)</div>
+        <ul class="list-disc pl-4 space-y-1">
+          <li><strong>자유로운 활용</strong>: 출처(<strong>룡쌤의 플레이북 · Ryong's Playbook</strong>)를 표기한 학교 수업, 학교스포츠클럽 지도, 비영리 교육 연구 활용은 무료로 가능합니다.</li>
+          <li><strong>금지 사항</strong>: 제작자 표기 및 캡처 워터마크 삭제, 무단 재배포, 상업적 이용(유료 강의·판매·출판 등)은 금지합니다.</li>
+        </ul>
+      </div>
+
+      <div id="ryongContactBox" class="bg-sky-50/80 rounded-xl p-3 border border-sky-200 flex items-center justify-between gap-2 text-xs">
+        <div class="text-sky-950">
+          <div class="font-extrabold">문의 · 수업 협업</div>
+          <div id="ryongContactText" class="text-[11px] text-sky-800 mt-0.5">전용 이메일은 코드 하단 RYONG_CONTACT_EMAIL에 입력해 연결할 수 있습니다.</div>
+        </div>
+        <button id="btnCopyRyongEmail" type="button" onclick="copyRyongEmail()" class="hidden px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shrink-0">이메일 복사</button>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button type="button" onclick="closeRyongCreditModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 필요 시 아래 따옴표 안에 전용 이메일 주소(예: 'ryongs.playbook@gmail.com')를 입력하면 안내 팝업에 복사 버튼이 자동 표시됩니다.
+    const RYONG_CONTACT_EMAIL = '';
+
+    function openRyongCreditModal() {
+      const modal = document.getElementById('ryongCreditModal');
+      if (!modal) return;
+      if (RYONG_CONTACT_EMAIL) {
+        const txt = document.getElementById('ryongContactText');
+        const btn = document.getElementById('btnCopyRyongEmail');
+        if (txt) txt.textContent = RYONG_CONTACT_EMAIL;
+        if (btn) btn.classList.remove('hidden');
+      }
+      modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeRyongCreditModal() {
+      const modal = document.getElementById('ryongCreditModal');
+      if (modal) modal.classList.add('hidden');
+    }
+    function copyRyongEmail() {
+      if (!RYONG_CONTACT_EMAIL) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(RYONG_CONTACT_EMAIL).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = RYONG_CONTACT_EMAIL;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      const btn = document.getElementById('btnCopyRyongEmail');
+      if (btn) {
+        btn.textContent = '복사 완료!';
+        setTimeout(() => { btn.textContent = '이메일 복사'; }, 1800);
+      }
+    }
+    function drawRyongWatermark(c, w, h) {
+      if (!c || !w || !h) return;
+      c.save();
+      const text = "Ryong's Playbook · 룡쌤  |  CC BY-NC-SA 4.0";
+      const fontSize = Math.max(12, Math.round(w * 0.0135));
+      c.font = `700 ${fontSize}px Inter, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif`;
+      const tw = c.measureText(text).width;
+      const padX = Math.round(fontSize * 0.9);
+      const padY = Math.round(fontSize * 0.55);
+      const boxW = tw + padX * 2;
+      const boxH = fontSize + padY * 2;
+      const x = w - boxW - 14;
+      const y = h - boxH - 14;
+      const r = Math.min(10, boxH / 2);
+      c.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.lineTo(x + boxW - r, y);
+      c.quadraticCurveTo(x + boxW, y, x + boxW, y + r);
+      c.lineTo(x + boxW, y + boxH - r);
+      c.quadraticCurveTo(x + boxW, y + boxH, x + boxW - r, y + boxH);
+      c.lineTo(x + r, y + boxH);
+      c.quadraticCurveTo(x, y + boxH, x, y + boxH - r);
+      c.lineTo(x, y + r);
+      c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
+      c.fill();
+      c.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      c.lineWidth = 1;
+      c.stroke();
+      c.fillStyle = 'rgba(248, 250, 252, 0.95)';
+      c.textBaseline = 'middle';
+      c.fillText(text, x + padX, y + boxH / 2 + 0.5);
+      c.restore();
+    }
+  </script>
+</body>
+</html>

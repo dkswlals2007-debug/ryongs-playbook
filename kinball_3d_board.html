@@ -1,0 +1,2863 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>초등 3D 킨볼 전술 코치보드 (3팀 12인제)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 360px;
+      max-height: 620px;
+      background: #1e293b;
+      border-radius: 1rem;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #threeContainer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #drawCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      pointer-events: none;
+    }
+    #drawCanvas.drawing-active {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+    .glass-hud {
+      background: rgba(15, 23, 42, 0.80);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center shadow-inner shrink-0">
+          <i data-lucide="circle-dot" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">초등 3D 킨볼 전술 코치보드</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-pink-500/20 text-pink-300 border border-pink-400/30">3팀 동시 · 지름 1.22m 공</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-tight">학교스포츠클럽 초등부 공식 규칙(18m×18m · 핑크/그레이/블랙 · 옴니킨 콜) 3D 시뮬레이터</p>
+        </div>
+      </div>
+
+      <!-- 메인 탭 -->
+      <nav class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl" role="tablist">
+        <button id="tabBtnBoard" data-tab="board" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-pink-500 text-white shadow transition flex items-center gap-1.5">
+          <i data-lucide="box" class="w-4 h-4"></i><span>3D 작전판</span>
+        </button>
+        <button id="tabBtnQuiz" data-tab="quiz" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <i data-lucide="brain" class="w-4 h-4"></i><span>생각하는 퀴즈</span>
+        </button>
+        <button id="tabBtnRules" data-tab="rules" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <i data-lucide="book-open" class="w-4 h-4"></i><span>초등 킨볼 규칙북</span>
+        </button>
+              <button type="button" onclick="openRyongCreditModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700/80 flex items-center gap-1 transition" title="제작자 및 라이선스 안내">
+          <i data-lucide="info" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">안내</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4">
+
+    <!-- ===================== TAB 1: 3D 작전판 ===================== -->
+    <section id="viewBoard" class="space-y-3">
+      <!-- 상단 툴바: 카메라 시점 & 판서 도구 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-2.5 flex flex-wrap items-center justify-between gap-2">
+        <!-- 카메라 시점 프리셋 -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold text-slate-500 mr-1 flex items-center gap-1">
+            <i data-lucide="video" class="w-3.5 h-3.5 text-pink-600"></i>시점
+          </span>
+          <button data-cam="broadcast" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-pink-600 text-white shadow-sm transition">중계 시점</button>
+          <button data-cam="hitter" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">히터 시점</button>
+          <button data-cam="receiver" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">리시버 시점</button>
+          <button data-cam="side" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">측면 궤적</button>
+          <button data-cam="top" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">탑뷰(2D)</button>
+        </div>
+
+        <!-- 판서 & 표시 옵션 -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="toolOrbit" data-tool="orbit" class="draw-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white flex items-center gap-1 transition" title="3D 화면 자유 회전">
+            <i data-lucide="move-3d" class="w-3.5 h-3.5"></i><span>3D 회전</span>
+          </button>
+          <button id="toolPen" data-tool="pen" class="draw-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1 transition" title="자유 펜 판서">
+            <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i><span>펜</span>
+          </button>
+          <button id="toolArrow" data-tool="arrow" class="draw-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1 transition" title="전술 화살표 그리기">
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i><span>화살표</span>
+          </button>
+          <button id="toolZone" data-tool="zone" class="draw-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1 transition" title="빈 공간 구역 표시">
+            <i data-lucide="circle-dashed" class="w-3.5 h-3.5"></i><span>구역</span>
+          </button>
+
+          <div class="h-5 w-px bg-slate-200 mx-0.5 hidden sm:block"></div>
+
+          <!-- 펜 색상 -->
+          <div class="flex items-center gap-1">
+            <button data-color="#facc15" class="color-btn w-5 h-5 rounded-full bg-yellow-400 ring-2 ring-offset-1 ring-slate-800" title="노랑"></button>
+            <button data-color="#ef4444" class="color-btn w-5 h-5 rounded-full bg-red-500 border border-slate-300" title="빨강"></button>
+            <button data-color="#38bdf8" class="color-btn w-5 h-5 rounded-full bg-sky-400 border border-slate-300" title="하늘"></button>
+            <button data-color="#4ade80" class="color-btn w-5 h-5 rounded-full bg-green-400 border border-slate-300" title="초록"></button>
+          </div>
+
+          <button id="btnUndoDraw" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="판서 실행취소">
+            <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="btnClearDraw" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-600 text-slate-700 transition" title="판서 지우기">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="btnToggleLabels" class="px-2 py-1.5 rounded-lg bg-pink-50 text-pink-700 border border-pink-200 text-xs font-bold flex items-center gap-1 transition" title="팀 조끼 번호 표시">
+            <i data-lucide="tag" class="w-3.5 h-3.5"></i><span>선수표시</span>
+          </button>
+          <button id="btnCapturePng" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm transition" title="3D 화면과 판서를 이미지로 저장">
+            <i data-lucide="camera" class="w-3.5 h-3.5"></i><span>캡처</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 메인 2컬럼 그리드: 3D 코트 + 우측 전술 패널 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- 좌측 8컬럼: 3D 뷰포트 & 재생 컨트롤 -->
+        <div class="lg:col-span-8 space-y-3">
+          <div class="viewport-wrap shadow-lg border border-slate-300" id="viewportWrap">
+            <div id="threeContainer"></div>
+            <canvas id="drawCanvas"></canvas>
+
+            <!-- 상단 좌측 HUD: 실시간 옴니킨 콜 & 공 높이 -->
+            <div class="absolute top-3 left-3 z-20 flex flex-wrap gap-2 pointer-events-none">
+              <div class="glass-hud text-white rounded-xl px-3 py-2 text-xs shadow-lg">
+                <div class="flex items-center gap-2 mb-0.5">
+                  <span class="w-2 h-2 rounded-full bg-pink-400 animate-pulse"></span>
+                  <span class="text-slate-300 font-medium">옴니킨 콜</span>
+                  <span id="hudCall" class="font-extrabold text-amber-300">"옴니킨, 그레이!"</span>
+                </div>
+                <div class="flex items-center gap-3 text-[11px]">
+                  <span>공 중심 높이: <strong id="hudBallHeight" class="text-pink-300 text-sm">1.65m</strong></span>
+                  <span id="hudFlightBadge" class="px-1.5 py-0.5 rounded bg-pink-500/30 text-pink-200 font-bold">3인 지지 · 4명 접촉</span>
+                </div>
+              </div>
+
+              <!-- 3팀 리드팀 상황 -->
+              <div class="glass-hud text-white rounded-xl px-3 py-2 text-xs shadow-lg flex flex-col justify-center">
+                <span class="text-[10px] text-slate-300">규칙 체크 (리드팀 호명 · 10초 제한)</span>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <span id="hudRuleCheck" class="font-extrabold text-emerald-300 text-xs">1위 그레이 지목 OK!</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 상단 우측 HUD: 3팀 점수판 & 규격 -->
+            <div class="absolute top-3 right-3 z-20 hidden sm:flex flex-col items-end gap-1.5 pointer-events-none">
+              <div class="glass-hud text-white rounded-xl px-3 py-1.5 text-[11px] font-semibold flex items-center gap-2">
+                <span class="text-pink-300 font-extrabold">핑크 12</span>
+                <span class="text-slate-500">·</span>
+                <span class="text-slate-200 font-extrabold">그레이 13(1위)</span>
+                <span class="text-slate-500">·</span>
+                <span class="text-amber-300 font-extrabold">블랙 9</span>
+              </div>
+              <div class="glass-hud text-slate-200 rounded-lg px-2.5 py-1 text-[10px]">
+                코트 18m×18m · 1.22m 공 · 3팀 각 4명
+              </div>
+            </div>
+
+            <!-- 하단 좌측: 단계 자막 배너 -->
+            <div class="absolute bottom-3 left-3 right-3 z-20 pointer-events-none flex items-end justify-between gap-2">
+              <div class="glass-hud text-white rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold max-w-xl shadow-lg">
+                <span id="hudStepBadge" class="inline-block px-1.5 py-0.5 rounded bg-pink-500 text-white text-[10px] mr-1.5 align-middle">STEP 1</span>
+                <span id="hudStepText" class="align-middle">핑크팀 3명이 공을 받치고 히터가 큰 소리로 "옴니킨, 그레이!"를 외칩니다!</span>
+              </div>
+              <div class="hidden md:block glass-hud text-slate-300 rounded-lg px-2.5 py-1 text-[10px]">
+                드래그: 시점 회전 · 휠: 확대/축소
+              </div>
+            </div>
+          </div>
+
+          <!-- 재생 컨트롤 바 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <button id="btnPlayPause" class="px-3.5 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                <i data-lucide="play" class="w-4 h-4"></i><span id="playPauseLabel">일시정지</span>
+              </button>
+              <button id="btnReplay" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="처음부터 다시 보기">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="flex-1 min-w-[160px] flex items-center gap-2.5">
+              <input id="timeSlider" type="range" min="0" max="100" value="0" step="0.5" class="w-full accent-pink-600 cursor-pointer" />
+              <span id="timeLabel" class="text-xs font-mono font-bold text-slate-600 w-12 text-right">0.0s</span>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <span class="text-[11px] font-bold text-slate-500 mr-1">속도</span>
+              <button data-speed="0.5" class="speed-btn px-2 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">0.5x</button>
+              <button data-speed="1" class="speed-btn px-2 py-1 rounded-lg text-xs font-bold bg-pink-600 text-white">1.0x</button>
+              <button data-speed="1.5" class="speed-btn px-2 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">1.5x</button>
+            </div>
+          </div>
+
+          <!-- 아이와 함께 생각하는 전술 질문 & 코칭 포인트 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+              <div class="flex items-center gap-1.5 text-amber-800 font-extrabold text-xs mb-1.5">
+                <i data-lucide="help-circle" class="w-4 h-4 text-amber-600"></i>
+                <span>아이와 함께 생각해보기</span>
+              </div>
+              <p id="tacticQuestion" class="text-xs sm:text-sm text-amber-950 font-medium leading-relaxed"></p>
+            </div>
+
+            <div class="bg-pink-50 border border-pink-200 rounded-2xl p-3.5">
+              <div class="flex items-center gap-1.5 text-pink-800 font-extrabold text-xs mb-1.5">
+                <i data-lucide="sparkles" class="w-4 h-4 text-pink-600"></i>
+                <span>코치 핵심 포인트 (초등 킨볼)</span>
+              </div>
+              <p id="tacticCoaching" class="text-xs sm:text-sm text-pink-950 font-medium leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측 4컬럼: 전술 목록 & 나만의 작전 추가 -->
+        <div class="lg:col-span-4 space-y-3">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-sm font-extrabold text-slate-900">초등 킨볼 전술 라이브러리</h2>
+                <p class="text-[11px] text-slate-500">교본 기반 공격 10 · 수비 10 상황을 3D로 익혀보세요</p>
+              </div>
+              <button id="btnOpenCustomModal" class="px-2.5 py-1.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm transition shrink-0">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>나만의 작전</span>
+              </button>
+            </div>
+
+            <!-- 필터 버튼 -->
+            <div class="flex items-center gap-1.5 mb-3">
+              <button data-tfilter="all" class="tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">전체 (20)</button>
+              <button data-tfilter="attack" class="tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">공격 (10)</button>
+              <button data-tfilter="defense" class="tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">수비 (10)</button>
+            </div>
+
+            <!-- 전술 카드 리스트 -->
+            <div id="tacticList" class="space-y-2 max-h-[440px] overflow-y-auto scrollbar-thin pr-1"></div>
+          </div>
+
+          <!-- 3팀 동시 경기 안내 카드 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5">
+            <h3 class="text-xs font-extrabold text-slate-800 mb-2 flex items-center gap-1.5">
+              <i data-lucide="users" class="w-4 h-4 text-pink-600"></i>
+              <span>킨볼 3팀 동시 경기 (핑크 · 그레이 · 블랙)</span>
+            </h3>
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+              <div class="bg-pink-50 border border-pink-200 rounded-xl p-2">
+                <div class="font-extrabold text-pink-700 mb-0.5">핑크팀 (4명)</div>
+                <div class="text-slate-600">3명 지지·1명 히트<br/>협력 공격</div>
+              </div>
+              <div class="bg-slate-100 border border-slate-300 rounded-xl p-2">
+                <div class="font-extrabold text-slate-700 mb-0.5">그레이팀 (4명)</div>
+                <div class="text-slate-600">현재 1위 리드팀<br/>호명 대상</div>
+              </div>
+              <div class="bg-slate-800 border border-slate-700 rounded-xl p-2 text-white">
+                <div class="font-extrabold text-amber-300 mb-0.5">블랙팀 (4명)</div>
+                <div class="text-slate-300">사각형·다이아몬드<br/>대기 수비</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 2: 생각하는 퀴즈 ===================== -->
+    <section id="viewQuiz" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 max-w-4xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-pink-100 text-pink-700 mb-1">
+              <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>생각하며 배우는 초등 킨볼
+            </span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">상황 판단 & 초등 킨볼 규칙 퀴즈</h2>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <div class="text-[11px] text-slate-500 font-semibold">현재 점수</div>
+              <div id="quizScoreText" class="text-lg font-extrabold text-pink-600">0 / 8</div>
+            </div>
+            <button id="btnResetQuiz" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">다시 풀기</button>
+          </div>
+        </div>
+
+        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden my-4">
+          <div id="quizProgressBar" class="bg-gradient-to-r from-pink-500 to-rose-600 h-full transition-all duration-300" style="width: 12.5%"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+          <div class="md:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-col items-center">
+            <div class="text-xs font-bold text-slate-600 mb-2">킨볼 3팀 코트 상황도</div>
+            <div id="quizSvgContainer" class="w-full max-w-[260px]"></div>
+          </div>
+
+          <div class="md:col-span-7 space-y-3">
+            <div class="flex items-center gap-2">
+              <span id="quizNumBadge" class="px-2.5 py-0.5 rounded-lg bg-pink-600 text-white text-xs font-extrabold">Q1 / 8</span>
+              <span id="quizCategoryBadge" class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">킨볼 규칙</span>
+            </div>
+            <h3 id="quizQuestionText" class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug"></h3>
+            <div id="quizOptions" class="space-y-2 pt-1"></div>
+
+            <div id="quizFeedback" class="hidden rounded-2xl p-3.5 text-sm leading-relaxed border"></div>
+
+            <div class="flex items-center justify-between pt-2">
+              <button id="btnQuizPrev" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">이전 문제</button>
+              <button id="btnQuizNext" class="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold shadow-sm transition">다음 문제 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: 초등 킨볼 규칙북 ===================== -->
+    <section id="viewRules" class="hidden space-y-4">
+      <div class="bg-gradient-to-r from-slate-900 via-pink-900 to-rose-900 text-white rounded-2xl p-5 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-pink-400/20 text-pink-200 text-xs font-bold border border-pink-300/30 mb-1.5">전국학교스포츠클럽 축전 · 한국킨볼협회 초등부 기준</span>
+            <h2 class="text-lg sm:text-xl font-extrabold">초등부 킨볼 공식 경기규칙북</h2>
+            <p class="text-xs sm:text-sm text-pink-100/80 mt-1">협동·존중·배려의 3팀 동시 뉴스포츠! 옴니킨 콜, 리드팀 지목, 4명 접촉, 2팀 동시 득점 규칙을 확인하세요.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-center">
+            <div class="bg-white/10 rounded-xl px-3 py-2 border border-white/15">
+              <div class="text-[10px] text-pink-200">경기 팀</div>
+              <div class="text-sm font-extrabold">3팀 × 4명</div>
+            </div>
+            <div class="bg-white/10 rounded-xl px-3 py-2 border border-white/15">
+              <div class="text-[10px] text-pink-200">공 크기</div>
+              <div class="text-sm font-extrabold">1.22m / 0.98kg</div>
+            </div>
+            <div class="bg-white/10 rounded-xl px-3 py-2 border border-white/15">
+              <div class="text-[10px] text-pink-200">비행 규칙</div>
+              <div class="text-sm font-extrabold">1.8m+ 상향</div>
+            </div>
+            <div class="bg-white/10 rounded-xl px-3 py-2 border border-white/15">
+              <div class="text-[10px] text-pink-200">경기 시간</div>
+              <div class="text-sm font-extrabold">7분 × 3세트</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button data-rfilter="all" class="rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition">전체 규칙</button>
+        <button data-rfilter="basic" class="rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">코트 · 3팀 · 장비</button>
+        <button data-rfilter="attack" class="rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">옴니킨 · 공격 규칙</button>
+        <button data-rfilter="defense" class="rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">수비 · 점수 · 반칙</button>
+      </div>
+
+      <div id="rulesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+
+  </main>
+
+  <!-- ===================== 나만의 작전 추가 모달 ===================== -->
+  <div id="customModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">나만의 킨볼 작전 만들기</h3>
+            <p class="text-[11px] text-slate-500">호명 대상과 공의 높이를 선택하면 3D 1.22m 공 궤적이 자동 생성됩니다</p>
+          </div>
+        </div>
+        <button id="btnCloseCustomModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="customTacticForm" class="space-y-3.5 mt-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">작전 구분</label>
+            <select id="ctType" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500">
+              <option value="attack">공격 작전</option>
+              <option value="defense">수비 작전</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">히트 궤적 (하향 금지 준수)</label>
+            <select id="ctArc" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500">
+              <option value="drive">수평 빠른 드라이브 (최고 2.5m)</option>
+              <option value="medium">중간 아치 코너 공략 (최고 4.2m)</option>
+              <option value="lob">높은 로브 하이볼 (최고 6.2m)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">작전 이름</label>
+          <input id="ctTitle" type="text" required placeholder="예: 우리 반 반대 코너 페인트 히트" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-pink-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">호명 대상 팀 (옴니킨 콜)</label>
+            <select id="ctTargetTeam" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500">
+              <option value="gray">그레이팀 ("옴니킨, 그레이!")</option>
+              <option value="black">블랙팀 ("옴니킨, 블랙!")</option>
+              <option value="pink">핑크팀 ("옴니킨, 핑크!")</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">목표 구역</label>
+            <select id="ctZone" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500">
+              <option value="ne">오른쪽 앞 구석 (빈 코너)</option>
+              <option value="nw">왼쪽 앞 구석 (빈 코너)</option>
+              <option value="se">오른쪽 뒤 깊은 코너</option>
+              <option value="sw">왼쪽 뒤 깊은 코너</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">아이와 함께 생각할 질문</label>
+          <input id="ctQuestion" type="text" required placeholder="예: 왜 공을 땅으로 내리치면 안 되고 수평이나 위로 쳐야 할까?" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-pink-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">코칭 포인트 (핵심 동작)</label>
+          <textarea id="ctCoaching" rows="2" required placeholder="예: 3명이 무릎을 낮춰 공을 단단히 받치고, 히터가 큰 소리로 옴니킨을 외친 뒤 두 손으로 밀어 치세요." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-pink-500"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="btnCancelCustom" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">취소</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold shadow-sm">3D 작전 저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2 border border-slate-700">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">저장되었습니다.</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 공식 킨볼 상수 & 3팀(핑크·그레이·블랙) 12명 기본 포지션 (코트 18m×18m)
+    // =========================================================================
+    const COURT_SIZE = 18.0; // X: -9..+9, Z: -9..+9
+    const BALL_RADIUS = 0.61; // 공식 지름 1.22m (반지름 0.61m)
+
+    // 핑크팀(4명) 기본 대형 (중앙 3인 지지 + 1인 히터)
+    const PINK_BASE = [
+      { num: 1, role: '히터',  x: -1.35, z:  0.0 },
+      { num: 2, role: '지지1', x:  0.55, z: -0.65 },
+      { num: 3, role: '지지2', x:  0.55, z:  0.65 },
+      { num: 4, role: '지지3', x: -0.45, z:  0.75 }
+    ];
+    // 그레이팀(4명 — 1위 리드팀) 사각형 수비 대형
+    const GRAY_BASE = [
+      { num: 1, role: '그레이1', x:  5.2, z: -4.8 },
+      { num: 2, role: '그레이2', x:  5.2, z:  4.8 },
+      { num: 3, role: '그레이3', x: -4.8, z: -5.2 },
+      { num: 4, role: '그레이4', x: -4.8, z:  5.2 }
+    ];
+    // 블랙팀(4명) 외곽 사각형 대기 대형
+    const BLACK_BASE = [
+      { num: 1, role: '블랙1', x:  7.2, z: -1.8 },
+      { num: 2, role: '블랙2', x:  1.8, z:  7.2 },
+      { num: 3, role: '블랙3', x: -7.2, z:  1.8 },
+      { num: 4, role: '블랙4', x: -1.8, z: -7.2 }
+    ];
+
+    // =========================================================================
+    // 2. 초등 킨볼 교본·지도서 기반 공격 10가지 & 수비 10가지 (총 20가지)
+    // =========================================================================
+    const BUILTIN_TACTICS = [
+      // ===================== 공격 작전 10가지 (텍스트-3D 영상 100% 동기화) =====================
+      {
+        id: 'kb_atk_1',
+        type: 'attack',
+        title: '공격 1. 기본 3인 지지 + 1인 양손 히트 (빈 코너 공략)',
+        badge: '교본 · 기본 히트',
+        summary: '킨볼 공격의 가장 기본! 3명이 무릎을 낮춰 1.22m 공을 단단히 받치고, 히터가 "옴니킨, 그레이!"를 먼저 외친 뒤 양손으로 빈 코너를 향해 밀어 칩니다.',
+        question: '히터가 공을 칠 때 반드시 팀원 4명 모두 공에 닿아 있어야 하는 이유는 무엇일까요?',
+        coaching: '킨볼은 한 명의 스타보다 4명의 협동을 중시하는 스포츠입니다! 3명이 공 밑을 안정적으로 받치고, 호명("옴니킨, 그레이!")을 끝낸 직후 양손으로 수평 이상으로 밀어 치세요.',
+        callText: '"옴니킨, 그레이!"',
+        ruleCheck: '4명 전원 접촉 · 호명 후 히트 OK!',
+        duration: 4.8,
+        segments: [
+          {
+            t0: 0.0, t1: 1.1,
+            from: [0.0, 1.55, 0.0], to: [0.0, 1.55, 0.0], peakY: 1.55,
+            flightBadge: '3인 지지 · 4명 접촉', arcColor: 0xec4899,
+            stepText: '핑크팀 3명이 공을 받치고 히터 1번이 큰 소리로 "옴니킨, 그레이!" 호명!'
+          },
+          {
+            t0: 1.1, t1: 3.4,
+            from: [0.0, 1.55, 0.0], to: [7.6, 0.65, -7.2], peakY: 3.6,
+            flightBadge: '상향 비행 (1.8m+ OK)', arcColor: 0xf97316,
+            stepText: '양손 히트! 그레이팀 수비수들이 가장 먼 오른쪽 위 빈 코너로 상향 비행!'
+          },
+          {
+            t0: 3.4, t1: 4.8,
+            from: [7.6, 0.65, -7.2], to: [8.0, 0.62, -7.6], peakY: 1.1,
+            flightBadge: '바닥 착지 → 2팀 득점!', arcColor: 0x10b981,
+            stepText: '그레이팀이 미처 잡지 못해 바닥 착지! 핑크팀과 블랙팀 각각 +1점 획득!'
+          }
+        ],
+        keyframes: {
+          pink: {
+            0: [{ t:0, x:-0.95, z:0.75, pose:'ready' }, { t:1.05, x:-0.78, z:0.62, pose:'hit' }, { t:1.6, x:-0.85, z:0.68, pose:'ready' }],
+            1: [{ t:0, x:0.55, z:-0.65, pose:'hold' }, { t:1.15, x:0.55, z:-0.65, pose:'hold' }, { t:1.8, x:0.7, z:-0.8, pose:'ready' }],
+            2: [{ t:0, x:0.65, z:0.55, pose:'hold' }, { t:1.15, x:0.65, z:0.55, pose:'hold' }, { t:1.8, x:0.8, z:0.7, pose:'ready' }],
+            3: [{ t:0, x:-0.65, z:-0.55, pose:'hold' }, { t:1.15, x:-0.65, z:-0.55, pose:'hold' }, { t:1.8, x:-0.8, z:-0.7, pose:'ready' }]
+          },
+          gray: {
+            0: [{ t:0, x:3.8, z:-3.8, pose:'ready' }, { t:1.1, x:3.8, z:-3.8, pose:'ready' }, { t:3.4, x:6.3, z:-5.9, pose:'dive' }],
+            1: [{ t:0, x:4.8, z:4.5, pose:'ready' }],
+            2: [{ t:0, x:-4.8, z:-4.8, pose:'ready' }],
+            3: [{ t:0, x:-4.8, z:4.8, pose:'ready' }]
+          },
+          black: {}
+        }
+      },
+      {
+        id: 'kb_atk_2',
+        type: 'attack',
+        title: '공격 2. 1위 팀(리드팀) 지목 & 대각선 장거리 히트',
+        badge: '교본 · 리드팀 규칙',
+        summary: '점수판을 보고 3위 팀(블랙)이 아닌 1위 팀(그레이)을 정확히 호명한 뒤, 그레이팀 선수들이 몰린 반대편 대각선 끝까지 길게 날려 보냅니다.',
+        question: '현재 점수판에서 그레이 13점(1위), 핑크 12점(2위), 블랙 9점(3위)일 때, 핑크팀이 블랙팀을 부르면 왜 반칙일까요?',
+        coaching: '킨볼은 약한 3위 팀을 괴롭히지 않도록 "반드시 우리 팀 제외 상위(1위) 팀"을 호명해야 합니다! 점수판을 수시로 확인하고 1위 팀의 가장 먼 대각선을 노리세요.',
+        callText: '"옴니킨, 그레이!" (1위 지목)',
+        ruleCheck: '3위 블랙 제외 · 1위 그레이 지목 OK!',
+        duration: 5.0,
+        segments: [
+          {
+            t0: 0.0, t1: 1.0,
+            from: [-5.5, 1.55, -5.0], to: [-5.5, 1.55, -5.0], peakY: 1.55,
+            flightBadge: '점수판 확인 · 1위 호명', arcColor: 0xec4899,
+            stepText: '핑크팀이 점수판 1위 그레이팀을 확인하고 "옴니킨, 그레이!" 크게 호명!'
+          },
+          {
+            t0: 1.0, t1: 3.8,
+            from: [-5.5, 1.55, -5.0], to: [7.5, 0.65, 7.4], peakY: 4.8,
+            flightBadge: '대각선 장거리 (18m+)', arcColor: 0xf97316,
+            stepText: '코트 좌상단에서 우하단 끝까지 대각선 장거리 히트! 수비수 이동 거리를 극대화!'
+          },
+          {
+            t0: 3.8, t1: 5.0,
+            from: [7.5, 0.65, 7.4], to: [7.8, 0.62, 7.6], peakY: 1.0,
+            flightBadge: '장거리 공략 성공!', arcColor: 0x10b981,
+            stepText: '대각선 끝 코너에 정확히 떨어지며 핑크·블랙 동시 1득점!'
+          }
+        ],
+        keyframes: {
+          pink: {
+            0: [{ t:0, x:-6.35, z:-5.75, pose:'ready' }, { t:0.95, x:-6.15, z:-5.55, pose:'hit' }, { t:1.6, x:-6.3, z:-5.7, pose:'ready' }],
+            1: [{ t:0, x:-4.95, z:-5.6, pose:'hold' }, { t:1.1, x:-4.95, z:-5.6, pose:'hold' }, { t:1.7, x:-4.9, z:-5.6, pose:'ready' }],
+            2: [{ t:0, x:-4.85, z:-4.4, pose:'hold' }, { t:1.1, x:-4.85, z:-4.4, pose:'hold' }, { t:1.7, x:-4.8, z:-4.4, pose:'ready' }],
+            3: [{ t:0, x:-6.1, z:-4.4, pose:'hold' }, { t:1.1, x:-6.1, z:-4.4, pose:'hold' }, { t:1.7, x:-6.1, z:-4.4, pose:'ready' }]
+          },
+          gray: {
+            0: [{ t:0, x:4.2, z:-4.2, pose:'ready' }],
+            1: [{ t:0, x:3.5, z:3.5, pose:'ready' }, { t:1.0, x:3.5, z:3.5, pose:'ready' }, { t:3.8, x:6.2, z:6.1, pose:'dive' }],
+            2: [{ t:0, x:-1.2, z:-4.8, pose:'ready' }],
+            3: [{ t:0, x:-4.2, z:4.2, pose:'ready' }]
+          },
+          black: {}
+        }
+      },
+      {
+        id: 'kb_atk_3',
+        type: 'attack',
+        title: '공격 3. 페인트 방향 전환! 몸 방향과 반대 코스로 히트',
+        badge: '교본 · 페이크 공격',
+        summary: '히터가 오른쪽으로 칠 것처럼 시선과 자세를 잡았다가, 호명 직후 발을 살짝 틀어 왼쪽 빈 공간으로 방향을 바꾸는 지능형 페이크 히트입니다.',
+        question: '상대 수비수들이 히터의 시선을 보고 미리 오른쪽으로 움직이기 시작했을 때, 어디로 방향을 틀면 효과적일까요?',
+        coaching: '지지하는 3명이 공을 튼튼하게 받쳐줘야 히터가 마지막 순간 방향을 틀 수 있습니다! 상대의 무게중심이 한쪽으로 쏠리는 순간 반대편 빈 곳을 공략하세요.',
+        callText: '"옴니킨, 그레이!" (방향 전환)',
+        ruleCheck: '페이크 후 수평 이상 히트 OK!',
+        duration: 4.8,
+        segments: [
+          {
+            t0: 0.0, t1: 1.2,
+            from: [0.0, 1.55, 2.0], to: [0.0, 1.55, 2.0], peakY: 1.55,
+            flightBadge: '오른쪽 시선 페이크!', arcColor: 0xec4899,
+            stepText: '히터가 오른쪽을 보며 "옴니킨, 그레이!" 호명! 그레이 수비수가 오른쪽으로 쏠립니다!'
+          },
+          {
+            t0: 1.2, t1: 3.5,
+            from: [0.0, 1.55, 2.0], to: [-7.4, 0.65, -6.5], peakY: 3.5,
+            flightBadge: '반대편 기습 방향 전환!', arcColor: 0xf97316,
+            stepText: '마지막 순간 스텝을 틀어 텅 빈 왼쪽 위 코너로 기습 방향 전환 히트!'
+          },
+          {
+            t0: 3.5, t1: 4.8,
+            from: [-7.4, 0.65, -6.5], to: [-7.6, 0.62, -6.8], peakY: 0.9,
+            flightBadge: '역동작 완벽 공략!', arcColor: 0x10b981,
+            stepText: '오른쪽으로 쏠렸던 수비수가 역동작에 걸리며 완벽한 득점!'
+          }
+        ],
+        keyframes: {
+          pink: {
+            0: [{ t:0, x:-0.95, z:2.2, pose:'ready' }, { t:0.85, x:0.75, z:2.75, pose:'ready' }, { t:1.18, x:0.7, z:2.7, pose:'hit' }, { t:1.8, x:0.8, z:2.8, pose:'ready' }],
+            1: [{ t:0, x:-0.65, z:1.45, pose:'hold' }, { t:1.25, x:-0.65, z:1.45, pose:'hold' }, { t:1.8, x:-0.7, z:1.4, pose:'ready' }],
+            2: [{ t:0, x:0.65, z:1.45, pose:'hold' }, { t:1.25, x:0.65, z:1.45, pose:'hold' }, { t:1.8, x:0.7, z:1.4, pose:'ready' }],
+            3: [{ t:0, x:0.0, z:2.75, pose:'hold' }, { t:1.25, x:0.0, z:2.75, pose:'hold' }, { t:1.8, x:0.0, z:2.8, pose:'ready' }]
+          },
+          gray: {
+            0: [{ t:0, x:5.0, z:-3.8, pose:'ready' }, { t:1.1, x:6.8, z:-2.0, pose:'ready' }, { t:3.5, x:5.2, z:-3.2, pose:'ready' }],
+            1: [{ t:0, x:4.8, z:4.5, pose:'ready' }, { t:1.1, x:6.5, z:3.5, pose:'ready' }],
+            2: [{ t:0, x:-3.5, z:-4.2, pose:'ready' }, { t:1.1, x:-1.5, z:-4.5, pose:'ready' }, { t:3.5, x:-5.8, z:-5.6, pose:'dive' }],
+            3: [{ t:0, x:-4.8, z:4.8, pose:'ready' }]
+          },
+          black: {}
+        }
+      },
+      {
+        id: 'kb_atk_4',
+        type: 'attack',
+        title: '공격 4. 공 밑으로 통과해 반대쪽에서 치는 회전 기습 히트',
+        badge: '교본 · 통과 히트',
+        summary: '킨볼 교본에 나오는 대표 응용 기술! 3명이 공을 머리 위로 살짝 들어 올리면 히터가 공 밑을 통과해 반대편에서 기습적으로 히트합니다.',
+        question: '히터가 공의 반대편으로 빠르게 이동해 치려면 공을 받치고 있는 3명의 동료가 어떤 높이로 공을 들어줘야 할까요?',
+        coaching: '지지자 3명이 팔을 살짝 올려 공 아래 통로를 열어주면 히터가 숙여서 재빨리 반대편으로 빠져나와 수비수의 허를 찌를 수 있습니다(제한 시간 10초 안에 완료!).',
+        callText: '"옴니킨, 그레이!" (통과 기습)',
+        ruleCheck: '4명 접촉 · 10초 이내 완료 OK!',
+        duration: 5.2,
+        segments: [
+          {
+            t0: 0.0, t1: 1.5,
+            from: [0.0, 2.05, 0.0], to: [0.0, 2.05, 0.0], peakY: 2.05,
+            flightBadge: '공 밑 통과 자리 이동!', arcColor: 0xec4899,
+            stepText: '3명이 공을 높게(2.05m) 받치고 히터가 공 아래를 잽싸게 통과해 반대쪽으로 이동!'
+          },
+          {
+            t0: 1.5, t1: 3.8,
+            from: [0.0, 1.85, 0.0], to: [-7.5, 0.65, 6.8], peakY: 3.5,
+            flightBadge: '반대 방향 기습 히트!', arcColor: 0xf97316,
+            stepText: '반대쪽에서 "옴니킨, 그레이!" 외치고 왼쪽 아래 빈 코너로 기습 히트!'
+          },
+          {
+            t0: 3.8, t1: 5.2,
+            from: [-7.5, 0.65, 6.8], to: [-7.8, 0.62, 7.0], peakY: 0.9,
+            flightBadge: '기습 작전 대성공!', arcColor: 0x10b981,
+            stepText: '예상치 못한 방향 전환에 수비진이 뚫리며 깔끔한 득점!'
+          }
+        ],
+        keyframes: {
+          pink: {
+            0: [{ t:0, x:-1.2, z:0.8, pose:'ready' }, { t:0.75, x:0.0, z:0.0, pose:'dive' }, { t:1.45, x:0.95, z:-0.75, pose:'hit' }, { t:2.1, x:1.05, z:-0.85, pose:'ready' }],
+            1: [{ t:0, x:-0.7, z:-0.55, pose:'hold' }, { t:1.55, x:-0.7, z:-0.55, pose:'hold' }, { t:2.1, x:-0.8, z:-0.65, pose:'ready' }],
+            2: [{ t:0, x:-0.55, z:0.7, pose:'hold' }, { t:1.55, x:-0.55, z:0.7, pose:'hold' }, { t:2.1, x:-0.65, z:0.8, pose:'ready' }],
+            3: [{ t:0, x:0.7, z:0.55, pose:'hold' }, { t:1.55, x:0.7, z:0.55, pose:'hold' }, { t:2.1, x:0.8, z:0.65, pose:'ready' }]
+          },
+          gray: {
+            0: [{ t:0, x:5.2, z:-4.8, pose:'ready' }],
+            1: [{ t:0, x:5.2, z:4.8, pose:'ready' }],
+            2: [{ t:0, x:-4.8, z:-5.2, pose:'ready' }],
+            3: [{ t:0, x:-4.2, z:4.2, pose:'ready' }, { t:1.5, x:-4.2, z:4.2, pose:'ready' }, { t:3.8, x:-6.3, z:5.8, pose:'dive' }]
+          },
+          black: {}
+        }
+      },
+      {
+        id: 'kb_atk_5',
+        type: 'attack',
+        title: '공격 5. 2인 지지 + 2인 동시 히트 변형 대형 (강력 드라이브)',
+        badge: '교본 · 2인 히트',
+        summary: '초등학생 한 명의 힘만으로 멀리 보내기 어려울 때, 2명이 공을 받치고 2명이 "하나, 둘, 셋!" 구호에 맞춰 동시에 치는 초등 맞춤 파워 공격입니다.',
+        question: '힘이 아직 약한 초등학생들이 1.22m 대형 공을 코트 끝까지 힘차게 보내려면 몇 명이 함께 히트하면 좋을까요?',
+        coaching: '4명 모두 공에 닿아 있기만 하면 2명이 지지하고 2명이 동시에 히트해도 완벽한 합법 플레이입니다! "옴니킨, 그레이! 하나 둘!" 구호로 박자를 맞추세요.',
+        callText: '"옴니킨, 그레이!" (2인 동시 히트)',
+        ruleCheck: '2인 지지 + 2인 히트 = 4명 접촉 OK!',
+        duration: 4.8,
+        segments: [
+          {
+            t0: 0.0, t1: 1.1,
+            from: [-3.5, 1.5, 0.0], to: [-3.5, 1.5, 0.0], peakY: 1.5,
+            flightBadge: '2인 지지 + 2인 히트 준비', arcColor: 0xec4899,
+            stepText: '2명이 공을 받치고 히터 2명이 나란히 서서 "옴니킨, 그레이!" 동시 호명!'
+          },
+          {
+            t0: 1.1, t1: 3.3,
+            from: [-3.5, 1.5, 0.0], to: [8.0, 0.65, 1.0], peakY: 3.1,
+            flightBadge: '강력한 2인 합동 드라이브!', arcColor: 0xf97316,
+            stepText: '두 명의 힘이 합쳐져 빠르고 묵직하게 오른쪽 엔드라인 끝까지 비행!'
+          },
+          {
+            t0: 3.3, t1: 4.8,
+            from: [8.0, 0.65, 1.0], to: [8.2, 0.62, 1.1], peakY: 1.0,
+            flightBadge: '파워 합동 공격 성공!', arcColor: 0x10b981,
+            stepText: '초등학생도 2인 동시 히트로 강력한 장거리 공격을 완성했습니다!'
+          }
+        ],
+        keyframes: {
+          pink: {
+            0: [{ t:0, x:-4.45, z:-0.45, pose:'ready' }, { t:1.05, x:-4.25, z:-0.42, pose:'hit' }, { t:1.7, x:-4.4, z:-0.45, pose:'ready' }],
+            3: [{ t:0, x:-4.45, z:0.45, pose:'ready' }, { t:1.05, x:-4.25, z:0.42, pose:'hit' }, { t:1.7, x:-4.4, z:0.45, pose:'ready' }],
+            1: [{ t:0, x:-2.95, z:-0.65, pose:'hold' }, { t:1.15, x:-2.95, z:-0.65, pose:'hold' }, { t:1.7, x:-2.9, z:-0.7, pose:'ready' }],
+            2: [{ t:0, x:-2.95, z:0.65, pose:'hold' }, { t:1.15, x:-2.95, z:0.65, pose:'hold' }, { t:1.7, x:-2.9, z:0.7, pose:'ready' }]
+          },
+          gray: {
+            0: [{ t:0, x:5.2, z:-4.2, pose:'ready' }, { t:1.1, x:5.2, z:-4.2, pose:'ready' }, { t:3.3, x:6.8, z:-0.8, pose:'dive' }],
+            1: [{ t:0, x:5.2, z:4.6, pose:'ready' }, { t:1.1, x:5.2, z:4.6, pose:'ready' }, { t:3.3, x:6.8, z:2.4, pose:'dive' }],
+            2: [{ t:0, x:-4.8, z:-5.2, pose:'ready' }],
+            3: [{ t:0, x:-4.8, z:5.2, pose:'ready' }]
+          },
+          black: {}
+        }
+      },
+      {
+        id: 'kb_atk_6',
+        type: 'attack',
+        title: '공격 6. 3번째 터치 전 이동 → 유리한 중앙 자리 선점 히트',
+        badge: '교본 · 이동 규칙 활용',
+        summary: '킨볼 규칙상 1~2명이 공을 잡았을 때는 이동할 수 있고, 3번째 선수가 닿는 순간 멈춰야 합니다! 구석에서 잡은 공을 2명이 중앙으로 옮긴 뒤 4명이 모여 히트합니다.',
+        question: '코트 구석에서 공을 잡았을 때, 3번째 친구가 바로 공을 만지지 말고 먼저 중앙으로 옮기는 이유는 무엇일까요?',
+        coaching: '구석에서는 공격 각도가 좁지만, 1~2명이 공을 들고 중앙으로 이동한 뒤 3·4번째 친구가 합류하면 사방 360도 어느 빈 공간으로든 공격할 수 있습니다!',
+        callText: '"옴니킨, 그레이!" (중앙 이동 후)',
+        ruleCheck: '3번째 터치 전 이동 합법!',
+        duration: 5.4,
+        segments: [
+          {
+            t0: 0.0, t1: 1.6,
+            from: [-7.0, 1.35, 6.6], to: [-1.0, 1.5, 1.0], peakY: 1.6,
+            flightBadge: '1~2명 공 들고 중앙 이동!', arcColor: 0x38bdf8,
+            stepText: '구석에서 잡은 핑크 1·2번이 3번째 터치 전에 공을 들고 코트 중앙으로 빠르게 이동!'
+          },
+          {
+            t0: 1.6, t1: 2.5,
+            from: [-1.0, 1.5, 1.0], to: [-1.0, 1.5, 1.0], peakY: 1.5,
+            flightBadge: '3·4번 합류(이동 정지!)', arcColor: 0xec4899,
+            stepText: '중앙 도착! 3·4번이 공을 잡는 순간 발을 멈추고 "옴니킨, 그레이!" 호명!'
+          },
+          {
+            t0: 2.5, t1: 5.4,
+            from: [-1.0, 1.5, 1.0], to: [7.4, 0.65, -7.0], peakY: 3.8,
+            flightBadge: '360도 넓은 각도 히트!', arcColor: 0xf97316,
+            stepText: '유리한 중앙에서 가장 멀리 빈 오른쪽 위 코너로 깔끔한 공격 성공!'
+          }
+        ],
+        keyframes: {
+          pink: {
+            0: [{ t:0, x:-7.6, z:7.1, pose:'hold' }, { t:1.6, x:-1.85, z:1.65, pose:'ready' }, { t:2.45, x:-1.7, z:1.5, pose:'hit' }, { t:3.1, x:-1.8, z:1.6, pose:'ready' }],
+            1: [{ t:0, x:-6.4, z:6.1, pose:'hold' }, { t:1.6, x:-0.45, z:0.45, pose:'hold' }, { t:2.55, x:-0.45, z:0.45, pose:'hold' }, { t:3.1, x:-0.4, z:0.4, pose:'ready' }],
+            2: [{ t:0, x:-2.2, z:-1.5, pose:'ready' }, { t:1.5, x:-1.6, z:0.4, pose:'ready' }, { t:1.8, x:-1.55, z:0.45, pose:'hold' }, { t:2.55, x:-1.55, z:0.45, pose:'hold' }, { t:3.1, x:-1.6, z:0.4, pose:'ready' }],
+            3: [{ t:0, x:1.5, z:2.5, pose:'ready' }, { t:1.5, x:-0.35, z:1.6, pose:'ready' }, { t:1.8, x:-0.38, z:1.55, pose:'hold' }, { t:2.55, x:-0.38, z:1.55, pose:'hold' }, { t:3.1, x:-0.35, z:1.6, pose:'ready' }]
+          },
+          gray: {
+            0: [{ t:0, x:4.2, z:-4.2, pose:'ready' }, { t:2.5, x:4.2, z:-4.2, pose:'ready' }, { t:5.0, x:6.2, z:-5.8, pose:'dive' }],
+            1: [{ t:0, x:5.2, z:4.8, pose:'ready' }],
+            2: [{ t:0, x:-4.8, z:-5.2, pose:'ready' }],
+            3: [{ t:0, x:-4.8, z:5.2, pose:'ready' }]
+          },
+          black: {}
+        }
+      },
+      {
+        id: 'kb_atk_7',
+        type: 'attack',
+        title: '공격 7. 수비수 키를 살짝 넘기는 중거리 로브(하이볼) 히트',
+        badge: '교본 · 로브 히트',
+        summary: '상대 수비수들이 짧은 공을 막으려 가까이 붙어 섰을 때, 머리 위로 둥글게 넘기는 로브(하이볼)로 수비수 뒤쪽 넓은 공간을 공략합니다.',
+        question: '상대 수비수들이 공격팀 가까이로 바짝 다가와 압박할 때, 정면으로 낮게 치는 것과 머리 위로 띄워 넘기는 것 중 무엇이 좋을까요?',
+        coaching: '공이 가벼워(0.98kg) 공중에 오래 떠 있을수록 수비수가 뒤로 돌며 따라가기 어렵습니다! 공의 아랫부분을 45도 위쪽으로 부드럽게 밀어 수비수 등 뒤를 노리세요.',
+        callText: '"옴니킨, 그레이!" (로브 하이볼)',
+        ruleCheck: '상향 45도 로브 비행 OK!',
+        duration: 5.2,
+        segments: [
+          {
+            t0: 0.0, t1: 1.0,
+            from: [-2.0, 1.55, 0.0], to: [-2.0, 1.55, 0.0], peakY: 1.55,
+            flightBadge: '상대 전진 압박 포착!', arcColor: 0xec4899,
+            stepText: '그레이 수비수가 가까이 붙은 것을 보고 45도 상향 로브 히트 준비!'
+          },
+          {
+            t0: 1.0, t1: 3.9,
+            from: [-2.0, 1.55, 0.0], to: [7.6, 0.65, 6.2], peakY: 6.2,
+            flightBadge: '높은 로브 포물선 (6.2m)', arcColor: 0xf97316,
+            stepText: '그레이 수비수 머리 위(6.2m)를 훌쩍 넘어 등 뒤 깊은 구석으로 낙하!'
+          },
+          {
+            t0: 3.9, t1: 5.2,
+            from: [7.6, 0.65, 6.2], to: [7.9, 0.62, 6.5], peakY: 1.1,
+            flightBadge: '등 뒤 빈 공간 공략!', arcColor: 0x10b981,
+            stepText: '앞에 나와 있던 수비수가 뒤돌아 뛰었지만 한 발 늦으며 득점!'
+          }
+        ],
+        keyframes: {
+          pink: {
+            0: [{ t:0, x:-2.9, z:-0.45, pose:'ready' }, { t:0.95, x:-2.75, z:-0.35, pose:'hit' }, { t:1.6, x:-2.85, z:-0.4, pose:'ready' }],
+            1: [{ t:0, x:-1.4, z:-0.6, pose:'hold' }, { t:1.05, x:-1.4, z:-0.6, pose:'hold' }, { t:1.6, x:-1.35, z:-0.65, pose:'ready' }],
+            2: [{ t:0, x:-1.4, z:0.6, pose:'hold' }, { t:1.05, x:-1.4, z:0.6, pose:'hold' }, { t:1.6, x:-1.35, z:0.65, pose:'ready' }],
+            3: [{ t:0, x:-2.55, z:0.65, pose:'hold' }, { t:1.05, x:-2.55, z:0.65, pose:'hold' }, { t:1.6, x:-2.6, z:0.7, pose:'ready' }]
+          },
+          gray: {
+            0: [{ t:0, x:2.4, z:-2.0, pose:'ready' }],
+            1: [{ t:0, x:2.2, z:2.0, pose:'ready' }, { t:1.0, x:2.2, z:2.0, pose:'ready' }, { t:3.9, x:6.0, z:5.0, pose:'dive' }],
+            2: [{ t:0, x:-4.8, z:-5.2, pose:'ready' }],
+            3: [{ t:0, x:-4.8, z:5.2, pose:'ready' }]
+          },
+          black: {}
+        }
+      },
+      {
+        id: 'kb_atk_8',
+        type: 'attack',
+        title: '공격 8. 수평(1.8m 이상) 낮고 빠른 직선 드라이브 히트',
+        badge: '교본 · 수평 드라이브',
+        summary: '킨볼은 땅으로 내리치는 하향 히트가 금지입니다! 공을 정확히 수평으로 밀어 쳐 1.8m 이상 날린 뒤 수비수 발 앞에 빠르게 떨어뜨립니다.',
+        question: '킨볼에서 공을 땅으로 강하게 내리꽂으면(하향 히트) 왜 반칙이 될까요?',
+        coaching: '공이 바닥에 바로 꽂히면 수비가 불가능해 랠리가 끊깁니다! 히트 직후 최소 1m 이상 수평 또는 위로 날아가고 총 1.8m 이상 비행하도록 공의 정중앙을 수평으로 밀어 치세요.',
+        callText: '"옴니킨, 그레이!" (수평 드라이브)',
+        ruleCheck: '하향 금지 준수 · 수평 1.8m+ OK!',
+        duration: 4.4,
+        segments: [
+          {
+            t0: 0.0, t1: 1.0,
+            from: [-1.5, 1.45, -1.5], to: [-1.5, 1.45, -1.5], peakY: 1.45,
+            flightBadge: '수평 히트 자세 집중', arcColor: 0xec4899,
+            stepText: '3명이 공을 가슴 높이로 받치고 히터가 수평 궤적으로 팔을 뻗을 준비!'
+          },
+          {
+            t0: 1.0, t1: 3.1,
+            from: [-1.5, 1.45, -1.5], to: [5.5, 0.65, 2.2], peakY: 2.25,
+            flightBadge: '수평·상향 빠른 직선 (7.9m)', arcColor: 0xf97316,
+            stepText: '하향 반칙 없이 수평 위로 쭉 뻗어 나간 뒤 수비수 사이 바닥에 빠르게 착지!'
+          },
+          {
+            t0: 3.1, t1: 4.4,
+            from: [5.5, 0.65, 2.2], to: [5.8, 0.62, 2.4], peakY: 0.9,
+            flightBadge: '낮고 빠른 드라이브 성공!', arcColor: 0x10b981,
+            stepText: '체공 시간이 짧아 수비수가 반응하기 전에 착지! 완벽한 드라이브 공격!'
+          }
+        ],
+        keyframes: {
+          pink: {
+            0: [{ t:0, x:-2.4, z:-1.95, pose:'ready' }, { t:0.95, x:-2.25, z:-1.85, pose:'hit' }, { t:1.6, x:-2.35, z:-1.9, pose:'ready' }],
+            1: [{ t:0, x:-0.9, z:-2.0, pose:'hold' }, { t:1.05, x:-0.9, z:-2.0, pose:'hold' }, { t:1.6, x:-0.85, z:-2.05, pose:'ready' }],
+            2: [{ t:0, x:-0.9, z:-0.9, pose:'hold' }, { t:1.05, x:-0.9, z:-0.9, pose:'hold' }, { t:1.6, x:-0.85, z:-0.85, pose:'ready' }],
+            3: [{ t:0, x:-2.0, z:-0.8, pose:'hold' }, { t:1.05, x:-2.0, z:-0.8, pose:'hold' }, { t:1.6, x:-2.05, z:-0.75, pose:'ready' }]
+          },
+          gray: {
+            0: [{ t:0, x:5.2, z:-4.8, pose:'ready' }],
+            1: [{ t:0, x:5.2, z:5.2, pose:'ready' }, { t:1.0, x:5.2, z:5.2, pose:'ready' }, { t:3.1, x:5.1, z:3.4, pose:'dive' }],
+            2: [{ t:0, x:-4.8, z:-5.2, pose:'ready' }],
+            3: [{ t:0, x:-4.8, z:5.2, pose:'ready' }]
+          },
+          black: {}
+        }
+      },
+      {
+        id: 'kb_atk_9',
+        type: 'attack',
+        title: '공격 9. 연속 히트 금지! 히터 교대 & 빠른 역할 전환',
+        badge: '교본 · 협동 로테이션',
+        summary: '킨볼에서는 같은 선수가 두 번 연속으로 히트할 수 없습니다! 방금 친 1번 선수가 즉시 지지자로 들어가고 2번 선수가 새 히터로 교대합니다.',
+        question: '힘이 센 친구 1명이 계속 혼자서만 히트하면 킨볼 규칙상 어떻게 될까요?',
+        coaching: '연속 히트 반칙으로 상대 2팀에게 점수를 내줍니다! 경기 전 "1번 → 2번 → 3번 → 4번" 순서를 정해두면 누구나 공평하게 히트하고 10초 제한도 여유 있게 지킬 수 있습니다.',
+        callText: '"옴니킨, 그레이!" (2번 히터 교대)',
+        ruleCheck: '연속 히트 방지 · 전원 참여 OK!',
+        duration: 4.8,
+        segments: [
+          {
+            t0: 0.0, t1: 1.2,
+            from: [0.5, 1.55, 0.5], to: [0.5, 1.55, 0.5], peakY: 1.55,
+            flightBadge: '1번→2번 히터 교대 완료!', arcColor: 0xec4899,
+            stepText: '이전 히터 1번이 지지자로 들어가고, 이번엔 2번 선수가 "옴니킨, 그레이!" 호명!'
+          },
+          {
+            t0: 1.2, t1: 3.5,
+            from: [0.5, 1.55, 0.5], to: [-6.8, 0.65, -7.2], peakY: 3.7,
+            flightBadge: '2번 히터 깔끔한 코너 공략', arcColor: 0xf97316,
+            stepText: '2번 히터가 4명의 호흡을 맞춰 왼쪽 위 빈 공간으로 정확하게 히트!'
+          },
+          {
+            t0: 3.5, t1: 4.8,
+            from: [-6.8, 0.65, -7.2], to: [-7.0, 0.62, -7.4], peakY: 1.0,
+            flightBadge: '모두가 주인공인 협동 득점!', arcColor: 0x10b981,
+            stepText: '팀원 4명이 돌아가며 히트하는 킨볼의 협동 정신을 완벽히 실천했습니다!'
+          }
+        ],
+        keyframes: {
+          pink: {
+            0: [{ t:0, x:1.4, z:1.2, pose:'ready' }, { t:0.7, x:-0.05, z:0.0, pose:'hold' }, { t:1.25, x:-0.05, z:0.0, pose:'hold' }, { t:1.8, x:-0.1, z:0.0, pose:'ready' }],
+            1: [{ t:0, x:-0.05, z:0.0, pose:'hold' }, { t:0.7, x:1.35, z:1.25, pose:'ready' }, { t:1.15, x:1.15, z:1.05, pose:'hit' }, { t:1.8, x:1.25, z:1.15, pose:'ready' }],
+            2: [{ t:0, x:0.0, z:1.1, pose:'hold' }, { t:1.25, x:0.0, z:1.1, pose:'hold' }, { t:1.8, x:0.0, z:1.15, pose:'ready' }],
+            3: [{ t:0, x:1.05, z:-0.05, pose:'hold' }, { t:1.25, x:1.05, z:-0.05, pose:'hold' }, { t:1.8, x:1.1, z:-0.1, pose:'ready' }]
+          },
+          gray: {
+            0: [{ t:0, x:5.2, z:-4.8, pose:'ready' }],
+            1: [{ t:0, x:5.2, z:4.8, pose:'ready' }],
+            2: [{ t:0, x:-4.2, z:-4.2, pose:'ready' }, { t:1.2, x:-4.2, z:-4.2, pose:'ready' }, { t:3.5, x:-5.8, z:-6.1, pose:'dive' }],
+            3: [{ t:0, x:-4.8, z:5.2, pose:'ready' }]
+          },
+          black: {}
+        }
+      },
+      {
+        id: 'kb_atk_10',
+        type: 'attack',
+        title: '공격 10. 라인 선상 코트 내 1발 딛고 코너 각도 공격',
+        badge: '교본 · 라인 재개 규칙',
+        summary: '라인 선상에서 공을 잡았을 때, 공이 라인 밖으로 살짝 나가더라도 히터의 한쪽 발이 코트 안에 닿아 있으면 안전하게 코트 안쪽 빈 곳을 향해 공격할 수 있습니다.',
+        question: '라인 끝에서 히트할 때 히터가 두 발 모두 코트 바깥으로 나가서 치면 어떻게 될까요?',
+        coaching: '라인 선상에서 경기를 재개할 때는 반드시 한쪽 발을 코트 안에 딛고 히트해야 합니다! 좁은 구석일수록 코트 정중앙이나 반대편 먼 코너로 크게 열어 치세요.',
+        callText: '"옴니킨, 그레이!" (라인 선상)',
+        ruleCheck: '코트 내 1발 지지 합법 OK!',
+        duration: 5.0,
+        segments: [
+          {
+            t0: 0.0, t1: 1.2,
+            from: [-8.2, 1.5, 0.0], to: [-8.2, 1.5, 0.0], peakY: 1.5,
+            flightBadge: '라인 선상 · 코트 내 1발 확인', arcColor: 0xec4899,
+            stepText: '왼쪽 사이드라인 끝! 핑크 히터가 오른발을 코트 안에 딛고 "옴니킨, 그레이!" 호명!'
+          },
+          {
+            t0: 1.2, t1: 3.8,
+            from: [-8.2, 1.5, 0.0], to: [7.5, 0.65, -6.5], peakY: 4.5,
+            flightBadge: '코트 횡단 장거리 공략!', arcColor: 0xf97316,
+            stepText: '코트 왼쪽 끝에서 오른쪽 끝 빈 코너까지 17m를 가로지르는 멋진 크로스 히트!'
+          },
+          {
+            t0: 3.8, t1: 5.0,
+            from: [7.5, 0.65, -6.5], to: [7.8, 0.62, -6.8], peakY: 1.0,
+            flightBadge: '라인 위기 → 득점 전환!', arcColor: 0x10b981,
+            stepText: '구석의 위기를 오히려 가장 먼 대각선 공격 기회로 바꿨습니다!'
+          }
+        ],
+        keyframes: {
+          pink: {
+            0: [{ t:0, x:-8.95, z:0.25, pose:'ready' }, { t:1.15, x:-8.8, z:0.15, pose:'hit' }, { t:1.8, x:-8.9, z:0.2, pose:'ready' }],
+            1: [{ t:0, x:-7.65, z:-0.65, pose:'hold' }, { t:1.25, x:-7.65, z:-0.65, pose:'hold' }, { t:1.8, x:-7.6, z:-0.7, pose:'ready' }],
+            2: [{ t:0, x:-7.65, z:0.65, pose:'hold' }, { t:1.25, x:-7.65, z:0.65, pose:'hold' }, { t:1.8, x:-7.6, z:0.7, pose:'ready' }],
+            3: [{ t:0, x:-8.35, z:-0.65, pose:'hold' }, { t:1.25, x:-8.35, z:-0.65, pose:'hold' }, { t:1.8, x:-8.3, z:-0.7, pose:'ready' }]
+          },
+          gray: {
+            0: [{ t:0, x:4.2, z:-4.2, pose:'ready' }, { t:1.2, x:4.2, z:-4.2, pose:'ready' }, { t:3.8, x:6.4, z:-5.5, pose:'dive' }],
+            1: [{ t:0, x:5.2, z:4.8, pose:'ready' }],
+            2: [{ t:0, x:-3.5, z:-5.2, pose:'ready' }],
+            3: [{ t:0, x:-3.5, z:5.2, pose:'ready' }]
+          },
+          black: {}
+        }
+      },
+
+      // ===================== 수비 작전 10가지 (그레이 공격 · 핑크 수비 100% 동기화) =====================
+      {
+        id: 'kb_def_1',
+        type: 'defense',
+        title: '수비 1. 한국킨볼협회 기본 사각형(2×2) 수비 대형',
+        badge: '교본 · 사각형 대형',
+        summary: '유소년 킨볼 교본의 가장 기본 수비! 코트를 4등분해 4명이 균형 잡힌 사각형(2×2) 대형으로 서서 어떤 코너로 공이 와도 2초 안에 도달합니다.',
+        question: '수비할 때 4명이 한곳에 뭉쳐 서지 않고 코트를 4등분한 사각형(2×2)으로 퍼져 서는 이유는 무엇일까요?',
+        coaching: '18m×18m 넓은 코트를 4명이 지키려면 각자 1/4 구역을 책임지는 사각형 대형이 가장 효율적입니다! 공격팀의 히트 방향을 보며 사각형 전체가 함께 이동하세요.',
+        callText: '"옴니킨, 핑크!" (우리팀 호명!)',
+        ruleCheck: '사각형 2×2 대형 완벽 분담!',
+        duration: 4.8,
+        segments: [
+          {
+            t0: 0.0, t1: 1.0,
+            from: [0.0, 1.55, 0.0], to: [0.0, 1.55, 0.0], peakY: 1.55,
+            flightBadge: '그레이 공격 · 핑크 2×2 대기', arcColor: 0x64748b,
+            stepText: '그레이팀이 "옴니킨, 핑크!" 호명! 핑크팀 4명이 사각형(2×2) 대형으로 시선 집중!'
+          },
+          {
+            t0: 1.0, t1: 3.3,
+            from: [0.0, 1.55, 0.0], to: [-5.6, 1.15, 5.2], peakY: 3.8,
+            flightBadge: '좌하단 구역 날아옴!', arcColor: 0xf97316,
+            stepText: '공이 왼쪽 아래 구역으로 비행! 해당 구역 담당 핑크 4번이 즉시 반응합니다!'
+          },
+          {
+            t0: 3.3, t1: 4.8,
+            from: [-5.6, 1.15, 5.2], to: [-5.6, 1.35, 5.2], peakY: 1.4,
+            flightBadge: '안정 포구 → 반격 준비!', arcColor: 0x10b981,
+            stepText: '사각형 구역 분담 덕분에 무리 없이 두 손으로 깔끔하게 리시브 성공!'
+          }
+        ],
+        keyframes: {
+          gray: {
+            0: [{ t:0, x:0.95, z:-0.75, pose:'ready' }, { t:0.95, x:0.75, z:-0.6, pose:'hit' }, { t:1.6, x:0.9, z:-0.7, pose:'ready' }],
+            1: [{ t:0, x:-0.55, z:-0.55, pose:'hold' }, { t:1.05, x:-0.55, z:-0.55, pose:'hold' }, { t:1.6, x:-0.6, z:-0.6, pose:'ready' }],
+            2: [{ t:0, x:-0.55, z:0.65, pose:'hold' }, { t:1.05, x:-0.55, z:0.65, pose:'hold' }, { t:1.6, x:-0.6, z:0.7, pose:'ready' }],
+            3: [{ t:0, x:0.65, z:0.65, pose:'hold' }, { t:1.05, x:0.65, z:0.65, pose:'hold' }, { t:1.6, x:0.7, z:0.7, pose:'ready' }]
+          },
+          pink: {
+            0: [{ t:0, x:-5.0, z:-5.0, pose:'ready' }],
+            1: [{ t:0, x:5.0, z:-5.0, pose:'ready' }],
+            2: [{ t:0, x:5.0, z:5.0, pose:'ready' }],
+            3: [{ t:0, x:-4.5, z:4.2, pose:'ready' }, { t:1.0, x:-4.5, z:4.2, pose:'ready' }, { t:3.2, x:-5.6, z:5.2, pose:'hold' }]
+          },
+          black: {}
+        }
+      },
+      {
+        id: 'kb_def_2',
+        type: 'defense',
+        title: '수비 2. 다이아몬드(마름모) 수비 대형 & 중앙 집중 방어',
+        badge: '교본 · 다이아몬드 대형',
+        summary: '상대 공격팀이 코트 한쪽 구석에서 칠 때, 4명이 앞·좌·우·뒤 마름모(다이아몬드) 대형으로 서서 짧은 공과 긴 공을 동시에 막아냅니다.',
+        question: '상대가 코트 앞쪽에서 공격할 때, 앞 1명·좌우 2명·뒤 1명으로 서는 다이아몬드 대형의 장점은 무엇일까요?',
+        coaching: '앞 선수는 짧은 드롭/드라이브를, 좌우 2명은 사이드라인을, 뒤 선수는 머리 위 로브 하이볼을 책임지는 완벽한 입체 수비 대형입니다!',
+        callText: '"옴니킨, 핑크!" (다이아몬드)',
+        ruleCheck: '앞·좌·우·뒤 입체 수비 OK!',
+        duration: 4.8,
+        segments: [
+          {
+            t0: 0.0, t1: 1.0,
+            from: [-6.5, 1.55, 0.0], to: [-6.5, 1.55, 0.0], peakY: 1.55,
+            flightBadge: '다이아몬드 수비 대형 정렬', arcColor: 0x64748b,
+            stepText: '그레이팀이 왼쪽에서 공격! 핑크팀 4명이 앞·좌·우·뒤 다이아몬드 대형 구축!'
+          },
+          {
+            t0: 1.0, t1: 3.4,
+            from: [-6.5, 1.55, 0.0], to: [6.4, 1.25, 0.0], peakY: 5.0,
+            flightBadge: '높은 로브 공략!', arcColor: 0xf97316,
+            stepText: '그레이팀이 앞 선수를 넘겨 뒤쪽으로 로브 히트! 뒤쪽 수비수 핑크 2번이 대기 중!'
+          },
+          {
+            t0: 3.4, t1: 4.8,
+            from: [6.4, 1.25, 0.0], to: [6.4, 1.4, 0.0], peakY: 1.45,
+            flightBadge: '후방 로브 완벽 캐치!', arcColor: 0x10b981,
+            stepText: '다이아몬드 후방 수비수가 안정적으로 잡아내며 즉시 반격 준비!'
+          }
+        ],
+        keyframes: {
+          gray: {
+            0: [{ t:0, x:-7.45, z:0.0, pose:'ready' }, { t:0.95, x:-7.25, z:0.0, pose:'hit' }, { t:1.6, x:-7.4, z:0.0, pose:'ready' }],
+            1: [{ t:0, x:-5.95, z:-0.65, pose:'hold' }, { t:1.05, x:-5.95, z:-0.65, pose:'hold' }, { t:1.6, x:-5.9, z:-0.7, pose:'ready' }],
+            2: [{ t:0, x:-5.95, z:0.65, pose:'hold' }, { t:1.05, x:-5.95, z:0.65, pose:'hold' }, { t:1.6, x:-5.9, z:0.7, pose:'ready' }],
+            3: [{ t:0, x:-6.8, z:0.7, pose:'hold' }, { t:1.05, x:-6.8, z:0.7, pose:'hold' }, { t:1.6, x:-6.85, z:0.75, pose:'ready' }]
+          },
+          pink: {
+            0: [{ t:0, x:-1.2, z:0.0, pose:'ready' }],
+            1: [{ t:0, x:5.8, z:0.0, pose:'ready' }, { t:1.0, x:5.8, z:0.0, pose:'ready' }, { t:3.3, x:6.4, z:0.0, pose:'hold' }],
+            2: [{ t:0, x:2.4, z:-5.2, pose:'ready' }],
+            3: [{ t:0, x:2.4, z:5.2, pose:'ready' }]
+          },
+          black: {}
+        }
+      },
+      {
+        id: 'kb_def_3',
+        type: 'defense',
+        title: '수비 3. "옴니킨!" 호명 순간 1초 반응 & 스플릿 스텝',
+        badge: '교본 · 순간 반응',
+        summary: '킨볼은 3팀 중 어느 팀이 불릴지 모릅니다! "옴니킨!" 소리가 들리면 무릎을 살짝 튕기며(스플릿 스텝) 우리 팀 색깔이 불리자마자 1초 안에 출발합니다.',
+        question: '상대 히터가 "옴니킨!"이라고 외치기 직전, 발뒤꿈치를 들고 가볍게 준비(스플릿 스텝)하면 어떤 점이 좋을까요?',
+        coaching: '가만히 서 있으면 첫 발이 0.5초 늦습니다! "옴니킨" 소리에 맞춰 가볍게 점프 착지(스플릿 스텝)한 뒤 우리 팀 색깔이 들리면 즉시 공의 낙하지점으로 질주하세요.',
+        callText: '"옴니킨, 핑크!" (1초 반응!)',
+        ruleCheck: '귀로 듣고 눈으로 낙하지점 파악!',
+        duration: 4.5,
+        segments: [
+          {
+            t0: 0.0, t1: 0.9,
+            from: [0.0, 1.55, -2.0], to: [0.0, 1.55, -2.0], peakY: 1.55,
+            flightBadge: '스플릿 스텝 준비 자세!', arcColor: 0x64748b,
+            stepText: '"옴니킨, 핑크!" 호명 순간 핑크팀 전원 무릎을 낮추고 1초 만에 스타트를 끊습니다!'
+          },
+          {
+            t0: 0.9, t1: 3.1,
+            from: [0.0, 1.55, -2.0], to: [5.5, 1.05, 5.8], peakY: 3.3,
+            flightBadge: '빠른 드라이브 낙하!', arcColor: 0xf97316,
+            stepText: '빠르게 떨어지는 공을 향해 핑크 3번이 폭발적인 첫 발로 달려갑니다!'
+          },
+          {
+            t0: 3.1, t1: 4.5,
+            from: [5.5, 1.05, 5.8], to: [5.5, 1.25, 5.8], peakY: 1.3,
+            flightBadge: '빠른 첫 발 리시브 성공!', arcColor: 0x10b981,
+            stepText: '스플릿 스텝 덕분에 바닥에 닿기 전 여유 있게 공을 안아 잡았습니다!'
+          }
+        ],
+        keyframes: {
+          gray: {
+            0: [{ t:0, x:-0.75, z:-2.8, pose:'ready' }, { t:0.85, x:-0.55, z:-2.65, pose:'hit' }, { t:1.5, x:-0.7, z:-2.75, pose:'ready' }],
+            1: [{ t:0, x:0.6, z:-2.4, pose:'hold' }, { t:0.95, x:0.6, z:-2.4, pose:'hold' }, { t:1.5, x:0.65, z:-2.45, pose:'ready' }],
+            2: [{ t:0, x:0.55, z:-1.4, pose:'hold' }, { t:0.95, x:0.55, z:-1.4, pose:'hold' }, { t:1.5, x:0.6, z:-1.35, pose:'ready' }],
+            3: [{ t:0, x:-0.6, z:-1.4, pose:'hold' }, { t:0.95, x:-0.6, z:-1.4, pose:'hold' }, { t:1.5, x:-0.65, z:-1.35, pose:'ready' }]
+          },
+          pink: {
+            0: [{ t:0, x:-4.5, z:-4.5, pose:'ready' }],
+            1: [{ t:0, x:4.5, z:-4.5, pose:'ready' }],
+            2: [{ t:0, x:3.4, z:3.2, pose:'ready' }, { t:0.9, x:3.4, z:3.2, pose:'ready' }, { t:3.0, x:5.5, z:5.8, pose:'hold' }],
+            3: [{ t:0, x:-4.5, z:4.5, pose:'ready' }]
+          },
+          black: {}
+        }
+      },
+      {
+        id: 'kb_def_4',
+        type: 'defense',
+        title: '수비 4. 손바닥 캐치 → 손등 정지 안정 리시브',
+        badge: '교본 · 리시브 기술',
+        summary: '뉴스포츠 교본 핵심 기술! 지름 1.22m의 큰 공은 그냥 잡으면 미끄러져 흘러내리기 쉬우므로, 손바닥과 팔뚝으로 넓게 감싸 안아 가슴 쪽으로 부드럽게 정지시킵니다.',
+        question: '1.22m나 되는 큰 킨볼을 손가락 끝으로만 잡으려 하면 왜 위험하고 공을 놓치기 쉬울까요?',
+        coaching: '손가락 끝으로 치면 손가락 부상 위험이 크고 공이 튕겨 나갑니다! 양팔을 크게 벌려 손바닥과 팔 전체로 공을 포근하게 안아 쿠션을 주며 멈추세요.',
+        callText: '"옴니킨, 핑크!" (쿠션 캐치)',
+        ruleCheck: '양팔 포옹 쿠션 리시브 OK!',
+        duration: 4.6,
+        segments: [
+          {
+            t0: 0.0, t1: 1.0,
+            from: [4.5, 1.55, -4.5], to: [4.5, 1.55, -4.5], peakY: 1.55,
+            flightBadge: '그레이 강한 히트 준비', arcColor: 0x64748b,
+            stepText: '그레이팀의 강한 히트! 핑크 1번이 공의 정면으로 몸을 돌려 양팔을 넓게 벌립니다!'
+          },
+          {
+            t0: 1.0, t1: 3.2,
+            from: [4.5, 1.55, -4.5], to: [-4.2, 1.15, 3.8], peakY: 3.5,
+            flightBadge: '양팔 쿠션 흡수 캐치!', arcColor: 0xf97316,
+            stepText: '공이 가슴 앞으로 날아오자 무릎을 살짝 굽히며 양팔로 포근하게 감싸 안아 정지!'
+          },
+          {
+            t0: 3.2, t1: 4.6,
+            from: [-4.2, 1.15, 3.8], to: [-4.2, 1.35, 3.8], peakY: 1.4,
+            flightBadge: '흔들림 없는 완벽 정지!', arcColor: 0x10b981,
+            stepText: '공이 흘러내리지 않고 한 번에 완벽하게 멈춰 곧바로 반격 대형에 돌입합니다!'
+          }
+        ],
+        keyframes: {
+          gray: {
+            0: [{ t:0, x:5.35, z:-5.25, pose:'ready' }, { t:0.95, x:5.15, z:-5.05, pose:'hit' }, { t:1.6, x:5.3, z:-5.2, pose:'ready' }],
+            1: [{ t:0, x:3.95, z:-5.0, pose:'hold' }, { t:1.05, x:3.95, z:-5.0, pose:'hold' }, { t:1.6, x:3.9, z:-5.05, pose:'ready' }],
+            2: [{ t:0, x:3.95, z:-3.9, pose:'hold' }, { t:1.05, x:3.95, z:-3.9, pose:'hold' }, { t:1.6, x:3.9, z:-3.85, pose:'ready' }],
+            3: [{ t:0, x:5.05, z:-3.9, pose:'hold' }, { t:1.05, x:5.05, z:-3.9, pose:'hold' }, { t:1.6, x:5.1, z:-3.85, pose:'ready' }]
+          },
+          pink: {
+            0: [{ t:0, x:-3.5, z:3.2, pose:'ready' }, { t:1.0, x:-3.5, z:3.2, pose:'ready' }, { t:3.1, x:-4.2, z:3.8, pose:'hold' }],
+            1: [{ t:0, x:-4.8, z:-4.5, pose:'ready' }, { t:3.3, x:-4.2, z:2.6, pose:'ready' }],
+            2: [{ t:0, x:4.2, z:4.5, pose:'ready' }, { t:3.3, x:-2.8, z:4.2, pose:'ready' }],
+            3: [{ t:0, x:0.0, z:-4.5, pose:'ready' }]
+          },
+          black: {}
+        }
+      },
+      {
+        id: 'kb_def_5',
+        type: 'defense',
+        title: '수비 5. 낮은 슬라이딩(다이빙) 몸 날리기 극적 리시브',
+        badge: '교본 · 슬라이딩 수비',
+        summary: '빈 코너로 빠르게 떨어지는 위기의 공! 킨볼은 바닥에 닿기 직전 몸을 날려(슬라이딩) 팔이나 몸으로 공을 띄워 올리는 투지 넘치는 수비가 가능합니다.',
+        question: '공이 바닥에 거의 닿으려 할 때 포기하지 않고 낮게 슬라이딩해 공을 위로 띄워 올리면 동료들이 어떻게 도울 수 있을까요?',
+        coaching: '무릎보호대를 착용하고 낮게 미끄러지며 팔뚝으로 공을 천장 쪽으로 띄워 올리세요! 바닥에 닿기 1cm 전이라도 공을 띄우면 동료가 달려와 잡아낼 수 있습니다.',
+        callText: '"옴니킨, 핑크!" (슬라이딩!)',
+        ruleCheck: '바닥 직전 슬라이딩 수비 OK!',
+        duration: 5.2,
+        segments: [
+          {
+            t0: 0.0, t1: 1.0,
+            from: [-3.5, 1.55, -4.0], to: [-3.5, 1.55, -4.0], peakY: 1.55,
+            flightBadge: '빈 구석 기습 공격!', arcColor: 0x64748b,
+            stepText: '그레이팀이 오른쪽 먼 구석으로 기습 공격! 핑크 2번이 끝까지 전력질주합니다!'
+          },
+          {
+            t0: 1.0, t1: 3.1,
+            from: [-3.5, 1.55, -4.0], to: [6.8, 0.72, 5.8], peakY: 3.1,
+            flightBadge: '바닥 직전(0.72m) 위기!', arcColor: 0xf97316,
+            stepText: '바닥에 닿기 직전! 핑크 2번이 낮게 슬라이딩하며 팔을 뻗어 공을 위로 튕겨 올림!'
+          },
+          {
+            t0: 3.1, t1: 5.2,
+            from: [6.8, 0.72, 5.8], to: [4.2, 1.45, 3.8], peakY: 3.2,
+            flightBadge: '극적 슈퍼 세이브 성공!', arcColor: 0x10b981,
+            stepText: '하늘로 뜬 공을 달려온 핑크 3번이 안정적으로 캐치! 관중이 환호하는 슈퍼 세이브!'
+          }
+        ],
+        keyframes: {
+          gray: {
+            0: [{ t:0, x:-4.35, z:-4.65, pose:'ready' }, { t:0.95, x:-4.15, z:-4.5, pose:'hit' }, { t:1.6, x:-4.3, z:-4.6, pose:'ready' }],
+            1: [{ t:0, x:-2.95, z:-4.5, pose:'hold' }, { t:1.05, x:-2.95, z:-4.5, pose:'hold' }, { t:1.6, x:-2.9, z:-4.55, pose:'ready' }],
+            2: [{ t:0, x:-2.95, z:-3.4, pose:'hold' }, { t:1.05, x:-2.95, z:-3.4, pose:'hold' }, { t:1.6, x:-2.9, z:-3.35, pose:'ready' }],
+            3: [{ t:0, x:-4.05, z:-3.4, pose:'hold' }, { t:1.05, x:-4.05, z:-3.4, pose:'hold' }, { t:1.6, x:-4.1, z:-3.35, pose:'ready' }]
+          },
+          pink: {
+            0: [{ t:0, x:-4.5, z:4.0, pose:'ready' }],
+            1: [{ t:0, x:3.2, z:2.2, pose:'ready' }, { t:1.0, x:3.2, z:2.2, pose:'ready' }, { t:3.0, x:6.8, z:5.8, pose:'dive' }, { t:4.5, x:6.8, z:5.8, pose:'dive' }],
+            2: [{ t:0, x:4.2, z:-4.0, pose:'ready' }, { t:1.5, x:4.2, z:-1.0, pose:'ready' }, { t:3.5, x:4.2, z:3.8, pose:'ready' }, { t:5.0, x:4.2, z:3.8, pose:'hold' }],
+            3: [{ t:0, x:-4.2, z:-1.5, pose:'ready' }]
+          },
+          black: {}
+        }
+      },
+      {
+        id: 'kb_def_6',
+        type: 'defense',
+        title: '수비 6. 1차 띄우기 → 2번째 동료 포구 협력 리시브',
+        badge: '교본 · 2인 협력 수비',
+        summary: '한 번에 완벽하게 잡기 어려운 빠른 공은 첫 번째 선수가 공을 위쪽으로 높게 띄워(1차 터치) 시간을 벌고, 두 번째 동료가 안정적으로 안아 잡습니다.',
+        question: '빠르게 날아오는 공을 한 번에 억지로 잡으려다 놓치는 것보다, 위로 살짝 띄워 동료에게 넘기는 것이 왜 더 안전할까요?',
+        coaching: '킨볼은 한 팀이 여러 번 터치해 살려낼 수 있습니다(단, 3번째 선수가 닿으면 이동 불가)! 급할 땐 "받아줘!" 외치며 높게 띄워 동료가 편하게 잡게 도와주세요.',
+        callText: '"옴니킨, 핑크!" (협력 리시브)',
+        ruleCheck: '1차 띄우기 → 2차 캐치 OK!',
+        duration: 5.2,
+        segments: [
+          {
+            t0: 0.0, t1: 1.0,
+            from: [5.0, 1.55, 0.0], to: [5.0, 1.55, 0.0], peakY: 1.55,
+            flightBadge: '강한 드라이브 공격!', arcColor: 0x64748b,
+            stepText: '그레이팀의 빠른 직선 공격! 핑크 1번이 몸을 날려 1차로 공을 위로 띄워 올립니다!'
+          },
+          {
+            t0: 1.0, t1: 2.9,
+            from: [5.0, 1.55, 0.0], to: [-4.5, 0.85, -2.5], peakY: 2.4,
+            flightBadge: '1차 터치 하늘로 띄우기!', arcColor: 0xf97316,
+            stepText: '핑크 1번이 팔뚝으로 공을 높게 띄우며 "2번 받아줘!" 외칩니다!'
+          },
+          {
+            t0: 2.9, t1: 5.2,
+            from: [-4.5, 0.85, -2.5], to: [-1.5, 1.4, -0.5], peakY: 3.4,
+            flightBadge: '2번째 동료 완벽 포구!', arcColor: 0x10b981,
+            stepText: '2번째 선수 핑크 2번이 여유 있게 안아 잡으며 위기를 완벽히 극복!'
+          }
+        ],
+        keyframes: {
+          gray: {
+            0: [{ t:0, x:5.95, z:0.15, pose:'ready' }, { t:0.95, x:5.75, z:0.1, pose:'hit' }, { t:1.6, x:5.9, z:0.15, pose:'ready' }],
+            1: [{ t:0, x:4.45, z:-0.6, pose:'hold' }, { t:1.05, x:4.45, z:-0.6, pose:'hold' }, { t:1.6, x:4.4, z:-0.65, pose:'ready' }],
+            2: [{ t:0, x:4.45, z:0.6, pose:'hold' }, { t:1.05, x:4.45, z:0.6, pose:'hold' }, { t:1.6, x:4.4, z:0.65, pose:'ready' }],
+            3: [{ t:0, x:5.55, z:0.7, pose:'hold' }, { t:1.05, x:5.55, z:0.7, pose:'hold' }, { t:1.6, x:5.6, z:0.75, pose:'ready' }]
+          },
+          pink: {
+            0: [{ t:0, x:-5.0, z:-4.5, pose:'ready' }, { t:1.0, x:-5.0, z:-4.5, pose:'ready' }, { t:2.85, x:-4.5, z:-2.5, pose:'dive' }, { t:4.5, x:-4.5, z:-2.5, pose:'ready' }],
+            1: [{ t:0, x:-2.2, z:4.0, pose:'ready' }, { t:2.5, x:-1.8, z:1.2, pose:'ready' }, { t:4.9, x:-1.5, z:-0.5, pose:'hold' }],
+            2: [{ t:0, x:2.0, z:5.2, pose:'ready' }],
+            3: [{ t:0, x:2.0, z:-5.2, pose:'ready' }]
+          },
+          black: {}
+        }
+      },
+      {
+        id: 'kb_def_7',
+        type: 'defense',
+        title: '수비 7. 3번째 터치 전(1·2명) 중앙으로 공 들고 이동하기',
+        badge: '교본 · 이동 수비전환',
+        summary: '수비에 성공한 직후 3·4번째 동료가 급하게 공을 만지지 않고 기다려주면, 공을 잡은 1·2번 선수가 코트 중앙까지 걸어 나와 최고의 공격 위치로 전환합니다.',
+        question: '구석에서 공을 잡았을 때 나머지 3명이 우르르 달려와 공을 다 같이 만져버리면 어떤 규칙에 걸려 불리해질까요?',
+        coaching: '3번째 선수가 공에 닿는 순간 이동이 금지(스톱)됩니다! 구석에서 리시브했다면 "잠깐 만지지 마!"를 외치고 중앙으로 옮긴 뒤 3·4번이 합류하세요.',
+        callText: '"옴니킨, 핑크!" (수비→중앙 이동)',
+        ruleCheck: '3번째 터치 전 중앙 이동 전략!',
+        duration: 5.2,
+        segments: [
+          {
+            t0: 0.0, t1: 2.2,
+            from: [4.0, 1.55, 4.0], to: [-7.2, 1.1, -6.8], peakY: 3.6,
+            flightBadge: '구석에서 안전 리시브!', arcColor: 0xf97316,
+            stepText: '그레이팀의 구석 공격을 핑크 1번이 깔끔하게 리시브 성공!'
+          },
+          {
+            t0: 2.2, t1: 4.2,
+            from: [-7.2, 1.1, -6.8], to: [0.0, 1.45, 0.0], peakY: 1.6,
+            flightBadge: '1명 단독 중앙 이동 중!', arcColor: 0x38bdf8,
+            stepText: '3·4번이 공을 만지지 않고 기다리는 사이, 1번이 공을 들고 코트 정중앙으로 이동!'
+          },
+          {
+            t0: 4.2, t1: 5.2,
+            from: [0.0, 1.45, 0.0], to: [0.0, 1.55, 0.0], peakY: 1.55,
+            flightBadge: '중앙 4인 집합 · 완벽 반격!', arcColor: 0x10b981,
+            stepText: '중앙에서 4명이 합류 완료! 수비 위기가 최고의 공격 위치로 바뀌었습니다!'
+          }
+        ],
+        keyframes: {
+          gray: {
+            0: [{ t:0, x:4.75, z:4.65, pose:'hit' }, { t:0.8, x:4.85, z:4.75, pose:'ready' }],
+            1: [{ t:0, x:3.45, z:4.5, pose:'hold' }, { t:0.8, x:3.45, z:4.5, pose:'ready' }],
+            2: [{ t:0, x:3.45, z:3.4, pose:'hold' }, { t:0.8, x:3.45, z:3.4, pose:'ready' }],
+            3: [{ t:0, x:4.55, z:3.4, pose:'hold' }, { t:0.8, x:4.55, z:3.4, pose:'ready' }]
+          },
+          pink: {
+            0: [{ t:0, x:-5.8, z:-5.5, pose:'ready' }, { t:2.1, x:-7.2, z:-6.8, pose:'hold' }, { t:4.2, x:0.0, z:0.0, pose:'hold' }, { t:5.2, x:-0.55, z:0.55, pose:'hold' }],
+            1: [{ t:0, x:4.8, z:-4.8, pose:'ready' }, { t:4.1, x:2.0, z:-2.0, pose:'ready' }, { t:4.8, x:0.65, z:-0.55, pose:'hold' }],
+            2: [{ t:0, x:-4.8, z:4.8, pose:'ready' }, { t:4.1, x:-2.0, z:2.0, pose:'ready' }, { t:4.8, x:0.65, z:0.55, pose:'hold' }],
+            3: [{ t:0, x:0.0, z:-5.5, pose:'ready' }, { t:4.1, x:-1.8, z:-1.8, pose:'ready' }, { t:4.8, x:-1.0, z:-0.65, pose:'hit' }]
+          },
+          black: {}
+        }
+      },
+      {
+        id: 'kb_def_8',
+        type: 'defense',
+        title: '수비 8. 강타자 대비 4명 동시 2보 후진 깊은 수비 시프트',
+        badge: '교본 · 수비 시프트',
+        summary: '상대 팀에서 가장 멀리 치는 강타자나 2인 동시 히트 대형이 나오면, 수비 4명이 모두 눈을 맞추고 2보씩 외곽으로 물러나 깊은 코너를 지킵니다.',
+        question: '상대 팀이 2인 동시 히트 대형을 잡았을 때, 수비수들이 평소 위치에 그대로 서 있으면 어디가 뚫릴까요?',
+        coaching: '2인 히트나 강타자는 코트 끝 라인 근처를 노립니다! 미리 2보 뒤로 물러나 넓게 벌려 서면 장거리 강타도 가슴 앞으로 편하게 받아낼 수 있습니다.',
+        callText: '"옴니킨, 핑크!" (깊은 시프트)',
+        ruleCheck: '외곽 2보 후진 장타 봉쇄!',
+        duration: 4.8,
+        segments: [
+          {
+            t0: 0.0, t1: 1.0,
+            from: [-4.5, 1.55, 0.0], to: [-4.5, 1.55, 0.0], peakY: 1.55,
+            flightBadge: '그레이 2인 강타 포착!', arcColor: 0x64748b,
+            stepText: '그레이팀 2인 합동 히트 포착! 핑크팀 4명이 외곽으로 2보씩 넓게 물러납니다!'
+          },
+          {
+            t0: 1.0, t1: 3.4,
+            from: [-4.5, 1.55, 0.0], to: [7.5, 1.25, -6.5], peakY: 4.4,
+            flightBadge: '깊은 구석 장거리 강타!', arcColor: 0xf97316,
+            stepText: '코트 끝까지 날아온 강력한 장거리 히트! 미리 물러나 있던 핑크 2번 정면!'
+          },
+          {
+            t0: 3.4, t1: 4.8,
+            from: [7.5, 1.25, -6.5], to: [7.5, 1.4, -6.5], peakY: 1.45,
+            flightBadge: '시프트 적중 완벽 포구!', arcColor: 0x10b981,
+            stepText: '상대 대형을 미리 읽고 물러선 덕분에 어려운 장타를 가볍게 막아냈습니다!'
+          }
+        ],
+        keyframes: {
+          gray: {
+            0: [{ t:0, x:-5.45, z:-0.45, pose:'ready' }, { t:0.95, x:-5.25, z:-0.42, pose:'hit' }, { t:1.6, x:-5.4, z:-0.45, pose:'ready' }],
+            3: [{ t:0, x:-5.45, z:0.45, pose:'ready' }, { t:0.95, x:-5.25, z:0.42, pose:'hit' }, { t:1.6, x:-5.4, z:0.45, pose:'ready' }],
+            1: [{ t:0, x:-3.95, z:-0.65, pose:'hold' }, { t:1.05, x:-3.95, z:-0.65, pose:'hold' }, { t:1.6, x:-3.9, z:-0.7, pose:'ready' }],
+            2: [{ t:0, x:-3.95, z:0.65, pose:'hold' }, { t:1.05, x:-3.95, z:0.65, pose:'hold' }, { t:1.6, x:-3.9, z:0.7, pose:'ready' }]
+          },
+          pink: {
+            0: [{ t:0, x:-4.8, z:-4.8, pose:'ready' }, { t:1.0, x:-6.8, z:-6.8, pose:'ready' }],
+            1: [{ t:0, x:4.8, z:-4.8, pose:'ready' }, { t:1.0, x:7.0, z:-6.4, pose:'ready' }, { t:3.3, x:7.5, z:-6.5, pose:'hold' }],
+            2: [{ t:0, x:4.8, z:4.8, pose:'ready' }, { t:1.0, x:7.2, z:6.8, pose:'ready' }],
+            3: [{ t:0, x:-4.8, z:4.8, pose:'ready' }, { t:1.0, x:-6.8, z:6.8, pose:'ready' }]
+          },
+          black: {}
+        }
+      },
+      {
+        id: 'kb_def_9',
+        type: 'defense',
+        title: '수비 9. 전신 수비 활용! 발·무릎·머리 이용 위기 탈출 리시브',
+        badge: '교본 · 전신 수비',
+        summary: '킨볼은 신체 어느 부위로든 리시브할 수 있습니다! 손이 닿지 않는 발밑 공도 무릎이나 발등으로 부드럽게 띄워 올려 동료에게 연결합니다(손끝·발끝 강킥 주의).',
+        question: '손이 닿지 않는 발밑으로 공이 떨어질 때, 킨볼 규칙상 발이나 무릎을 사용해서 공을 살려도 될까요?',
+        coaching: '네! 킨볼은 이름(옴니킨=온몸으로 함께)처럼 발·무릎·가슴·머리 등 온몸으로 수비할 수 있습니다. 단, 다치지 않도록 발끝으로 세게 차지 말고 발등·무릎으로 부드럽게 띄우세요.',
+        callText: '"옴니킨, 핑크!" (전신 수비!)',
+        ruleCheck: '신체 모든 부위 리시브 허용!',
+        duration: 5.0,
+        segments: [
+          {
+            t0: 0.0, t1: 1.0,
+            from: [0.0, 1.55, 4.5], to: [0.0, 1.55, 4.5], peakY: 1.55,
+            flightBadge: '발밑 빠른 드라이브!', arcColor: 0x64748b,
+            stepText: '그레이팀의 빠른 공격이 핑크 3번의 발밑으로 낮게 날아듭니다!'
+          },
+          {
+            t0: 1.0, t1: 2.9,
+            from: [0.0, 1.55, 4.5], to: [3.5, 0.72, -4.5], peakY: 2.2,
+            flightBadge: '무릎·발등 부드러운 띄우기!', arcColor: 0xf97316,
+            stepText: '손이 안 닿는 순간! 핑크 3번이 발등과 무릎으로 공을 위로 부드럽게 톡 띄워 올림!'
+          },
+          {
+            t0: 2.9, t1: 5.0,
+            from: [3.5, 0.72, -4.5], to: [1.0, 1.4, -2.5], peakY: 3.1,
+            flightBadge: '전신 수비 → 동료 포구!', arcColor: 0x10b981,
+            stepText: '온몸을 활용한 투혼의 수비로 공을 살려 동료 핑크 1번이 안정적으로 포구!'
+          }
+        ],
+        keyframes: {
+          gray: {
+            0: [{ t:0, x:-0.45, z:5.45, pose:'ready' }, { t:0.95, x:-0.35, z:5.25, pose:'hit' }, { t:1.6, x:-0.45, z:5.4, pose:'ready' }],
+            1: [{ t:0, x:-0.6, z:3.95, pose:'hold' }, { t:1.05, x:-0.6, z:3.95, pose:'hold' }, { t:1.6, x:-0.65, z:3.9, pose:'ready' }],
+            2: [{ t:0, x:0.6, z:3.95, pose:'hold' }, { t:1.05, x:0.6, z:3.95, pose:'hold' }, { t:1.6, x:0.65, z:3.9, pose:'ready' }],
+            3: [{ t:0, x:0.6, z:5.05, pose:'hold' }, { t:1.05, x:0.6, z:5.05, pose:'hold' }, { t:1.6, x:0.65, z:5.1, pose:'ready' }]
+          },
+          pink: {
+            0: [{ t:0, x:-3.5, z:-4.5, pose:'ready' }, { t:2.8, x:-0.5, z:-3.2, pose:'ready' }, { t:4.8, x:1.0, z:-2.5, pose:'hold' }],
+            1: [{ t:0, x:-4.8, z:2.2, pose:'ready' }],
+            2: [{ t:0, x:5.2, z:-5.8, pose:'ready' }, { t:1.0, x:5.2, z:-5.8, pose:'ready' }, { t:2.85, x:3.5, z:-4.5, pose:'dive' }, { t:4.2, x:3.5, z:-4.5, pose:'ready' }],
+            3: [{ t:0, x:4.8, z:2.2, pose:'ready' }]
+          },
+          black: {}
+        }
+      },
+      {
+        id: 'kb_def_10',
+        type: 'defense',
+        title: '수비 10. 10초(5초) 초과 방지! 포구 직후 3인 즉시 지지 집합',
+        badge: '교본 · 시간 관리',
+        summary: '킨볼에서 초등학생이 가장 많이 하는 실수는 공을 잘 잡고도 10초(준비 후 5초) 안에 못 쳐서 당하는 시간 초과 파울입니다! 포구 즉시 3명이 달려와 지지 대형을 완성합니다.',
+        question: '힘들게 공을 잘 잡았는데 나머지 3명이 천천히 걸어오면 어떤 반칙으로 점수를 잃게 될까요?',
+        coaching: '최초 터치 후 10초(지지 완료 후 5초) 안에 히트해야 합니다! 누군가 공을 잡자마자 "모여!"를 외치고 3초 안에 3명이 지지, 5초 안에 히트하는 리듬을 익히세요.',
+        callText: '"모여!" → "옴니킨, 그레이!"',
+        ruleCheck: '10초(5초) 제한 시간 내 반격 OK!',
+        duration: 5.0,
+        segments: [
+          {
+            t0: 0.0, t1: 1.8,
+            from: [-5.0, 1.55, -5.0], to: [4.0, 1.15, 3.5], peakY: 3.4,
+            flightBadge: '포구 성공! (타이머 시작)', arcColor: 0xf97316,
+            stepText: '핑크 3번 리시브 성공! 즉시 10초 카운트가 시작됩니다! "다 모여!" 외침!'
+          },
+          {
+            t0: 1.8, t1: 3.1,
+            from: [4.0, 1.15, 3.5], to: [4.0, 1.55, 3.5], peakY: 1.55,
+            flightBadge: '3초 만에 4인 지지 집합!', arcColor: 0xec4899,
+            stepText: '팀원 3명이 전력질주로 달려와 3초 만에 3인 지지 + 1인 히트 대형 완성!'
+          },
+          {
+            t0: 3.1, t1: 5.0,
+            from: [4.0, 1.55, 3.5], to: [-6.5, 0.85, -6.0], peakY: 3.9,
+            flightBadge: '여유 있는 5초 내 반격!', arcColor: 0x10b981,
+            stepText: '"옴니킨, 그레이!" 시간 초과 없이 완벽하고 빠른 역습 히트 성공!'
+          }
+        ],
+        keyframes: {
+          gray: {
+            0: [{ t:0, x:-5.75, z:-5.65, pose:'hit' }, { t:1.0, x:-5.2, z:-5.2, pose:'ready' }, { t:4.8, x:-5.8, z:-5.5, pose:'dive' }],
+            1: [{ t:0, x:-4.45, z:-5.5, pose:'hold' }, { t:1.2, x:4.2, z:-4.5, pose:'ready' }],
+            2: [{ t:0, x:-4.45, z:-4.4, pose:'hold' }, { t:1.2, x:-4.5, z:4.5, pose:'ready' }],
+            3: [{ t:0, x:-5.55, z:-4.4, pose:'hold' }, { t:1.2, x:4.2, z:4.2, pose:'ready' }]
+          },
+          pink: {
+            0: [{ t:0, x:-4.2, z:4.2, pose:'ready' }, { t:1.8, x:-1.0, z:4.0, pose:'ready' }, { t:2.95, x:4.85, z:4.15, pose:'hit' }, { t:3.7, x:4.95, z:4.25, pose:'ready' }],
+            1: [{ t:0, x:4.2, z:-4.2, pose:'ready' }, { t:1.8, x:4.0, z:-0.5, pose:'ready' }, { t:2.8, x:3.45, z:2.95, pose:'hold' }, { t:3.2, x:3.45, z:2.95, pose:'hold' }, { t:3.7, x:3.4, z:2.9, pose:'ready' }],
+            2: [{ t:0, x:3.6, z:3.2, pose:'ready' }, { t:1.75, x:4.0, z:3.5, pose:'hold' }, { t:2.8, x:3.45, z:4.05, pose:'hold' }, { t:3.2, x:3.45, z:4.05, pose:'hold' }, { t:3.7, x:3.4, z:4.1, pose:'ready' }],
+            3: [{ t:0, x:-1.5, z:-4.2, pose:'ready' }, { t:1.8, x:1.5, z:0.0, pose:'ready' }, { t:2.8, x:4.55, z:2.95, pose:'hold' }, { t:3.2, x:4.55, z:2.95, pose:'hold' }, { t:3.7, x:4.6, z:2.9, pose:'ready' }]
+          },
+          black: {}
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 3. 생각하는 퀴즈 8문항 (전국학교스포츠클럽 초등부 킨볼 공식 규칙 기반)
+    // =========================================================================
+    const QUIZ_DATA = [
+      {
+        category: '3팀 동시 · 득점 규칙',
+        question: '핑크팀이 "옴니킨, 그레이!"를 외치고 공격했는데 그레이팀이 공을 바닥에 떨어뜨렸습니다. 점수는 어느 팀이 얻을까요?',
+        options: [
+          '공격한 핑크팀만 1점을 얻는다.',
+          '실수한 그레이팀을 제외한 핑크팀과 블랙팀이 각각 1점씩 얻는다.',
+          '모든 팀이 0점으로 다시 시작한다.',
+          '핑크팀이 2점을 얻는다.'
+        ],
+        answer: 1,
+        explanation: '킨볼은 3팀이 동시에 경기하므로, 한 팀이 리시브에 실패하거나 반칙을 하면 나머지 2개 팀이 각각 1점씩 동시 득점합니다.',
+        diagram: 'score_2teams'
+      },
+      {
+        category: '리드팀(1위) 호명 규칙',
+        question: '현재 점수가 그레이 13점(1위), 핑크 12점(2위), 블랙 9점(3위)입니다. 공격권을 가진 핑크팀은 어느 팀을 호명해야 할까요?',
+        options: [
+          '점수가 가장 낮은 3위 블랙팀을 호명한다.',
+          '반드시 우리 팀을 제외한 상위 팀(1위 그레이팀)을 호명해야 한다.',
+          '아무 팀이나 마음대로 골라 호명할 수 있다.',
+          '자기 팀(핑크팀)을 호명한다.'
+        ],
+        answer: 1,
+        explanation: '킨볼에서는 3위 팀을 공격할 수 없습니다! 우리 팀을 제외한 두 팀 중 점수가 높은 1위 팀(동점 시 둘 중 선택)을 반드시 지목해야 합니다.',
+        diagram: 'lead_team'
+      },
+      {
+        category: '옴니킨 콜 규칙',
+        question: '공격할 때 "옴니킨, 블랙!"이라고 호명하는 올바른 타이밍은 언제일까요?',
+        options: [
+          '공을 치기 전에 큰 소리로 먼저 외친 뒤 히트한다.',
+          '공을 치면서 동시에 외친다.',
+          '공을 치고 난 뒤 날아가는 것을 보고 외친다.',
+          '손가락으로 가리키기만 하고 말하지 않아도 된다.'
+        ],
+        answer: 0,
+        explanation: '반드시 히트 "전에" 심판과 상대가 들을 수 있게 큰 소리로 "옴니킨, [팀 색깔]!"을 외쳐야 합니다. 동시/이후 호명은 콜링 미스 반칙입니다.',
+        diagram: 'omnikin_call'
+      },
+      {
+        category: '4명 전원 접촉 규칙',
+        question: '히터가 1.22m 킨볼을 칠 때, 코트 위 우리 팀 4명 중 최소 몇 명이 공에 닿아 있어야 할까요?',
+        options: [
+          '히터 1명만 닿아 있으면 된다.',
+          '2명만 닿아 있으면 된다.',
+          '3명만 닿아 있으면 된다.',
+          '팀원 4명 전원이 반드시 공에 닿아 있어야 한다.'
+        ],
+        answer: 3,
+        explanation: '킨볼은 협동 스포츠로, 히트하는 그 순간 팀원 4명 전원이 공에 닿아 있어야 합니다(기본 3명 지지 + 1명 히트, 또는 2인 지지 + 2인 히트).',
+        diagram: 'all_4_touch'
+      },
+      {
+        category: '비행 거리 · 하향 금지',
+        question: '히트한 킨볼의 비행 규칙으로 올바른 것은 무엇일까요?',
+        options: [
+          '땅바닥을 향해 강하게 내리꽂아야(하향 히트) 한다.',
+          '최소 1.8m 이상 날아가야 하며, 수평 또는 상향으로 비행해야 한다.',
+          '1m만 짧게 굴려 보내도 된다.',
+          '코트 밖 벽을 맞히면 무조건 득점이다.'
+        ],
+        answer: 1,
+        explanation: '킨볼은 땅으로 내리치는 하향 히트가 금지되어 있으며, 최소 1.8m 이상 수평 또는 위로 날아가도록 공격해야 합니다.',
+        diagram: 'upward_flight'
+      },
+      {
+        category: '이동 제한 규칙',
+        question: '코트 구석에서 공을 리시브한 뒤 유리한 중앙으로 공을 들고 이동하고 싶습니다. 몇 번째 선수가 공에 닿는 순간부터 이동이 금지될까요?',
+        options: [
+          '1번째 선수가 잡자마자 절대 움직일 수 없다.',
+          '3번째 선수가 공에 닿는 순간부터 이동할 수 없다.',
+          '4명 모두 공을 들고 끝까지 뛰어다닐 수 있다.',
+          '이동 제한 규칙은 없다.'
+        ],
+        answer: 1,
+        explanation: '1~2번째 선수가 공을 잡고 이동·전달할 수 있지만, 3번째 선수가 공에 닿는 순간 발을 멈추고 그 자리에서 히트를 준비해야 합니다.',
+        diagram: 'third_stop'
+      },
+      {
+        category: '수비 대형 사고',
+        question: '18m×18m 넓은 정사각형 코트를 4명의 수비수가 빈 틈 없이 지키기 위한 한국킨볼협회 기본 수비 대형은?',
+        options: [
+          '4명 모두 코트 정중앙에 어깨를 붙이고 뭉쳐 선다.',
+          '코트를 4등분한 사각형(2×2) 또는 다이아몬드 대형으로 넓게 퍼져 선다.',
+          '4명 모두 한쪽 벽에 일렬로 기대어 선다.',
+          '2명은 코트 밖에 나가 기다린다.'
+        ],
+        answer: 1,
+        explanation: '사각형(2×2) 또는 다이아몬드 대형으로 구역을 나누어 서야 어느 코너로 공이 날아와도 빠르게 반응해 리시브할 수 있습니다.',
+        diagram: 'square_def'
+      },
+      {
+        category: '전신 수비 · 연속 히트',
+        question: '초등 킨볼 경기 중 허용되는 플레이와 금지되는 플레이가 바르게 짝지어진 것은?',
+        options: [
+          '허용: 같은 선수 연속 히트 / 금지: 발로 리시브',
+          '허용: 발·무릎·슬라이딩 등 전신 리시브 / 금지: 같은 선수 연속 히트',
+          '허용: 3위 팀 공격 / 금지: 2인 동시 히트',
+          '허용: 15초 동안 공 들고 있기 / 금지: 양손 히트'
+        ],
+        answer: 1,
+        explanation: '킨볼은 신체 어느 부위로든(발·무릎·슬라이딩 등) 바닥에 닿기 전 리시브할 수 있으며, 반대로 같은 선수가 연속으로 히트하는 것은 금지됩니다.',
+        diagram: 'body_receive'
+      }
+    ];
+
+    // =========================================================================
+    // 4. 초등 킨볼 공식 규칙북 데이터
+    // =========================================================================
+    const RULES_DATA = [
+      {
+        cat: 'basic',
+        badge: '3팀 동시 경기',
+        color: 'pink',
+        title: '핑크 · 그레이 · 블랙 3팀 × 각 4명 (총 12명)',
+        body: '3개 팀이 동시에 한 코트에서 경기합니다. 각 팀 4명씩 출전하며, 경기용 3가지 색상(핑크·그레이·블랙) 조끼를 착용합니다.'
+      },
+      {
+        cat: 'basic',
+        badge: '코트 · 공인구',
+        color: 'pink',
+        title: '정사각형 실내 코트(15~21m) · 지름 1.22m 대형 공',
+        body: '표준 18m×18m~20m×20m 정사각형 실내 코트에서 한국킨볼협회 공인 대형 공(지름 1.22m, 무게 0.98kg)을 사용합니다.'
+      },
+      {
+        cat: 'basic',
+        badge: '경기 시간 · 복장',
+        color: 'sky',
+        title: '7분 × 3세트 · 안경·장신구 착용 금지',
+        body: '기본 7분씩 3세트로 진행하며, 안전을 위해 안경·목걸이·귀걸이 등 장신구 착용은 금지되고 손톱은 짧게 정리합니다.'
+      },
+      {
+        cat: 'attack',
+        badge: '옴니킨 콜',
+        color: 'amber',
+        title: '히트 전 "옴니킨, [팀 색깔]!" 큰 소리로 호명',
+        body: '공격 전 반드시 상대 팀 색깔을 큰 소리로 외쳐야 합니다. 히트와 동시/이후 호명하거나 목소리가 작으면 콜링 미스 반칙입니다.'
+      },
+      {
+        cat: 'attack',
+        badge: '리드팀 지목 의무',
+        color: 'indigo',
+        title: '3위 팀 공격 금지! 반드시 상위(1위) 팀 호명',
+        body: '우리 팀을 제외한 두 팀 중 점수가 높은 팀을 반드시 호명해야 합니다(두 팀이 동점일 때는 원하는 팀 선택 가능).'
+      },
+      {
+        cat: 'attack',
+        badge: '4명 접촉 · 비행 규칙',
+        color: 'amber',
+        title: '4명 전원 접촉 · 1.8m 이상 수평/상향 비행',
+        body: '히트 순간 팀원 4명 모두 공에 닿아 있어야 하며, 공은 땅으로 내리치지 말고(하향 금지) 최소 1.8m 이상 수평 또는 위로 날려야 합니다.'
+      },
+      {
+        cat: 'defense',
+        badge: '2팀 동시 득점',
+        color: 'emerald',
+        title: '한 팀 실수/반칙 시 나머지 2팀 각 +1점!',
+        body: '호명된 팀이 공을 바닥에 떨어뜨리거나 어느 팀이 반칙을 하면, 그 팀을 제외한 나머지 2개 팀이 각각 1점씩 얻습니다.'
+      },
+      {
+        cat: 'defense',
+        badge: '전신 리시브 · 이동 제한',
+        color: 'emerald',
+        title: '온몸 리시브 허용 · 3번째 터치 시 이동 정지',
+        body: '공이 바닥에 닿기 전 신체 어느 부위로든(슬라이딩 포함) 잡을 수 있습니다. 1~2명은 공을 들고 이동 가능하나 3번째 선수가 닿으면 이동 불가입니다.'
+      },
+      {
+        cat: 'defense',
+        badge: '시간 · 연속 히트',
+        color: 'rose',
+        title: '10초(준비 후 5초) 내 히트 · 연속 히트 금지',
+        body: '최초 터치 후 10초(지지 완료 후 5초) 안에 히트해야 하며, 같은 선수가 두 번 연속으로 히트할 수 없습니다.'
+      }
+    ];
+
+    // =========================================================================
+    // 5. 앱 상태 관리
+    // =========================================================================
+    const STORAGE_KEY = 'elem_kinball_3d_custom_tactics_v1';
+    let customTactics = [];
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) customTactics = JSON.parse(raw);
+    } catch (e) {
+      customTactics = [];
+    }
+
+    const appState = {
+      activeTab: 'board',
+      tacticFilter: 'all',
+      ruleFilter: 'all',
+      currentTacticId: BUILTIN_TACTICS[0].id,
+      isPlaying: true,
+      speed: 1.0,
+      simTime: 0,
+      showLabels: true,
+      activeCam: 'broadcast',
+      drawTool: 'orbit',
+      drawColor: '#facc15',
+      drawings: [],
+      quizIndex: 0,
+      quizAnswers: {}
+    };
+
+    function getAllTactics() { return [...BUILTIN_TACTICS, ...customTactics]; }
+    function getCurrentTactic() {
+      const all = getAllTactics();
+      return all.find(t => t.id === appState.currentTacticId) || all[0];
+    }
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMsg').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
+    }
+
+    // =========================================================================
+    // 6. Three.js 3D 실사 체육관 & 1.22m 대형 킨볼 엔진
+    // =========================================================================
+    let scene, camera, renderer;
+    let pinkPlayers = [], grayPlayers = [], blackPlayers = [];
+    let ballMesh, ballShadow, heightDropLine, activeRing;
+    let trajectoryGroup, labelSprites = [];
+
+    const camState = {
+      theta: Math.PI * 0.5,
+      phi: 0.98,
+      radius: 23.0,
+      target: new THREE.Vector3(0, 1.2, 0),
+      goalTheta: Math.PI * 0.5,
+      goalPhi: 0.98,
+      goalRadius: 23.0,
+      goalTarget: new THREE.Vector3(0, 1.2, 0),
+      isDragging: false,
+      lastX: 0,
+      lastY: 0
+    };
+
+    const CAM_PRESETS = {
+      broadcast: { theta: Math.PI * 0.5,  phi: 0.98, radius: 23.0, target: [0, 1.2, 0] },
+      hitter:    { theta: Math.PI * 0.88, phi: 1.28, radius: 13.0, target: [1.5, 1.6, -1.0] },
+      receiver:  { theta: Math.PI * 0.14, phi: 1.26, radius: 13.5, target: [-1.5, 1.5, 0.5] },
+      side:      { theta: Math.PI * 0.5,  phi: 1.38, radius: 16.5, target: [0, 2.2, 0] },
+      top:       { theta: Math.PI * 0.5,  phi: 0.12, radius: 25.5, target: [0, 0.5, 0] }
+    };
+
+    function createWoodTexture(baseHex, grainHex) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 512, 512);
+      const plankH = 32;
+      for (let y = 0; y < 512; y += plankH) {
+        ctx.fillStyle = (y / plankH) % 2 === 0 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)';
+        ctx.fillRect(0, y, 512, plankH);
+        ctx.strokeStyle = grainHex;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(5, 5);
+      return tex;
+    }
+
+    function createKinballTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#f43f8e';
+      ctx.fillRect(0, 0, 512, 256);
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.lineWidth = 4;
+      for (let x = 0; x < 512; x += 64) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 256); ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.font = 'bold 42px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('OMNIKIN', 128, 128);
+      ctx.fillText('OMNIKIN', 384, 128);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createLabelSprite(text, bgHex) {
+      const c = document.createElement('canvas');
+      c.width = 210; c.height = 66;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bgHex;
+      ctx.beginPath();
+      ctx.roundRect(6, 6, 198, 54, 16);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 26px "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 105, 34);
+      const tex = new THREE.CanvasTexture(c);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(1.55, 0.48, 1);
+      return sprite;
+    }
+
+    function createScoreboardTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 160;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 512, 160);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, 504, 152);
+
+      ctx.fillStyle = '#f472b6'; ctx.font = 'bold 24px "Noto Sans KR", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('핑크 (2위)', 92, 46);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('그레이 (1위)', 256, 46);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText('블랙 (3위)', 420, 46);
+
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 58px monospace';
+      ctx.fillText('12', 92, 118);
+      ctx.fillText('13', 256, 118);
+      ctx.fillText('9', 420, 118);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function buildGymnasium() {
+      // 체육관 외곽 바닥
+      const outerTex = createWoodTexture('#8a5f36', 'rgba(55,33,15,0.34)');
+      const outerFloor = new THREE.Mesh(
+        new THREE.PlaneGeometry(36, 36),
+        new THREE.MeshStandardMaterial({ map: outerTex, roughness: 0.72, metalness: 0.02 })
+      );
+      outerFloor.rotation.x = -Math.PI / 2;
+      outerFloor.position.y = -0.02;
+      outerFloor.receiveShadow = true;
+      scene.add(outerFloor);
+
+      // 공식 18m × 18m 정사각형 킨볼 코트
+      const courtTex = createWoodTexture('#ad804f', 'rgba(65,42,18,0.28)');
+      const courtMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(COURT_SIZE, COURT_SIZE),
+        new THREE.MeshStandardMaterial({ map: courtTex, roughness: 0.66, metalness: 0.02 })
+      );
+      courtMesh.rotation.x = -Math.PI / 2;
+      courtMesh.position.y = 0.0;
+      courtMesh.receiveShadow = true;
+      scene.add(courtMesh);
+
+      // 선명한 5cm 공식 흰색 정사각형 경계선
+      const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const addLine = (w, d, x, z) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), lineMat);
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(x, 0.01, z);
+        scene.add(m);
+      };
+      addLine(18.12, 0.1, 0, -9.0);
+      addLine(18.12, 0.1, 0,  9.0);
+      addLine(0.1, 18.12, -9.0, 0);
+      addLine(0.1, 18.12,  9.0, 0);
+
+      // 사각형(2×2) 수비 구역 보조 십자 가이드 & 중앙 원
+      const guideMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25 });
+      const gx = new THREE.Mesh(new THREE.PlaneGeometry(18, 0.05), guideMat);
+      gx.rotation.x = -Math.PI / 2; gx.position.y = 0.008; scene.add(gx);
+      const gz = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 18), guideMat);
+      gz.rotation.x = -Math.PI / 2; gz.position.y = 0.008; scene.add(gz);
+
+      const centerRing = new THREE.Mesh(new THREE.RingGeometry(1.75, 1.85, 36), guideMat);
+      centerRing.rotation.x = -Math.PI / 2; centerRing.position.y = 0.009; scene.add(centerRing);
+
+      // 체육관 벽면 & 관람석 & 3팀 전광판
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 });
+      const backWall = new THREE.Mesh(new THREE.PlaneGeometry(36, 11), wallMat);
+      backWall.position.set(0, 5.5, -14.5); scene.add(backWall);
+
+      const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(36, 11), wallMat);
+      leftWall.rotation.y = Math.PI / 2; leftWall.position.set(-16.5, 5.5, 0); scene.add(leftWall);
+
+      const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(36, 11), wallMat);
+      rightWall.rotation.y = -Math.PI / 2; rightWall.position.set(16.5, 5.5, 0); scene.add(rightWall);
+
+      const standMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.8 });
+      for (let step = 0; step < 3; step++) {
+        const bench = new THREE.Mesh(new THREE.BoxGeometry(22, 0.45, 0.95), standMat);
+        bench.position.set(0, 0.22 + step * 0.48, -11.4 - step * 1.0);
+        scene.add(bench);
+      }
+
+      const sb = new THREE.Mesh(
+        new THREE.PlaneGeometry(6.4, 2.0),
+        new THREE.MeshBasicMaterial({ map: createScoreboardTexture() })
+      );
+      sb.position.set(0, 5.0, -14.35);
+      scene.add(sb);
+    }
+
+    function createChildPlayer(team, info) {
+      const group = new THREE.Group();
+      const colors = {
+        pink:  { vest: 0xec4899, shorts: 0x9d174d, label: 'rgba(219,39,119,0.9)' },
+        gray:  { vest: 0x94a3b8, shorts: 0x475569, label: 'rgba(71,85,105,0.9)' },
+        black: { vest: 0x1e293b, shorts: 0x0f172a, label: 'rgba(15,23,42,0.92)' }
+      }[team];
+
+      const vestMat   = new THREE.MeshStandardMaterial({ color: colors.vest, roughness: 0.65 });
+      const shortsMat = new THREE.MeshStandardMaterial({ color: colors.shorts, roughness: 0.75 });
+      const skinMat   = new THREE.MeshStandardMaterial({ color: 0xfde0c5, roughness: 0.7 });
+      const hairMat   = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+
+      const legGeo = new THREE.CylinderGeometry(0.075, 0.065, 0.56, 10);
+      const legL = new THREE.Mesh(legGeo, skinMat); legL.position.set(-0.12, 0.3, 0); legL.castShadow = true;
+      const legR = new THREE.Mesh(legGeo, skinMat); legR.position.set( 0.12, 0.3, 0); legR.castShadow = true;
+
+      const upper = new THREE.Group();
+      upper.position.y = 0.58;
+
+      const shorts = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.21, 0.24, 12), shortsMat);
+      shorts.position.y = 0.05; shorts.castShadow = true; upper.add(shorts);
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.19, 0.48, 12), vestMat);
+      torso.position.y = 0.38; torso.castShadow = true; upper.add(torso);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 14), skinMat);
+      head.position.y = 0.8; head.castShadow = true; upper.add(head);
+
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.198, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
+      hair.position.y = 0.82; upper.add(hair);
+
+      const armGeo = new THREE.CylinderGeometry(0.055, 0.05, 0.48, 8);
+      const armLPivot = new THREE.Group(); armLPivot.position.set(-0.26, 0.55, 0);
+      const armLMesh = new THREE.Mesh(armGeo, skinMat); armLMesh.position.y = -0.2; armLMesh.castShadow = true;
+      armLPivot.add(armLMesh); upper.add(armLPivot);
+
+      const armRPivot = new THREE.Group(); armRPivot.position.set(0.26, 0.55, 0);
+      const armRMesh = new THREE.Mesh(armGeo, skinMat); armRMesh.position.y = -0.2; armRMesh.castShadow = true;
+      armRPivot.add(armRMesh); upper.add(armRPivot);
+
+      group.add(legL, legR, upper);
+
+      const sp = createLabelSprite(info.role, colors.label);
+      sp.position.y = 2.05;
+      group.add(sp);
+      labelSprites.push(sp);
+
+      group.position.set(info.x, 0, info.z);
+      group.userData = { team, info, upper, armLPivot, armRPivot, baseX: info.x, baseZ: info.z };
+      scene.add(group);
+      return group;
+    }
+
+    function applyPose(player, pose) {
+      const { upper, armLPivot, armRPivot } = player.userData;
+      upper.position.y = 0.58;
+      upper.rotation.x = 0.08;
+      armLPivot.rotation.set(0.2, 0, 0.12);
+      armRPivot.rotation.set(0.2, 0, -0.12);
+
+      if (pose === 'hold') {
+        // 3인 지지 자세: 무릎 낮추고 양팔 위로 들어 1.22m 공 받치기
+        upper.position.y = 0.46;
+        upper.rotation.x = -0.1;
+        armLPivot.rotation.set(-2.35, 0, -0.25);
+        armRPivot.rotation.set(-2.35, 0,  0.25);
+      } else if (pose === 'hit') {
+        // 양손 히트 자세
+        upper.position.y = 0.58;
+        upper.rotation.x = 0.22;
+        armLPivot.rotation.set(-1.55, 0.2, -0.2);
+        armRPivot.rotation.set(-1.55, -0.2, 0.2);
+      } else if (pose === 'dive') {
+        // 슬라이딩 / 낮은 리시브 자세
+        upper.position.y = 0.32;
+        upper.rotation.x = 0.65;
+        armLPivot.rotation.set(-1.3, 0, -0.2);
+        armRPivot.rotation.set(-1.3, 0,  0.2);
+      }
+    }
+
+    function buildTrajectoryArcs(tactic) {
+      if (trajectoryGroup) scene.remove(trajectoryGroup);
+      trajectoryGroup = new THREE.Group();
+
+      tactic.segments.forEach(seg => {
+        const dist = Math.hypot(seg.to[0] - seg.from[0], seg.to[2] - seg.from[2]);
+        if (dist < 0.15) return;
+        const pts = [];
+        const steps = 28;
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const x = seg.from[0] + (seg.to[0] - seg.from[0]) * u;
+          const z = seg.from[2] + (seg.to[2] - seg.from[2]) * u;
+          const linY = seg.from[1] + (seg.to[1] - seg.from[1]) * u;
+          const arcBoost = Math.max(0, seg.peakY - Math.max(seg.from[1], seg.to[1])) * 4 * u * (1 - u);
+          pts.push(new THREE.Vector3(x, Math.max(BALL_RADIUS, linY + arcBoost), z));
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const tubeGeo = new THREE.TubeGeometry(curve, 28, 0.05, 8, false);
+        const tubeMat = new THREE.MeshBasicMaterial({ color: seg.arcColor, transparent: true, opacity: 0.78 });
+        trajectoryGroup.add(new THREE.Mesh(tubeGeo, tubeMat));
+      });
+      scene.add(trajectoryGroup);
+    }
+
+    function initThree() {
+      const container = document.getElementById('threeContainer');
+      const w = container.clientWidth || 720;
+      const h = container.clientHeight || 450;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x1e293b);
+      scene.fog = new THREE.Fog(0x1e293b, 32, 60);
+
+      camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 120);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      // 밸런스 체육관 조명
+      scene.add(new THREE.HemisphereLight(0xfffaf0, 0x7c5d41, 0.54));
+
+      const dirLight = new THREE.DirectionalLight(0xfff4e0, 0.70);
+      dirLight.position.set(10, 19, 12);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.left = -15;
+      dirLight.shadow.camera.right = 15;
+      dirLight.shadow.camera.top = 15;
+      dirLight.shadow.camera.bottom = -15;
+      scene.add(dirLight);
+
+      const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.24);
+      fillLight.position.set(-10, 12, -10);
+      scene.add(fillLight);
+
+      buildGymnasium();
+
+      // 3팀 12명 생성
+      pinkPlayers  = PINK_BASE.map(p  => createChildPlayer('pink',  p));
+      grayPlayers  = GRAY_BASE.map(p  => createChildPlayer('gray',  p));
+      blackPlayers = BLACK_BASE.map(p => createChildPlayer('black', p));
+
+      // 공식 지름 1.22m 대형 킨볼 (반지름 0.61m)
+      ballMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(BALL_RADIUS, 28, 28),
+        new THREE.MeshStandardMaterial({ map: createKinballTexture(), roughness: 0.42 })
+      );
+      ballMesh.castShadow = true;
+      scene.add(ballMesh);
+
+      ballShadow = new THREE.Mesh(
+        new THREE.CircleGeometry(0.75, 24),
+        new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.42 })
+      );
+      ballShadow.rotation.x = -Math.PI / 2;
+      ballShadow.position.y = 0.016;
+      scene.add(ballShadow);
+
+      const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 1, 0)]);
+      heightDropLine = new THREE.Line(
+        lineGeo,
+        new THREE.LineDashedMaterial({ color: 0xfacc15, dashSize: 0.18, gapSize: 0.1 })
+      );
+      heightDropLine.computeLineDistances();
+      scene.add(heightDropLine);
+
+      activeRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.75, 0.95, 28),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
+      );
+      activeRing.rotation.x = -Math.PI / 2;
+      activeRing.position.y = 0.02;
+      scene.add(activeRing);
+
+      setupOrbitControls(renderer.domElement);
+      loadTactic(appState.currentTacticId);
+      updateCameraImmediate();
+    }
+
+    function setupOrbitControls(dom) {
+      dom.addEventListener('pointerdown', e => {
+        if (appState.drawTool !== 'orbit') return;
+        camState.isDragging = true;
+        camState.lastX = e.clientX; camState.lastY = e.clientY;
+        dom.setPointerCapture(e.pointerId);
+      });
+      dom.addEventListener('pointermove', e => {
+        if (!camState.isDragging) return;
+        const dx = e.clientX - camState.lastX;
+        const dy = e.clientY - camState.lastY;
+        camState.lastX = e.clientX; camState.lastY = e.clientY;
+        camState.goalTheta -= dx * 0.008;
+        camState.goalPhi = Math.max(0.10, Math.min(1.48, camState.goalPhi - dy * 0.007));
+      });
+      dom.addEventListener('pointerup', () => { camState.isDragging = false; });
+      dom.addEventListener('wheel', e => {
+        if (appState.drawTool !== 'orbit') return;
+        e.preventDefault();
+        camState.goalRadius = Math.max(8, Math.min(34, camState.goalRadius + e.deltaY * 0.015));
+      }, { passive: false });
+    }
+
+    function updateCameraImmediate() {
+      const r = camState.radius;
+      const sinPhi = Math.sin(camState.phi);
+      camera.position.set(
+        camState.target.x + r * sinPhi * Math.cos(camState.theta),
+        camState.target.y + r * Math.cos(camState.phi),
+        camState.target.z + r * sinPhi * Math.sin(camState.theta)
+      );
+      camera.lookAt(camState.target);
+    }
+
+    function setCameraPreset(presetName) {
+      const p = CAM_PRESETS[presetName];
+      if (!p) return;
+      appState.activeCam = presetName;
+      camState.goalTheta = p.theta;
+      camState.goalPhi = p.phi;
+      camState.goalRadius = p.radius;
+      camState.goalTarget.set(p.target[0], p.target[1], p.target[2]);
+
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        const active = btn.dataset.cam === presetName;
+        btn.className = active
+          ? 'cam-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-pink-600 text-white shadow-sm transition'
+          : 'cam-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      });
+    }
+
+    // =========================================================================
+    // 7. 3D 시뮬레이션 업데이트
+    // =========================================================================
+    function updateSimulation(tactic, t) {
+      let seg = tactic.segments[0], segIdx = 0;
+      for (let i = 0; i < tactic.segments.length; i++) {
+        if (t >= tactic.segments[i].t0 && t <= tactic.segments[i].t1) {
+          seg = tactic.segments[i]; segIdx = i; break;
+        }
+        if (t > tactic.segments[i].t1) {
+          seg = tactic.segments[i]; segIdx = i;
+        }
+      }
+
+      const span = Math.max(0.01, seg.t1 - seg.t0);
+      const u = Math.max(0, Math.min(1, (t - seg.t0) / span));
+
+      const bx = seg.from[0] + (seg.to[0] - seg.from[0]) * u;
+      const bz = seg.from[2] + (seg.to[2] - seg.from[2]) * u;
+      const linY = seg.from[1] + (seg.to[1] - seg.from[1]) * u;
+      const arcBoost = Math.max(0, seg.peakY - Math.max(seg.from[1], seg.to[1])) * 4 * u * (1 - u);
+      const by = Math.max(BALL_RADIUS, linY + arcBoost);
+
+      ballMesh.position.set(bx, by, bz);
+      ballMesh.rotation.y += 0.015;
+      ballMesh.rotation.x += 0.012;
+
+      ballShadow.position.set(bx, 0.016, bz);
+      const sScale = Math.max(0.45, 1.15 - (by - BALL_RADIUS) * 0.12);
+      ballShadow.scale.set(sScale, sScale, 1);
+
+      const posArr = heightDropLine.geometry.attributes.position.array;
+      posArr[0] = bx; posArr[1] = 0.02; posArr[2] = bz;
+      posArr[3] = bx; posArr[4] = by;   posArr[5] = bz;
+      heightDropLine.geometry.attributes.position.needsUpdate = true;
+      heightDropLine.computeLineDistances();
+
+      activeRing.position.set(bx, 0.02, bz);
+
+      const evalKeyframes = (kfs, tNow, baseX, baseZ) => {
+        if (!kfs || kfs.length === 0) return { x: baseX, z: baseZ, pose: 'ready' };
+        if (tNow <= kfs[0].t) return { x: kfs[0].x, z: kfs[0].z, pose: kfs[0].pose || 'ready' };
+        for (let i = 0; i < kfs.length - 1; i++) {
+          const a = kfs[i], b = kfs[i + 1];
+          if (tNow >= a.t && tNow <= b.t) {
+            const frac = (tNow - a.t) / Math.max(0.001, b.t - a.t);
+            return {
+              x: a.x + (b.x - a.x) * frac,
+              z: a.z + (b.z - a.z) * frac,
+              pose: frac > 0.75 ? (b.pose || a.pose || 'ready') : (a.pose || 'ready')
+            };
+          }
+        }
+        const last = kfs[kfs.length - 1];
+        return { x: last.x, z: last.z, pose: last.pose || 'ready' };
+      };
+      const updateTeam = (players, teamKey) => {
+        const kfMap = (tactic.keyframes && tactic.keyframes[teamKey]) || {};
+        players.forEach((pl, idx) => {
+          const st = evalKeyframes(kfMap[idx], t, pl.userData.baseX, pl.userData.baseZ);
+          pl.position.x = st.x;
+          pl.position.z = st.z;
+          pl.lookAt(bx, 0, bz);
+          applyPose(pl, st.pose);
+        });
+      };
+      updateTeam(pinkPlayers,  'pink');
+      updateTeam(grayPlayers,  'gray');
+      updateTeam(blackPlayers, 'black');
+
+      document.getElementById('hudCall').textContent = tactic.callText;
+      document.getElementById('hudBallHeight').textContent = `${by.toFixed(2)}m`;
+      document.getElementById('hudFlightBadge').textContent = seg.flightBadge;
+      document.getElementById('hudRuleCheck').textContent = tactic.ruleCheck;
+      document.getElementById('hudStepBadge').textContent = `STEP ${segIdx + 1}`;
+      document.getElementById('hudStepText').textContent = seg.stepText;
+
+      const pct = (t / tactic.duration) * 100;
+      document.getElementById('timeSlider').value = pct.toFixed(1);
+      document.getElementById('timeLabel').textContent = `${t.toFixed(1)}s`;
+    }
+
+    let lastFrameTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      camState.theta  += (camState.goalTheta  - camState.theta)  * 0.1;
+      camState.phi    += (camState.goalPhi    - camState.phi)    * 0.1;
+      camState.radius += (camState.goalRadius - camState.radius) * 0.1;
+      camState.target.lerp(camState.goalTarget, 0.1);
+      updateCameraImmediate();
+
+      const tactic = getCurrentTactic();
+      if (appState.isPlaying && appState.activeTab === 'board') {
+        appState.simTime += dt * appState.speed;
+        if (appState.simTime > tactic.duration) appState.simTime = 0;
+      }
+      updateSimulation(tactic, appState.simTime);
+
+      if (renderer && scene && camera) renderer.render(scene, camera);
+    }
+
+    // =========================================================================
+    // 8. 2D 투명 판서 오버레이 + PNG 합본 캡처
+    // =========================================================================
+    let drawCtx, isDrawing = false, currentShape = null;
+
+    function resizeDrawCanvas() {
+      const wrap = document.getElementById('viewportWrap');
+      const canvas = document.getElementById('drawCanvas');
+      if (!wrap || !canvas) return;
+      canvas.width = wrap.clientWidth;
+      canvas.height = wrap.clientHeight;
+      drawCtx = canvas.getContext('2d');
+      redrawOverlay();
+
+      if (renderer && camera) {
+        const w = wrap.clientWidth || 720;
+        const h = wrap.clientHeight || 450;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+    }
+
+    function redrawOverlay() {
+      if (!drawCtx) return;
+      const canvas = document.getElementById('drawCanvas');
+      drawCtx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const all = currentShape ? [...appState.drawings, currentShape] : appState.drawings;
+      all.forEach(item => {
+        drawCtx.strokeStyle = item.color;
+        drawCtx.fillStyle = item.color;
+        drawCtx.lineWidth = 4;
+        drawCtx.lineCap = 'round';
+        drawCtx.lineJoin = 'round';
+
+        if (item.tool === 'pen' && item.pts.length > 1) {
+          drawCtx.beginPath();
+          drawCtx.moveTo(item.pts[0].x, item.pts[0].y);
+          for (let i = 1; i < item.pts.length; i++) drawCtx.lineTo(item.pts[i].x, item.pts[i].y);
+          drawCtx.stroke();
+        } else if (item.tool === 'arrow') {
+          const { x1, y1, x2, y2 } = item;
+          drawCtx.beginPath(); drawCtx.moveTo(x1, y1); drawCtx.lineTo(x2, y2); drawCtx.stroke();
+          const angle = Math.atan2(y2 - y1, x2 - x1);
+          const head = 16;
+          drawCtx.beginPath();
+          drawCtx.moveTo(x2, y2);
+          drawCtx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+          drawCtx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+          drawCtx.closePath(); drawCtx.fill();
+        } else if (item.tool === 'zone') {
+          const r = Math.hypot(item.x2 - item.x1, item.y2 - item.y1);
+          drawCtx.save();
+          drawCtx.setLineDash([8, 6]);
+          drawCtx.beginPath(); drawCtx.arc(item.x1, item.y1, r, 0, Math.PI * 2); drawCtx.stroke();
+          drawCtx.globalAlpha = 0.18; drawCtx.fill();
+          drawCtx.restore();
+        }
+      });
+    }
+
+    function initDrawOverlay() {
+      const canvas = document.getElementById('drawCanvas');
+      const getPos = e => {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      };
+      canvas.addEventListener('pointerdown', e => {
+        if (appState.drawTool === 'orbit') return;
+        isDrawing = true;
+        const p = getPos(e);
+        currentShape = appState.drawTool === 'pen'
+          ? { tool: 'pen', color: appState.drawColor, pts: [p] }
+          : { tool: appState.drawTool, color: appState.drawColor, x1: p.x, y1: p.y, x2: p.x, y2: p.y };
+        canvas.setPointerCapture(e.pointerId);
+        redrawOverlay();
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!isDrawing || !currentShape) return;
+        const p = getPos(e);
+        if (currentShape.tool === 'pen') currentShape.pts.push(p);
+        else { currentShape.x2 = p.x; currentShape.y2 = p.y; }
+        redrawOverlay();
+      });
+      canvas.addEventListener('pointerup', () => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        if (currentShape) { appState.drawings.push(currentShape); currentShape = null; redrawOverlay(); }
+      });
+    }
+
+    function setDrawTool(tool) {
+      appState.drawTool = tool;
+      document.getElementById('drawCanvas').classList.toggle('drawing-active', tool !== 'orbit');
+      document.querySelectorAll('.draw-tool-btn').forEach(btn => {
+        const active = btn.dataset.tool === tool;
+        btn.className = active
+          ? 'draw-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white flex items-center gap-1 transition'
+          : 'draw-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1 transition';
+      });
+    }
+
+    function captureCompositePng() {
+      const threeCanvas = renderer.domElement;
+      const drawCanvas  = document.getElementById('drawCanvas');
+      const out = document.createElement('canvas');
+      out.width = threeCanvas.width; out.height = threeCanvas.height;
+      const ctx = out.getContext('2d');
+      ctx.drawImage(threeCanvas, 0, 0);
+      ctx.drawImage(drawCanvas, 0, 0, out.width, out.height);
+      const link = document.createElement('a');
+      link.download = `kinball_3d_tactic_${Date.now()}.png`;
+      if (typeof drawRyongWatermark === 'function') drawRyongWatermark(ctx, out.width, out.height);
+      link.href = out.toDataURL('image/png');
+      link.click();
+      showToast('3D 킨볼 화면과 판서를 이미지로 저장했습니다!');
+    }
+
+    // =========================================================================
+    // 9. 전술 목록 & 나만의 작전 추가
+    // =========================================================================
+    function loadTactic(id) {
+      appState.currentTacticId = id;
+      appState.simTime = 0;
+      const t = getCurrentTactic();
+      document.getElementById('tacticQuestion').textContent = t.question;
+      document.getElementById('tacticCoaching').textContent = t.coaching;
+      buildTrajectoryArcs(t);
+      renderTacticList();
+    }
+
+    function renderTacticList() {
+      const list = document.getElementById('tacticList');
+      const allTactics = getAllTactics();
+      const atkCount = allTactics.filter(t => t.type === 'attack').length;
+      const defCount = allTactics.filter(t => t.type === 'defense').length;
+      document.querySelectorAll('.tfilter-btn').forEach(b => {
+        if (b.dataset.tfilter === 'all') b.textContent = `전체 (${allTactics.length})`;
+        else if (b.dataset.tfilter === 'attack') b.textContent = `공격 (${atkCount})`;
+        else if (b.dataset.tfilter === 'defense') b.textContent = `수비 (${defCount})`;
+      });
+
+      const tactics = allTactics.filter(t => appState.tacticFilter === 'all' || t.type === appState.tacticFilter);
+      list.innerHTML = tactics.map(t => {
+        const active = t.id === appState.currentTacticId;
+        const badgeCls = t.type === 'attack' ? 'bg-pink-100 text-pink-700' : 'bg-emerald-100 text-emerald-700';
+        const delBtn = t.isCustom
+          ? `<button data-del-id="${t.id}" class="del-custom-btn p-1 rounded hover:bg-rose-100 text-slate-400 hover:text-rose-600 transition" title="작전 삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`
+          : '';
+        return `
+          <div data-tid="${t.id}" class="tactic-card cursor-pointer rounded-xl p-3 border transition ${active ? 'bg-pink-50 border-pink-400 ring-1 ring-pink-400' : 'bg-slate-50/70 border-slate-200 hover:bg-slate-100/80'}">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${badgeCls}">${t.badge}</span>
+              <div class="flex items-center gap-1">
+                ${t.isCustom ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">우리 반 작전</span>' : ''}
+                ${delBtn}
+              </div>
+            </div>
+            <div class="text-xs font-extrabold text-slate-900 leading-snug mb-1">${t.title}</div>
+            <p class="text-[11px] text-slate-600 leading-relaxed line-clamp-2">${t.summary}</p>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+
+      list.querySelectorAll('.tactic-card').forEach(card => {
+        card.addEventListener('click', e => {
+          if (e.target.closest('.del-custom-btn')) return;
+          loadTactic(card.dataset.tid);
+        });
+      });
+
+      list.querySelectorAll('.del-custom-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const id = btn.dataset.delId;
+          customTactics = customTactics.filter(ct => ct.id !== id);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(customTactics)); } catch (err) {}
+          if (appState.currentTacticId === id) {
+            appState.currentTacticId = BUILTIN_TACTICS[0].id;
+            loadTactic(appState.currentTacticId);
+          } else renderTacticList();
+          showToast('나만의 작전을 삭제했습니다.');
+        });
+      });
+    }
+
+    function createCustomTacticFromForm(e) {
+      e.preventDefault();
+      const type = document.getElementById('ctType').value;
+      const arc  = document.getElementById('ctArc').value;
+      const title = document.getElementById('ctTitle').value.trim();
+      const targetTeam = document.getElementById('ctTargetTeam').value;
+      const zone = document.getElementById('ctZone').value;
+      const question = document.getElementById('ctQuestion').value.trim();
+      const coaching = document.getElementById('ctCoaching').value.trim();
+
+      const teamKo = { gray: '그레이', black: '블랙', pink: '핑크' }[targetTeam] || '그레이';
+      const zoneCoords = {
+        ne: [7.4, 0.65, -7.2],
+        nw: [-7.4, 0.65, -7.2],
+        se: [7.4, 0.65,  7.2],
+        sw: [-7.4, 0.65,  7.2]
+      }[zone] || [7.4, 0.65, -7.2];
+      const peakMap = { drive: 2.5, medium: 4.2, lob: 6.2 };
+
+      const newTactic = {
+        id: 'custom_kb_' + Date.now(),
+        isCustom: true,
+        type,
+        title,
+        badge: type === 'attack' ? '커스텀 공격' : '커스텀 수비',
+        summary: `우리 반 맞춤 킨볼 작전 ("옴니킨, ${teamKo}!")`,
+        callText: `"옴니킨, ${teamKo}!"`,
+        ruleCheck: '4명 접촉 · 수평 이상 비행 OK!',
+        question,
+        coaching,
+        duration: 4.8,
+        segments: [
+          {
+            t0: 0.0, t1: 1.1,
+            from: [0.0, 1.55, 0.0], to: [0.0, 1.55, 0.0], peakY: 1.55,
+            flightBadge: '3인 지지 · 옴니킨 호명', arcColor: 0xec4899,
+            stepText: `4명이 공을 잡고 큰 소리로 "옴니킨, ${teamKo}!" 호명!`
+          },
+          {
+            t0: 1.1, t1: 3.6,
+            from: [0.0, 1.55, 0.0], to: zoneCoords, peakY: peakMap[arc] || 4.0,
+            flightBadge: '목표 구역 비행!', arcColor: type === 'attack' ? 0xf97316 : 0x10b981,
+            stepText: `'${title}' 작전 실행! 목표 빈 구역으로 1.22m 공이 날아갑니다!`
+          },
+          {
+            t0: 3.6, t1: 4.8,
+            from: zoneCoords, to: zoneCoords, peakY: 0.9,
+            flightBadge: '작전 완료!', arcColor: 0x10b981,
+            stepText: '목표 지점 도달! 아이들과 수비·공격 대응을 이야기해 보세요!'
+          }
+        ],
+        keyframes: {
+          pink: {
+            0: [{ t:0, x:-0.95, z:0.75, pose:'ready' }, { t:1.05, x:-0.78, z:0.62, pose:'hit' }, { t:1.6, x:-0.85, z:0.68, pose:'ready' }],
+            1: [{ t:0, x:0.55, z:-0.65, pose:'hold' }, { t:1.15, x:0.55, z:-0.65, pose:'hold' }, { t:1.8, x:0.7, z:-0.8, pose:'ready' }],
+            2: [{ t:0, x:0.65, z:0.55, pose:'hold' }, { t:1.15, x:0.65, z:0.55, pose:'hold' }, { t:1.8, x:0.8, z:0.7, pose:'ready' }],
+            3: [{ t:0, x:-0.65, z:-0.55, pose:'hold' }, { t:1.15, x:-0.65, z:-0.55, pose:'hold' }, { t:1.8, x:-0.8, z:-0.7, pose:'ready' }]
+          },
+          gray: {},
+          black: {}
+        }
+      };
+
+      customTactics.push(newTactic);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(customTactics)); } catch (err) {}
+
+      document.getElementById('customModal').classList.add('hidden');
+      document.getElementById('customTacticForm').reset();
+      loadTactic(newTactic.id);
+      showToast(`'${title}' 킨볼 작전이 추가되었습니다!`);
+    }
+
+    // =========================================================================
+    // 10. 생각하는 퀴즈 & 3팀 미니 코트 SVG
+    // =========================================================================
+    function buildQuizSvg(type) {
+      const base = `
+        <svg viewBox="0 0 220 220" class="w-full h-auto rounded-xl border border-slate-200 bg-amber-100">
+          <rect x="15" y="15" width="190" height="190" fill="#c69863" stroke="#ffffff" stroke-width="4" rx="6"/>
+          <line x1="110" y1="15" x2="110" y2="205" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <line x1="15" y1="110" x2="205" y2="110" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle cx="110" cy="110" r="24" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+      `;
+      let overlay = '';
+      if (type === 'square_def') {
+        overlay = `
+          <circle cx="62" cy="62" r="10" fill="#ec4899"/><circle cx="158" cy="62" r="10" fill="#ec4899"/>
+          <circle cx="62" cy="158" r="10" fill="#ec4899"/><circle cx="158" cy="158" r="10" fill="#ec4899"/>
+          <rect x="62" y="62" width="96" height="96" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="5 3"/>
+          <text x="110" y="114" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">사각형 (2×2) 대형</text>
+        `;
+      } else if (type === 'all_4_touch') {
+        overlay = `
+          <circle cx="110" cy="110" r="18" fill="#f43f8e" stroke="#ffffff" stroke-width="2.5"/>
+          <circle cx="88" cy="110" r="7" fill="#db2777"/><circle cx="122" cy="92" r="7" fill="#db2777"/>
+          <circle cx="122" cy="128" r="7" fill="#db2777"/><circle cx="110" cy="134" r="7" fill="#db2777"/>
+          <text x="110" y="45" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">3명 지지 + 1명 히트 = 4명 접촉!</text>
+        `;
+      } else if (type === 'upward_flight') {
+        overlay = `
+          <path d="M 45 145 Q 110 55 180 140" fill="none" stroke="#f97316" stroke-width="4"/>
+          <circle cx="110" cy="98" r="14" fill="#f43f8e" stroke="#ffffff" stroke-width="2"/>
+          <text x="110" y="45" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">최소 1.8m+ 수평/상향 비행!</text>
+        `;
+      } else {
+        const msgMap = {
+          score_2teams: '1팀 실수 → 나머지 2팀 각 +1점!',
+          lead_team: '1위 그레이(13점) 지목 의무!',
+          omnikin_call: '히트 전 "옴니킨, 색깔!" 호명',
+          third_stop: '3번째 터치 순간 이동 정지!',
+          body_receive: '전신 리시브 OK · 연속 히트 금지'
+        };
+        overlay = `
+          <circle cx="110" cy="70" r="16" fill="#f43f8e" stroke="#ffffff" stroke-width="2"/>
+          <rect x="24" y="102" width="172" height="40" rx="10" fill="rgba(15,23,42,0.88)"/>
+          <text x="110" y="126" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#fef08a">${msgMap[type] || '초등 킨볼 공식 규칙'}</text>
+        `;
+      }
+      return base + overlay + '</svg>';
+    }
+
+    function renderQuiz() {
+      const q = QUIZ_DATA[appState.quizIndex];
+      const total = QUIZ_DATA.length;
+      const chosen = appState.quizAnswers[appState.quizIndex];
+
+      document.getElementById('quizNumBadge').textContent = `Q${appState.quizIndex + 1} / ${total}`;
+      document.getElementById('quizCategoryBadge').textContent = q.category;
+      document.getElementById('quizQuestionText').textContent = q.question;
+      document.getElementById('quizSvgContainer').innerHTML = buildQuizSvg(q.diagram);
+      document.getElementById('quizProgressBar').style.width = `${((appState.quizIndex + 1) / total) * 100}%`;
+
+      let score = 0;
+      Object.keys(appState.quizAnswers).forEach(k => {
+        if (appState.quizAnswers[k] === QUIZ_DATA[k].answer) score++;
+      });
+      document.getElementById('quizScoreText').textContent = `${score} / ${total}`;
+
+      const optWrap = document.getElementById('quizOptions');
+      optWrap.innerHTML = q.options.map((opt, idx) => {
+        let cls = 'bg-slate-50 border-slate-200 hover:bg-pink-50 hover:border-pink-300 text-slate-800';
+        if (chosen !== undefined) {
+          if (idx === q.answer) cls = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold ring-1 ring-emerald-500';
+          else if (idx === chosen) cls = 'bg-rose-50 border-rose-400 text-rose-900';
+          else cls = 'bg-slate-50 border-slate-200 text-slate-400';
+        }
+        return `
+          <button data-opt="${idx}" class="quiz-opt-btn w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm transition flex items-center gap-2.5 ${cls}">
+            <span class="w-6 h-6 rounded-full bg-white border border-slate-300 flex items-center justify-center text-xs font-extrabold shrink-0">${idx + 1}</span>
+            <span>${opt}</span>
+          </button>
+        `;
+      }).join('');
+
+      optWrap.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.quizAnswers[appState.quizIndex] = parseInt(btn.dataset.opt, 10);
+          renderQuiz();
+        });
+      });
+
+      const fb = document.getElementById('quizFeedback');
+      if (chosen !== undefined) {
+        const correct = chosen === q.answer;
+        fb.classList.remove('hidden');
+        fb.className = correct
+          ? 'rounded-2xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-emerald-50 border-emerald-300 text-emerald-950'
+          : 'rounded-2xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-rose-50 border-rose-300 text-rose-950';
+        fb.innerHTML = `<div class="font-extrabold mb-1">${correct ? '정답입니다! 훌륭한 킨볼 팀워크예요.' : '아쉬워요! 해설을 함께 확인해 볼까요?'}</div><div>${q.explanation}</div>`;
+      } else {
+        fb.classList.add('hidden');
+      }
+
+      document.getElementById('btnQuizPrev').disabled = appState.quizIndex === 0;
+      document.getElementById('btnQuizNext').textContent = appState.quizIndex === total - 1 ? '첫 문제로' : '다음 문제 →';
+    }
+
+    // =========================================================================
+    // 11. 규칙북 렌더링
+    // =========================================================================
+    function renderRules() {
+      const grid = document.getElementById('rulesGrid');
+      const items = RULES_DATA.filter(r => appState.ruleFilter === 'all' || r.cat === appState.ruleFilter);
+      const colorMap = {
+        pink:    'bg-pink-100 text-pink-800',
+        sky:     'bg-sky-100 text-sky-800',
+        amber:   'bg-amber-100 text-amber-800',
+        indigo:  'bg-indigo-100 text-indigo-800',
+        emerald: 'bg-emerald-100 text-emerald-800',
+        rose:    'bg-rose-100 text-rose-800'
+      };
+      grid.innerHTML = items.map(r => `
+        <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 hover:shadow-md transition">
+          <span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold mb-2 ${colorMap[r.color]}">${r.badge}</span>
+          <h3 class="text-sm font-extrabold text-slate-900 mb-1.5">${r.title}</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">${r.body}</p>
+        </article>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 12. 이벤트 바인딩 & 초기화
+    // =========================================================================
+    function bindEvents() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          appState.activeTab = tab;
+          document.getElementById('viewBoard').classList.toggle('hidden', tab !== 'board');
+          document.getElementById('viewQuiz').classList.toggle('hidden', tab !== 'quiz');
+          document.getElementById('viewRules').classList.toggle('hidden', tab !== 'rules');
+
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            const on = b.dataset.tab === tab;
+            b.className = on
+              ? 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-pink-500 text-white shadow transition flex items-center gap-1.5'
+              : 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5';
+          });
+          if (tab === 'board') setTimeout(resizeDrawCanvas, 50);
+        });
+      });
+
+      document.querySelectorAll('.cam-btn').forEach(btn => btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam)));
+      document.querySelectorAll('.draw-tool-btn').forEach(btn => btn.addEventListener('click', () => setDrawTool(btn.dataset.tool)));
+      document.querySelectorAll('.color-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.drawColor = btn.dataset.color;
+          document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-800'));
+          btn.classList.add('ring-2', 'ring-offset-1', 'ring-slate-800');
+          if (appState.drawTool === 'orbit') setDrawTool('pen');
+        });
+      });
+
+      document.getElementById('btnUndoDraw').addEventListener('click', () => { appState.drawings.pop(); redrawOverlay(); });
+      document.getElementById('btnClearDraw').addEventListener('click', () => { appState.drawings = []; redrawOverlay(); });
+      document.getElementById('btnCapturePng').addEventListener('click', captureCompositePng);
+
+      document.getElementById('btnToggleLabels').addEventListener('click', () => {
+        appState.showLabels = !appState.showLabels;
+        labelSprites.forEach(sp => { sp.visible = appState.showLabels; });
+        const btn = document.getElementById('btnToggleLabels');
+        btn.className = appState.showLabels
+          ? 'px-2 py-1.5 rounded-lg bg-pink-50 text-pink-700 border border-pink-200 text-xs font-bold flex items-center gap-1 transition'
+          : 'px-2 py-1.5 rounded-lg bg-slate-100 text-slate-500 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition';
+      });
+
+      document.getElementById('btnPlayPause').addEventListener('click', () => {
+        appState.isPlaying = !appState.isPlaying;
+        document.getElementById('playPauseLabel').textContent = appState.isPlaying ? '일시정지' : '재생';
+      });
+      document.getElementById('btnReplay').addEventListener('click', () => {
+        appState.simTime = 0; appState.isPlaying = true;
+        document.getElementById('playPauseLabel').textContent = '일시정지';
+      });
+      document.getElementById('timeSlider').addEventListener('input', e => {
+        const tactic = getCurrentTactic();
+        appState.isPlaying = false;
+        document.getElementById('playPauseLabel').textContent = '재생';
+        appState.simTime = (parseFloat(e.target.value) / 100) * tactic.duration;
+      });
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.speed = parseFloat(btn.dataset.speed);
+          document.querySelectorAll('.speed-btn').forEach(b => {
+            const on = parseFloat(b.dataset.speed) === appState.speed;
+            b.className = on
+              ? 'speed-btn px-2 py-1 rounded-lg text-xs font-bold bg-pink-600 text-white'
+              : 'speed-btn px-2 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+          });
+        });
+      });
+
+      document.querySelectorAll('.tfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.tacticFilter = btn.dataset.tfilter;
+          document.querySelectorAll('.tfilter-btn').forEach(b => {
+            const on = b.dataset.tfilter === appState.tacticFilter;
+            b.className = on
+              ? 'tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition'
+              : 'tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+          });
+          renderTacticList();
+        });
+      });
+
+      document.getElementById('btnOpenCustomModal').addEventListener('click', () => document.getElementById('customModal').classList.remove('hidden'));
+      document.getElementById('btnCloseCustomModal').addEventListener('click', () => document.getElementById('customModal').classList.add('hidden'));
+      document.getElementById('btnCancelCustom').addEventListener('click', () => document.getElementById('customModal').classList.add('hidden'));
+      document.getElementById('customTacticForm').addEventListener('submit', createCustomTacticFromForm);
+
+      document.getElementById('btnQuizPrev').addEventListener('click', () => {
+        if (appState.quizIndex > 0) { appState.quizIndex--; renderQuiz(); }
+      });
+      document.getElementById('btnQuizNext').addEventListener('click', () => {
+        appState.quizIndex = (appState.quizIndex + 1) % QUIZ_DATA.length; renderQuiz();
+      });
+      document.getElementById('btnResetQuiz').addEventListener('click', () => {
+        appState.quizIndex = 0; appState.quizAnswers = {}; renderQuiz();
+        showToast('퀴즈를 처음부터 다시 시작합니다!');
+      });
+
+      document.querySelectorAll('.rfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.ruleFilter = btn.dataset.rfilter;
+          document.querySelectorAll('.rfilter-btn').forEach(b => {
+            const on = b.dataset.rfilter === appState.ruleFilter;
+            b.className = on
+              ? 'rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition'
+              : 'rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition';
+          });
+          renderRules();
+        });
+      });
+
+      window.addEventListener('resize', resizeDrawCanvas);
+    }
+
+    window.addEventListener('load', () => {
+      lucide.createIcons();
+      initThree();
+      initDrawOverlay();
+      resizeDrawCanvas();
+      renderTacticList();
+      renderQuiz();
+      renderRules();
+      bindEvents();
+      requestAnimationFrame(animate);
+    });
+  </script>
+
+  <!-- 룡쌤의 플레이북 (Ryong's Playbook) 제작자 크레딧 · 라이선스 푸터 -->
+  <div id="ryongCreditBar" class="w-full bg-slate-900 text-slate-300 border-t border-slate-800 px-4 py-2 text-[11px] sm:text-xs shrink-0">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="font-extrabold text-white">© 2027 룡쌤의 플레이북 (Ryong's Playbook)</span>
+        <span class="text-slate-500">·</span>
+        <span>초등 3D 킨볼 전술 코치보드 v1.0</span>
+      </div>
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-200 font-semibold">CC BY-NC-SA 4.0 · 출처 표기 · 비영리 학교 수업 무료</span>
+        <button type="button" onclick="openRyongCreditModal()" class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-2">제작자 · 라이선스 안내</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 제작자 · 라이선스 안내 모달 -->
+  <div id="ryongCreditModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeRyongCreditModal()">
+    <div class="bg-white text-slate-900 rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3.5">
+      <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-extrabold tracking-wide mb-1">RYONG'S PLAYBOOK</span>
+          <h3 class="text-base font-extrabold text-slate-900">룡쌤의 플레이북 (Ryong's Playbook)</h3>
+        </div>
+        <button type="button" onclick="closeRyongCreditModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="닫기">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        본 <strong>초등 3D 킨볼 전술 코치보드</strong>는 초등 체육 수업과 학교스포츠클럽 현장에서 학생들이 <strong>'생각하면서 게임하는 즐거움'</strong>을 익힐 수 있도록 기획·제작된 무료 3D 교육자료입니다.
+      </p>
+
+      <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2 text-xs text-slate-700 leading-relaxed">
+        <div class="font-extrabold text-slate-900">이용 허락 조건 (CC BY-NC-SA 4.0)</div>
+        <ul class="list-disc pl-4 space-y-1">
+          <li><strong>자유로운 활용</strong>: 출처(<strong>룡쌤의 플레이북 · Ryong's Playbook</strong>)를 표기한 학교 수업, 학교스포츠클럽 지도, 비영리 교육 연구 활용은 무료로 가능합니다.</li>
+          <li><strong>금지 사항</strong>: 제작자 표기 및 캡처 워터마크 삭제, 무단 재배포, 상업적 이용(유료 강의·판매·출판 등)은 금지합니다.</li>
+        </ul>
+      </div>
+
+      <div id="ryongContactBox" class="bg-sky-50/80 rounded-xl p-3 border border-sky-200 flex items-center justify-between gap-2 text-xs">
+        <div class="text-sky-950">
+          <div class="font-extrabold">문의 · 수업 협업</div>
+          <div id="ryongContactText" class="text-[11px] text-sky-800 mt-0.5">전용 이메일은 코드 하단 RYONG_CONTACT_EMAIL에 입력해 연결할 수 있습니다.</div>
+        </div>
+        <button id="btnCopyRyongEmail" type="button" onclick="copyRyongEmail()" class="hidden px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shrink-0">이메일 복사</button>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button type="button" onclick="closeRyongCreditModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 필요 시 아래 따옴표 안에 전용 이메일 주소(예: 'ryongs.playbook@gmail.com')를 입력하면 안내 팝업에 복사 버튼이 자동 표시됩니다.
+    const RYONG_CONTACT_EMAIL = '';
+
+    function openRyongCreditModal() {
+      const modal = document.getElementById('ryongCreditModal');
+      if (!modal) return;
+      if (RYONG_CONTACT_EMAIL) {
+        const txt = document.getElementById('ryongContactText');
+        const btn = document.getElementById('btnCopyRyongEmail');
+        if (txt) txt.textContent = RYONG_CONTACT_EMAIL;
+        if (btn) btn.classList.remove('hidden');
+      }
+      modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeRyongCreditModal() {
+      const modal = document.getElementById('ryongCreditModal');
+      if (modal) modal.classList.add('hidden');
+    }
+    function copyRyongEmail() {
+      if (!RYONG_CONTACT_EMAIL) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(RYONG_CONTACT_EMAIL).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = RYONG_CONTACT_EMAIL;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      const btn = document.getElementById('btnCopyRyongEmail');
+      if (btn) {
+        btn.textContent = '복사 완료!';
+        setTimeout(() => { btn.textContent = '이메일 복사'; }, 1800);
+      }
+    }
+    function drawRyongWatermark(c, w, h) {
+      if (!c || !w || !h) return;
+      c.save();
+      const text = "Ryong's Playbook · 룡쌤  |  CC BY-NC-SA 4.0";
+      const fontSize = Math.max(12, Math.round(w * 0.0135));
+      c.font = `700 ${fontSize}px Inter, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif`;
+      const tw = c.measureText(text).width;
+      const padX = Math.round(fontSize * 0.9);
+      const padY = Math.round(fontSize * 0.55);
+      const boxW = tw + padX * 2;
+      const boxH = fontSize + padY * 2;
+      const x = w - boxW - 14;
+      const y = h - boxH - 14;
+      const r = Math.min(10, boxH / 2);
+      c.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.lineTo(x + boxW - r, y);
+      c.quadraticCurveTo(x + boxW, y, x + boxW, y + r);
+      c.lineTo(x + boxW, y + boxH - r);
+      c.quadraticCurveTo(x + boxW, y + boxH, x + boxW - r, y + boxH);
+      c.lineTo(x + r, y + boxH);
+      c.quadraticCurveTo(x, y + boxH, x, y + boxH - r);
+      c.lineTo(x, y + r);
+      c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
+      c.fill();
+      c.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      c.lineWidth = 1;
+      c.stroke();
+      c.fillStyle = 'rgba(248, 250, 252, 0.95)';
+      c.textBaseline = 'middle';
+      c.fillText(text, x + padX, y + boxH / 2 + 0.5);
+      c.restore();
+    }
+  </script>
+</body>
+</html>
