@@ -1745,29 +1745,66 @@
       const skinMat   = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.7 });
       const capMat    = new THREE.MeshStandardMaterial({ color: capColor, roughness: 0.65 });
 
-      // 다리 (초등학생 시인성 위해 살짝 1.25x 스케일업)
-      const legGeo = new THREE.CylinderGeometry(0.11, 0.09, 0.85, 10);
-      const legL = new THREE.Mesh(legGeo, pantsMat); legL.position.set(-0.18, 0.44, 0); legL.castShadow = true;
-      const legR = new THREE.Mesh(legGeo, pantsMat); legR.position.set( 0.18, 0.44, 0); legR.castShadow = true;
+      // 관절형 다리 + 운동화 (초등학생 시인성 위해 1.25x 스케일업)
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+      const legGeo = new THREE.CylinderGeometry(0.11, 0.09, 0.82, 10);
+      const shoeGeo = new THREE.BoxGeometry(0.18, 0.12, 0.32);
+
+      const legLPivot = new THREE.Group();
+      legLPivot.position.set(-0.18, 0.84, 0);
+      const legL = new THREE.Mesh(legGeo, pantsMat); legL.position.y = -0.41; legL.castShadow = true;
+      const shoeL = new THREE.Mesh(shoeGeo, shoeMat); shoeL.position.set(0, -0.78, 0.06);
+      legLPivot.add(legL, shoeL);
+
+      const legRPivot = new THREE.Group();
+      legRPivot.position.set(0.18, 0.84, 0);
+      const legR = new THREE.Mesh(legGeo, pantsMat); legR.position.y = -0.41; legR.castShadow = true;
+      const shoeR = new THREE.Mesh(shoeGeo, shoeMat); shoeR.position.set(0, -0.78, 0.06);
+      legRPivot.add(legR, shoeR);
+
+      // 상체 그룹 (타격 회전 · 수비 숙이기)
+      const upper = new THREE.Group();
+      upper.position.y = 0.84;
 
       const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.75, 12), jerseyMat);
-      torso.position.y = 1.22; torso.castShadow = true;
+      torso.position.y = 0.38; torso.castShadow = true;
+      upper.add(torso);
 
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 14), skinMat);
-      head.position.y = 1.82; head.castShadow = true;
+      head.position.y = 0.98; head.castShadow = true;
+      upper.add(head);
 
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.275, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.52), capMat);
-      cap.position.y = 1.84;
+      cap.position.y = 1.00;
+      upper.add(cap);
 
       const armGeo = new THREE.CylinderGeometry(0.08, 0.07, 0.68, 8);
-      const armL = new THREE.Mesh(armGeo, skinMat); armL.position.set(-0.36, 1.24, 0); armL.castShadow = true;
-      const armR = new THREE.Mesh(armGeo, skinMat); armR.position.set( 0.36, 1.24, 0); armR.castShadow = true;
+      const armLPivot = new THREE.Group();
+      armLPivot.position.set(-0.36, 0.66, 0);
+      const armL = new THREE.Mesh(armGeo, skinMat); armL.position.y = -0.30; armL.castShadow = true;
+      armLPivot.add(armL);
+      // 수비수 왼손 글러브
+      if (team === 'red') {
+        const glove = new THREE.Mesh(
+          new THREE.SphereGeometry(0.14, 10, 10),
+          new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 })
+        );
+        glove.position.set(0, -0.64, 0.05);
+        armLPivot.add(glove);
+      }
+      upper.add(armLPivot);
 
-      group.add(legL, legR, torso, head, cap, armL, armR);
+      const armRPivot = new THREE.Group();
+      armRPivot.position.set(0.36, 0.66, 0);
+      const armR = new THREE.Mesh(armGeo, skinMat); armR.position.y = -0.30; armR.castShadow = true;
+      armRPivot.add(armR);
+      upper.add(armRPivot);
+
+      group.add(legLPivot, legRPivot, upper);
 
       if (hasBat) {
         const batPivot = new THREE.Group();
-        batPivot.position.set(0.35, 1.35, 0.15);
+        batPivot.position.set(0.30, 0.48, 0.22);
         const bat = new THREE.Mesh(
           new THREE.CylinderGeometry(0.06, 0.035, 1.15, 10),
           new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4 })
@@ -1775,7 +1812,7 @@
         bat.position.set(0, 0.5, 0);
         bat.rotation.z = -0.7;
         batPivot.add(bat);
-        group.add(batPivot);
+        upper.add(batPivot);
         group.userData.batPivot = batPivot;
       }
 
@@ -1786,8 +1823,11 @@
         labelSprites.push(sp);
       }
 
-      group.userData.legL = legL;
-      group.userData.legR = legR;
+      group.userData.upper = upper;
+      group.userData.legL = legLPivot;
+      group.userData.legR = legRPivot;
+      group.userData.armL = armLPivot;
+      group.userData.armR = armRPivot;
       scene.add(group);
       return group;
     }
@@ -2012,7 +2052,7 @@
       heightDropLine.geometry.attributes.position.needsUpdate = true;
       heightDropLine.computeLineDistances();
 
-      // 수비수 10명 이동
+      // 수비수 10명 이동 + 실제 포구/송구/달리기 동작
       const moveProgress = Math.min(1, t / Math.max(0.6, tactic.duration * 0.55));
       const fMoves = tactic.fielderMoves || {};
       fielders.forEach((f, idx) => {
@@ -2022,6 +2062,55 @@
         f.position.x = f.userData.baseX + (tx - f.userData.baseX) * moveProgress;
         f.position.z = f.userData.baseZ + (tz - f.userData.baseZ) * moveProgress;
         f.lookAt(bx, 0, bz);
+
+        const moveDist = Math.hypot(tx - f.userData.baseX, tz - f.userData.baseZ);
+        const isRunning = moveDist > 0.6 && moveProgress < 0.98 && t > 0.05;
+        const distToBall = Math.hypot(f.position.x - bx, f.position.z - bz);
+        const distToSegStart = Math.hypot(f.position.x - seg.from[0], f.position.z - seg.from[2]);
+        const isThrowing = segIdx > 0 && u < 0.35 && distToSegStart < 2.6;
+
+        // 기본 수비 준비 자세
+        f.userData.upper.position.y = 0.80;
+        f.userData.upper.rotation.set(0.18, 0, 0);
+        f.userData.armL.rotation.set(-0.55, 0, 0.18);
+        f.userData.armR.rotation.set(-0.55, 0, -0.18);
+        f.userData.legL.rotation.set(0, 0, 0.08);
+        f.userData.legR.rotation.set(0, 0, -0.08);
+
+        if (isThrowing) {
+          // 오버핸드 송구 동작 (와인드업 -> 팔로우스루)
+          const tu = u / 0.35;
+          const whip = Math.sin(tu * Math.PI);
+          f.userData.upper.position.y = 0.84;
+          f.userData.upper.rotation.set(0.08 + tu * 0.18, 0.45 - tu * 0.85, 0);
+          f.userData.armR.rotation.set(-2.55 + whip * 2.4, 0, -0.2);
+          f.userData.armL.rotation.set(-0.85 + tu * 0.5, 0, 0.25);
+          f.userData.legL.rotation.x = -0.35;
+          f.userData.legR.rotation.x = 0.35;
+        } else if (distToBall < 2.4 && t > 0.25) {
+          if (by > 1.6) {
+            // 뜬공(플라이) 글러브 올려 포구
+            f.userData.upper.position.y = 0.86;
+            f.userData.upper.rotation.x = -0.14;
+            f.userData.armL.rotation.set(-2.55, 0, 0.12);
+            f.userData.armR.rotation.set(-2.25, 0, -0.18);
+          } else {
+            // 땅볼(그라운더) 낮은 자세 글러브 포구
+            f.userData.upper.position.y = 0.62;
+            f.userData.upper.rotation.x = 0.52;
+            f.userData.armL.rotation.set(-1.15, 0.22, -0.18);
+            f.userData.armR.rotation.set(-1.05, -0.22, 0.18);
+            f.userData.legL.rotation.set(-0.22, 0, 0.16);
+            f.userData.legR.rotation.set(0.22, 0, -0.16);
+          }
+        } else if (isRunning) {
+          const stride = Math.sin(t * 13 + idx) * 0.55;
+          f.userData.legL.rotation.x = stride;
+          f.userData.legR.rotation.x = -stride;
+          f.userData.armL.rotation.x = -0.3 - stride * 0.65;
+          f.userData.armR.rotation.x = -0.3 + stride * 0.65;
+          f.userData.upper.position.y = 0.82 + Math.abs(Math.cos(t * 13 + idx)) * 0.05;
+        }
       });
 
       // 타자 및 주자 애니메이션
@@ -2035,13 +2124,20 @@
         rm.visible = true;
         const frac = (t - rd.startAt) / Math.max(0.1, rd.endAt - rd.startAt);
         const pos = interpolatePath(rd.path, frac);
-        // 타격 시작 전 타자는 홈 왼쪽 타석에 위치
-        if (idx === 0 && t < 0.25) {
+        // 타격 시작 전 타자는 홈 왼쪽 타석에서 양손 티볼 풀스윙
+        if (idx === 0 && t < 0.35) {
+          const sw = Math.min(1, t / 0.35);
           rm.position.set(-1.1, 0, BASE_DIAG);
           rm.rotation.y = Math.PI * 0.5;
+          rm.userData.upper.position.y = 0.82;
+          rm.userData.upper.rotation.set(0.14, -0.65 + sw * 1.45, 0);
+          rm.userData.armL.rotation.set(-1.25, 0.35, -0.25);
+          rm.userData.armR.rotation.set(-1.25, -0.35, 0.25);
+          rm.userData.legL.rotation.set(-0.18, 0, 0.14);
+          rm.userData.legR.rotation.set(0.18, 0, -0.14);
           if (batterBatPivot) {
             batterBatPivot.visible = true;
-            batterBatPivot.rotation.y = -1.2 + (t / 0.25) * 2.5;
+            batterBatPivot.rotation.y = -1.35 + sw * 2.75;
           }
         } else {
           if (idx === 0 && batterBatPivot) batterBatPivot.visible = false;
@@ -2049,10 +2145,15 @@
           if (Math.hypot(pos.dx, pos.dz) > 0.01) {
             rm.rotation.y = Math.atan2(pos.dx, pos.dz);
           }
-          // 달리기 다리 모션
+          // 주루 전력 질주 팔·다리 교차 모션
           const running = frac > 0 && frac < 1;
-          rm.userData.legL.rotation.x = running ? Math.sin(t * 14) * 0.55 : 0;
-          rm.userData.legR.rotation.x = running ? -Math.sin(t * 14) * 0.55 : 0;
+          const stride = running ? Math.sin(t * 15) * 0.65 : 0;
+          rm.userData.legL.rotation.set(stride, 0, 0);
+          rm.userData.legR.rotation.set(-stride, 0, 0);
+          rm.userData.armL.rotation.set(running ? -0.35 - stride * 0.85 : -0.2, 0, 0.12);
+          rm.userData.armR.rotation.set(running ? -0.35 + stride * 0.85 : -0.2, 0, -0.12);
+          rm.userData.upper.position.y = 0.84 + (running ? Math.abs(Math.cos(t * 15)) * 0.06 : 0);
+          rm.userData.upper.rotation.set(running ? 0.20 : 0.06, 0, 0);
         }
       });
 

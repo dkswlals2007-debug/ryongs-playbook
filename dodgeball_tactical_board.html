@@ -1221,57 +1221,67 @@
         const group = new THREE.Group();
         const jerseyMat = p.team === 'A' ? blueJerseyMat : redJerseyMat;
 
-        // Legs + Sneakers
+        // Articulated Legs + Sneakers (Hip pivots)
         const legGeo = new THREE.CylinderGeometry(0.085, 0.075, 0.56, 10);
-        const leftLeg = new THREE.Mesh(legGeo, shortsMat);
-        leftLeg.position.set(-0.12, 0.30, 0);
-        leftLeg.castShadow = true;
-        group.add(leftLeg);
-
-        const rightLeg = new THREE.Mesh(legGeo, shortsMat);
-        rightLeg.position.set(0.12, 0.30, 0);
-        rightLeg.castShadow = true;
-        group.add(rightLeg);
-
         const shoeGeo = new THREE.BoxGeometry(0.14, 0.08, 0.24);
+
+        const leftLegPivot = new THREE.Group();
+        leftLegPivot.position.set(-0.12, 0.58, 0);
+        const leftLeg = new THREE.Mesh(legGeo, shortsMat);
+        leftLeg.position.set(0, -0.28, 0);
+        leftLeg.castShadow = true;
         const leftShoe = new THREE.Mesh(shoeGeo, shoeMat);
-        leftShoe.position.set(-0.12, 0.04, 0.04);
-        group.add(leftShoe);
+        leftShoe.position.set(0, -0.54, 0.04);
+        leftLegPivot.add(leftLeg, leftShoe);
+        group.add(leftLegPivot);
+
+        const rightLegPivot = new THREE.Group();
+        rightLegPivot.position.set(0.12, 0.58, 0);
+        const rightLeg = new THREE.Mesh(legGeo, shortsMat);
+        rightLeg.position.set(0, -0.28, 0);
+        rightLeg.castShadow = true;
         const rightShoe = new THREE.Mesh(shoeGeo, shoeMat);
-        rightShoe.position.set(0.12, 0.04, 0.04);
-        group.add(rightShoe);
+        rightShoe.position.set(0, -0.54, 0.04);
+        rightLegPivot.add(rightLeg, rightShoe);
+        group.add(rightLegPivot);
+
+        // Upper Body Group (for throwing twist, ducking dodge, and catching absorb)
+        const upper = new THREE.Group();
+        upper.position.set(0, 0.58, 0);
 
         // Torso (Jersey)
         const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.19, 0.54, 12), jerseyMat);
-        torso.position.set(0, 0.85, 0);
+        torso.position.set(0, 0.27, 0);
         torso.castShadow = true;
-        group.add(torso);
+        upper.add(torso);
 
         // Head + Hair Cap
         const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 14), skinMat);
-        head.position.set(0, 1.32, 0);
+        head.position.set(0, 0.74, 0);
         head.castShadow = true;
-        group.add(head);
+        upper.add(head);
 
         const hair = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
-        hair.position.set(0, 1.34, -0.02);
-        group.add(hair);
+        hair.position.set(0, 0.76, -0.02);
+        upper.add(hair);
 
         // Articulated Arms (Pivot at shoulder)
         const armGeo = new THREE.CylinderGeometry(0.06, 0.055, 0.44, 8);
         armGeo.translate(0, -0.18, 0);
 
         const leftArm = new THREE.Mesh(armGeo, jerseyMat);
-        leftArm.position.set(-0.27, 1.08, 0);
+        leftArm.position.set(-0.27, 0.50, 0);
         leftArm.rotation.z = 0.22;
         leftArm.castShadow = true;
-        group.add(leftArm);
+        upper.add(leftArm);
 
         const rightArm = new THREE.Mesh(armGeo, jerseyMat);
-        rightArm.position.set(0.27, 1.08, 0);
+        rightArm.position.set(0.27, 0.50, 0);
         rightArm.rotation.z = -0.22;
         rightArm.castShadow = true;
-        group.add(rightArm);
+        upper.add(rightArm);
+
+        group.add(upper);
 
         // Floating Jersey Number Badge
         group.add(makeNumberSprite(p.num, p.team));
@@ -1294,7 +1304,7 @@
         group.add(hitRing);
 
         scene.add(group);
-        return { group, rightArm, leftArm, ring, hitRing };
+        return { group, upper, rightArm, leftArm, leftLegPivot, rightLegPivot, ring, hitRing, prevX: p.x, prevZ: p.z };
       }
 
       makeBaseRoster3D().forEach(p => {
@@ -1441,20 +1451,75 @@
           m.ring.visible = isThrower;
           m.hitRing.visible = p.role === 'out_hit';
 
+          const moveStep = Math.hypot(p.x - m.prevX, p.z - m.prevZ);
+          m.prevX = p.x;
+          m.prevZ = p.z;
+          const ballDist = Math.hypot(frame.ball.x - p.x, frame.ball.z - p.z);
+
+          // Reset base stance
+          m.upper.position.y = 0.58;
+          m.upper.rotation.set(0.10, 0, 0);
+          m.leftLegPivot.rotation.set(0, 0, 0.06);
+          m.rightLegPivot.rotation.set(0, 0, -0.06);
+          m.leftArm.rotation.set(-0.45, 0, 0.22);
+          m.rightArm.rotation.set(-0.45, 0, -0.22);
+
           if (isThrower) {
             throwerObj = p;
-            // Raised throwing arm pose!
-            m.rightArm.rotation.x = -2.3;
-            m.rightArm.rotation.z = -0.35;
-            m.leftArm.rotation.x = -0.8;
+            // Dynamic overhand throw: wind-up while holding -> explosive whip & follow-through on release!
+            if (ballDist < 1.1) {
+              // Holding / winding up
+              m.upper.rotation.set(-0.08, 0.42, 0);
+              m.rightArm.rotation.set(-2.55, 0, -0.32);
+              m.leftArm.rotation.set(-1.10, 0, 0.28);
+              m.leftLegPivot.rotation.x = -0.32;
+              m.rightLegPivot.rotation.x = 0.32;
+            } else if (ballDist < 5.5) {
+              // Explosive follow-through right after release
+              const fProg = Math.min(1, (ballDist - 1.1) / 4.4);
+              m.upper.rotation.set(0.24 * fProg, 0.42 - fProg * 0.92, 0);
+              m.rightArm.rotation.set(-2.55 + fProg * 2.95, 0, -0.18);
+              m.leftArm.rotation.set(-1.10 + fProg * 0.9, 0, 0.25);
+              m.leftLegPivot.rotation.x = -0.40;
+              m.rightLegPivot.rotation.x = 0.38;
+            } else {
+              // Athletic ready follow-up after throw
+              m.rightArm.rotation.set(-0.55, 0, -0.22);
+              m.leftArm.rotation.set(-0.55, 0, 0.22);
+            }
           } else if (p.role === 'out_hit') {
-            m.rightArm.rotation.x = -1.2;
-            m.leftArm.rotation.x = -1.2;
-          } else {
-            // Athletic ready stance
-            m.rightArm.rotation.x = -0.45;
-            m.rightArm.rotation.z = -0.22;
-            m.leftArm.rotation.x = -0.45;
+            // Stagger recoil pose when hit
+            m.upper.position.y = 0.54;
+            m.upper.rotation.set(-0.28, 0.2, 0);
+            m.rightArm.rotation.set(-1.45, 0, -0.55);
+            m.leftArm.rotation.set(-1.45, 0, 0.55);
+            m.leftLegPivot.rotation.x = 0.22;
+            m.rightLegPivot.rotation.x = -0.18;
+          } else if (ballDist < 2.2 && frame.ball.y > 0.45 && frame.ball.y < 1.55) {
+            // Active catch/dodge reaction when ball approaches closely!
+            if (p.role === 'out' || /캐치|잡기|수비/.test(frame.note || '')) {
+              // Two-hand chest catch embrace
+              m.upper.position.y = 0.52;
+              m.upper.rotation.x = 0.20;
+              m.leftArm.rotation.set(-1.15, 0.38, -0.24);
+              m.rightArm.rotation.set(-1.15, -0.38, 0.24);
+            } else {
+              // Low ducking/evasive dodge crouch
+              m.upper.position.y = 0.42;
+              m.upper.rotation.set(0.45, 0.25, 0);
+              m.leftArm.rotation.set(-0.85, 0, 0.45);
+              m.rightArm.rotation.set(-0.85, 0, -0.45);
+              m.leftLegPivot.rotation.set(-0.28, 0, 0.16);
+              m.rightLegPivot.rotation.set(0.28, 0, -0.16);
+            }
+          } else if (moveStep > 0.008) {
+            // Agile sidestepping / running stride
+            const stride = Math.sin(state.currentTime * 15 + p.num) * 0.52;
+            m.leftLegPivot.rotation.x = stride;
+            m.rightLegPivot.rotation.x = -stride;
+            m.leftArm.rotation.x = -0.45 - stride * 0.55;
+            m.rightArm.rotation.x = -0.45 + stride * 0.55;
+            m.upper.position.y = 0.56 + Math.abs(Math.cos(state.currentTime * 15 + p.num)) * 0.04;
           }
         }
 

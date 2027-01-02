@@ -1974,17 +1974,22 @@
       const hairMat   = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
       const shoeMat   = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
 
-      // 다리 (좌/우)
+      // 다리 피벗 (좌/우 관절 + 신발)
       const legGeo = new THREE.CylinderGeometry(0.065, 0.055, 0.52, 10);
-      const legL = new THREE.Mesh(legGeo, skinMat);
-      legL.position.set(-0.11, 0.28, 0); legL.castShadow = true;
-      const legR = new THREE.Mesh(legGeo, skinMat);
-      legR.position.set(0.11, 0.28, 0); legR.castShadow = true;
-
-      // 신발
       const shoeGeo = new THREE.BoxGeometry(0.13, 0.08, 0.22);
-      const shoeL = new THREE.Mesh(shoeGeo, shoeMat); shoeL.position.set(-0.11, 0.04, 0.04);
-      const shoeR = new THREE.Mesh(shoeGeo, shoeMat); shoeR.position.set(0.11, 0.04, 0.04);
+      const legLPivot = new THREE.Group();
+      legLPivot.position.set(-0.11, 0.52, 0);
+      const legL = new THREE.Mesh(legGeo, skinMat);
+      legL.position.set(0, -0.24, 0); legL.castShadow = true;
+      const shoeL = new THREE.Mesh(shoeGeo, shoeMat); shoeL.position.set(0, -0.48, 0.04);
+      legLPivot.add(legL, shoeL);
+
+      const legRPivot = new THREE.Group();
+      legRPivot.position.set(0.11, 0.52, 0);
+      const legR = new THREE.Mesh(legGeo, skinMat);
+      legR.position.set(0, -0.24, 0); legR.castShadow = true;
+      const shoeR = new THREE.Mesh(shoeGeo, shoeMat); shoeR.position.set(0, -0.48, 0.04);
+      legRPivot.add(legR, shoeR);
 
       // 상체 그룹 (리시브 시 살짝 숙이는 용도)
       const upper = new THREE.Group();
@@ -2023,7 +2028,7 @@
       armRPivot.add(armRMesh);
       upper.add(armRPivot);
 
-      group.add(legL, legR, shoeL, shoeR, upper);
+      group.add(legLPivot, legRPivot, upper);
 
       // 머리 위 배번/역할 라벨 스프라이트
       const label = createLabelSprite(`${info.num} ${info.role}`, team === 'blue' ? 'rgba(37,99,235,0.88)' : 'rgba(225,29,72,0.88)');
@@ -2036,50 +2041,79 @@
       group.rotation.y = team === 'blue' ? Math.PI / 2 : -Math.PI / 2;
 
       group.userData = {
-        team, info, upper, armLPivot, armRPivot,
-        baseX: info.x, baseZ: info.z
+        team, info, upper, armLPivot, armRPivot, legLPivot, legRPivot,
+        baseX: info.x, baseZ: info.z, prevX: info.x, prevZ: info.z
       };
       scene.add(group);
       return group;
     }
 
-    function applyPlayerPose(player, pose, phase) {
-      const { upper, armLPivot, armRPivot } = player.userData;
-      // 기본 준비 자세
+    function applyPlayerPose(player, pose, phase, isMoving = false, tNow = 0) {
+      const { upper, armLPivot, armRPivot, legLPivot, legRPivot } = player.userData;
+      // 기본 운동 준비 자세
       upper.position.y = 0.54;
-      upper.rotation.x = 0.08;
-      armLPivot.rotation.set(0.25, 0, 0.15);
-      armRPivot.rotation.set(0.25, 0, -0.15);
+      upper.rotation.set(0.12, 0, 0);
+      armLPivot.rotation.set(-0.35, 0, 0.18);
+      armRPivot.rotation.set(-0.35, 0, -0.18);
+      legLPivot.rotation.set(0, 0, 0.05);
+      legRPivot.rotation.set(0, 0, -0.05);
+
+      if (isMoving && pose === 'ready') {
+        const stride = Math.sin(tNow * 12) * 0.45;
+        legLPivot.rotation.x = stride;
+        legRPivot.rotation.x = -stride;
+        armLPivot.rotation.x = -0.35 - stride * 0.55;
+        armRPivot.rotation.x = -0.35 + stride * 0.55;
+        upper.position.y = 0.52 + Math.abs(Math.cos(tNow * 12)) * 0.04;
+      }
 
       if (pose === 'receive') {
-        // 언더핸드 리시브: 낮은 자세 + 양팔 앞으로 모으기
-        upper.position.y = 0.44;
-        upper.rotation.x = 0.35;
-        armLPivot.rotation.set(-1.15, 0.2, -0.32);
-        armRPivot.rotation.set(-1.15, -0.2, 0.32);
+        // 언더핸드 리시브: 무릎 굽히고 양팔 플랫폼 형성 + 접촉 순간 반동
+        const pop = phase < 0.28 ? Math.sin((phase / 0.28) * Math.PI) : 0;
+        upper.position.y = 0.42 + pop * 0.07;
+        upper.rotation.x = 0.38 - pop * 0.12;
+        armLPivot.rotation.set(-1.12 - pop * 0.28, 0.26, -0.34);
+        armRPivot.rotation.set(-1.12 - pop * 0.28, -0.26, 0.34);
+        legLPivot.rotation.set(-0.22, 0, 0.14);
+        legRPivot.rotation.set(0.22, 0, -0.14);
       } else if (pose === 'toss') {
-        // 오버핸드 토스: 양팔 머리 위로 올림
-        upper.position.y = 0.56;
-        upper.rotation.x = -0.08;
-        armLPivot.rotation.set(-2.5, 0, -0.2);
-        armRPivot.rotation.set(-2.5, 0, 0.2);
+        // 오버핸드 토스: 이마 위 삼각형 손모양 + 위로 밀어 올리기
+        const push = phase < 0.30 ? Math.sin((phase / 0.30) * Math.PI) : 0;
+        upper.position.y = 0.54 + push * 0.06;
+        upper.rotation.x = -0.10 - push * 0.06;
+        armLPivot.rotation.set(-2.45 - push * 0.25, 0.18, -0.24);
+        armRPivot.rotation.set(-2.45 - push * 0.25, -0.18, 0.24);
+        legLPivot.rotation.set(-0.12, 0, 0.08);
+        legRPivot.rotation.set(0.12, 0, -0.08);
       } else if (pose === 'block') {
-        // 블로킹: 양팔 수직 만세
+        // 네트 점프 블로킹: 양팔 수직 만세 + 손목 네트 넘기기
         upper.position.y = 0.58;
-        upper.rotation.x = 0.0;
-        armLPivot.rotation.set(-3.05, 0, -0.08);
-        armRPivot.rotation.set(-3.05, 0, 0.08);
+        upper.rotation.x = 0.04;
+        armLPivot.rotation.set(-3.08, 0, -0.06);
+        armRPivot.rotation.set(-3.08, 0, 0.06);
+        legLPivot.rotation.set(0.15, 0, 0.04);
+        legRPivot.rotation.set(0.15, 0, -0.04);
       } else if (pose === 'spike') {
-        // 점프 스파이크: 오른팔 스윙
+        // 점프 스파이크: 백스윙 -> 임팩트 스냅 -> 팔로우스루 + 공중 무릎 접기
+        const swingU = Math.min(1, phase / 0.32);
+        const whip = Math.sin(swingU * Math.PI);
         upper.position.y = 0.56;
-        upper.rotation.x = 0.15;
-        armLPivot.rotation.set(-1.2, 0, 0.2);
-        armRPivot.rotation.set(-2.8 + Math.sin(phase * Math.PI) * 1.4, 0, -0.1);
+        upper.rotation.x = -0.14 + swingU * 0.42;
+        upper.rotation.y = 0.32 - swingU * 0.55;
+        armLPivot.rotation.set(-1.35 + swingU * 0.9, 0, 0.22);
+        armRPivot.rotation.set(-2.95 + whip * 1.95, 0, -0.12);
+        legLPivot.rotation.set(0.32, 0, 0.06);
+        legRPivot.rotation.set(0.45, 0, -0.06);
       } else if (pose === 'serve') {
-        // 서브 자세
-        upper.rotation.x = 0.18;
-        armLPivot.rotation.set(-0.9, 0, 0.1);
-        armRPivot.rotation.set(-1.6 + Math.sin(phase * Math.PI) * 1.2, 0, -0.1);
+        // 서브: 왼발 스텝 + 오른팔 스윙 임팩트
+        const swingU = Math.min(1, phase / 0.32);
+        const whip = Math.sin(swingU * Math.PI);
+        upper.rotation.x = 0.16 + whip * 0.12;
+        upper.rotation.y = 0.22 - swingU * 0.35;
+        armLPivot.rotation.set(-0.95, 0, 0.12);
+        armRPivot.rotation.set(-2.15 + whip * 1.75, 0, -0.12);
+        legLPivot.rotation.set(-0.28, 0, 0.05);
+        legRPivot.rotation.set(0.28, 0, -0.05);
       }
     }
 
@@ -2308,8 +2342,10 @@
             }
           }
           pl.position.y = jumpY;
+          const moveDist = Math.hypot(targetX - pl.userData.baseX, targetZ - pl.userData.baseZ);
+          const isMoving = moveDist > 0.25 && moveProgress < 0.98 && t > 0.02;
           const isActor = (seg.touchTeam === teamKey && seg.touchIdx === idx);
-          applyPlayerPose(pl, isActor ? seg.actorPose : pose, u);
+          applyPlayerPose(pl, isActor ? seg.actorPose : pose, u, isMoving, t);
         });
       };
       updateTeam(bluePlayers, 'blue');

@@ -1,0 +1,2805 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>룡쌤의 플레이북 · 12탄 초등 3D 족구 전술 코치보드</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 360px;
+      max-height: 580px;
+      background: #0f172a;
+      border-radius: 16px;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #threeCanvas, #drawCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #drawCanvas {
+      z-index: 10;
+      pointer-events: none;
+      touch-action: none;
+    }
+    #drawCanvas.drawing-active {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+    .hud-glass {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .tactic-scroll::-webkit-scrollbar { width: 6px; }
+    .tactic-scroll::-webkit-scrollbar-track { background: transparent; }
+    .tactic-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .tactic-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+    }
+    input[type="range"] {
+      accent-color: #0d9488;
+    }
+    @media (max-width: 768px) {
+      .canvas-wrap { aspect-ratio: 4 / 3; min-height: 300px; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-700 text-white flex items-center justify-center shadow-md shrink-0">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-teal-50 text-teal-700 border border-teal-200">룡쌤의 플레이북 · 12탄</span>
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">초등 3D 족구 전술 코치보드</h1>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500 truncate">대한민국족구협회(KJA) 초등부 공식 규정 · 4대4 · 13m×5.5m · 네트 90cm · 3바운드 3터치</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5 flex-wrap">
+        <button id="tabBtnBoard" onclick="switchTab('board')" class="tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 bg-teal-600 text-white shadow-sm transition">
+          <i data-lucide="clapperboard" class="w-4 h-4"></i><span>3D 전술 보드</span>
+        </button>
+        <button id="tabBtnQuiz" onclick="switchTab('quiz')" class="tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          <i data-lucide="help-circle" class="w-4 h-4"></i><span>생각하는 퀴즈</span>
+        </button>
+        <button id="tabBtnRules" onclick="switchTab('rules')" class="tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          <i data-lucide="book-open" class="w-4 h-4"></i><span>초등 족구 규칙북</span>
+        </button>
+        <button onclick="openAboutModal()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 bg-slate-100 text-slate-700 hover:bg-slate-200 transition" title="제작자 및 라이선스 안내">
+          <i data-lucide="info" class="w-4 h-4"></i><span>안내</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4">
+
+    <!-- TAB 1: 3D TACTICAL BOARD -->
+    <section id="viewBoard" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- Left 8 Cols: 3D Viewport + Controls + Coaching Cards -->
+      <div class="lg:col-span-8 flex flex-col gap-3.5">
+
+        <!-- 3D Viewport Card -->
+        <div class="bg-slate-900 rounded-2xl p-2.5 sm:p-3 shadow-lg border border-slate-800">
+          <div id="canvasWrap" class="canvas-wrap">
+            <canvas id="threeCanvas"></canvas>
+            <canvas id="drawCanvas"></canvas>
+
+            <!-- Top-Left HUD -->
+            <div class="absolute top-2.5 left-2.5 z-20 max-w-[66%] sm:max-w-[54%] pointer-events-none">
+              <div class="flex items-center gap-1.5 flex-wrap mb-1.5">
+                <span id="hudCategoryBadge" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-teal-500 text-white shadow">공격 전술</span>
+                <span id="hudFormationBadge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-900/80 text-amber-300 border border-amber-400/30">A속공 · 안축 찍기</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-900/80 text-slate-200 border border-white/15">4대4 · 네트 90cm</span>
+              </div>
+              <div class="hud-glass rounded-xl px-3 py-2 text-white">
+                <div id="hudTitle" class="text-sm sm:text-base font-extrabold leading-snug">1. A속공 안축 찍기 (중앙 빠른 공격)</div>
+                <div class="flex items-center gap-2.5 mt-1 text-[11px] text-slate-300 flex-wrap">
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span><span id="hudPhase">리시브 정렬</span></span>
+                  <span>공 높이: <strong id="hudBallHeight" class="text-amber-300">0.5m</strong></span>
+                  <span class="text-teal-300">규정: 3바운드 3터치</span><span id="hudContactPart" class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 border border-amber-300/30 font-bold">준비 자세</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Top-Right Camera Presets -->
+            <div class="absolute top-2.5 right-2.5 z-20 flex flex-wrap justify-end gap-1 max-w-[44%]">
+              <button onclick="setCameraPreset('broadcast')" data-cam="broadcast" class="cam-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-600 text-white shadow transition">중계 시점</button>
+              <button onclick="setCameraPreset('attack')" data-cam="attack" class="cam-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900/80 text-slate-200 hover:bg-slate-800 border border-white/15 transition">블루 공격</button>
+              <button onclick="setCameraPreset('net')" data-cam="net" class="cam-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900/80 text-slate-200 hover:bg-slate-800 border border-white/15 transition">네트 정면</button>
+              <button onclick="setCameraPreset('side')" data-cam="side" class="cam-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900/80 text-slate-200 hover:bg-slate-800 border border-white/15 transition">측면 궤적</button>
+              <button onclick="setCameraPreset('top')" data-cam="top" class="cam-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900/80 text-slate-200 hover:bg-slate-800 border border-white/15 transition">탑뷰(2D)</button>
+            </div>
+
+            <!-- Live Subtitle Banner -->
+            <div class="absolute bottom-14 left-3 right-3 z-20 flex justify-center pointer-events-none">
+              <div id="hudSubtitle" class="hud-glass text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl text-center shadow-lg max-w-2xl">
+                상대 서브가 넘어오자 우수비가 안정적으로 세터 앞쪽으로 첫 리시브를 올립니다.
+              </div>
+            </div>
+
+            <!-- Bottom Overlay Drawing & Capture Toolbar -->
+            <div class="absolute bottom-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1 bg-white/95 backdrop-blur px-2 py-1 rounded-xl shadow-md border border-slate-200 flex-wrap">
+                <button onclick="setDrawTool('orbit')" data-tool="orbit" class="tool-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white flex items-center gap-1"><i data-lucide="move-3d" class="w-3.5 h-3.5"></i>3D 회전</button>
+                <button onclick="setDrawTool('pen')" data-tool="pen" class="tool-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-slate-100 flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i>펜</button>
+                <button onclick="setDrawTool('arrow')" data-tool="arrow" class="tool-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-slate-100 flex items-center gap-1"><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>화살표</button>
+                <button onclick="setDrawTool('zone')" data-tool="zone" class="tool-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-slate-100 flex items-center gap-1"><i data-lucide="square-dashed" class="w-3.5 h-3.5"></i>구역</button>
+                <div class="w-px h-4 bg-slate-300 mx-0.5"></div>
+                <button onclick="setDrawColor('#ef4444')" data-color="#ef4444" class="color-btn w-4 h-4 rounded-full bg-red-500 ring-2 ring-offset-1 ring-slate-900"></button>
+                <button onclick="setDrawColor('#3b82f6')" data-color="#3b82f6" class="color-btn w-4 h-4 rounded-full bg-blue-500"></button>
+                <button onclick="setDrawColor('#facc15')" data-color="#facc15" class="color-btn w-4 h-4 rounded-full bg-yellow-400"></button>
+                <button onclick="setDrawColor('#10b981')" data-color="#10b981" class="color-btn w-4 h-4 rounded-full bg-emerald-500"></button>
+                <div class="w-px h-4 bg-slate-300 mx-0.5"></div>
+                <button onclick="undoDrawing()" class="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-slate-100">되돌리기</button>
+                <button onclick="clearDrawing()" class="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-slate-100">지우기</button>
+              </div>
+
+              <div class="flex items-center gap-1.5 bg-white/95 backdrop-blur px-2 py-1 rounded-xl shadow-md border border-slate-200">
+                <button id="toggleLabelsBtn" onclick="togglePlayerLabels()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200 flex items-center gap-1">
+                  <i data-lucide="tag" class="w-3.5 h-3.5"></i><span>선수표시 ON</span>
+                </button>
+                <button onclick="captureBoard()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white hover:bg-slate-800 flex items-center gap-1">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i><span>캡처</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Playback Controls -->
+          <div class="mt-2.5 flex items-center gap-2.5 flex-wrap px-1">
+            <button id="playPauseBtn" onclick="togglePlay()" class="px-3.5 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-white text-xs font-extrabold flex items-center gap-1.5 shadow transition">
+              <i data-lucide="pause" class="w-4 h-4"></i><span>일시정지</span>
+            </button>
+            <button onclick="restartTactic()" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="처음부터 재생">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+            <span id="timeCurrent" class="text-xs font-mono text-slate-300 w-9 text-right">0.0s</span>
+            <input id="timeSlider" type="range" min="0" max="5" step="0.02" value="0" oninput="seekTime(this.value)" class="flex-1 min-w-[120px] h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
+            <span id="timeDuration" class="text-xs font-mono text-slate-400 w-9">5.0s</span>
+            <div class="flex items-center gap-1 bg-slate-800 p-0.5 rounded-xl">
+              <button onclick="setSpeed(0.5)" data-speed="0.5" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white">0.5x</button>
+              <button onclick="setSpeed(1.0)" data-speed="1.0" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-teal-500 text-white">1.0x</button>
+              <button onclick="setSpeed(1.5)" data-speed="1.5" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white">1.5x</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom 2 Coaching Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-1.5 text-sm font-extrabold text-amber-700">
+                <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500"></i>
+                <span>아이와 함께 생각해보기</span>
+              </div>
+              <button id="hintToggleBtn" onclick="toggleHint()" class="text-xs font-bold text-teal-600 hover:text-teal-700 underline">힌트 보기</button>
+            </div>
+            <p id="cardQuestion" class="text-sm text-slate-700 leading-relaxed font-medium"></p>
+            <div id="cardHintBox" class="hidden mt-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-1.5 text-sm font-extrabold text-teal-700 mb-2">
+              <i data-lucide="clipboard-check" class="w-4 h-4 text-teal-600"></i>
+              <span>코치 핵심 포인트</span>
+            </div>
+            <ul id="cardTips" class="space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 4 Cols: Tactics Library + Custom Tactic Builder -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col max-h-[760px]">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">초등 족구 전술 라이브러리</h2>
+            <p class="text-xs text-slate-500 mt-0.5">공격 10 · 수비 10 + 나만의 3D 자동 작전</p>
+          </div>
+          <button onclick="openCustomModal()" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold flex items-center gap-1 shadow-sm shrink-0 transition">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i><span>나만의 작전</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl mb-3">
+          <button id="catBtnAttack" onclick="setTacticCategory('attack')" class="cat-btn py-1.5 rounded-lg text-xs font-extrabold bg-teal-600 text-white shadow-sm transition">공격 (10)</button>
+          <button id="catBtnDefense" onclick="setTacticCategory('defense')" class="cat-btn py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">수비 (10)</button>
+          <button id="catBtnCustom" onclick="setTacticCategory('custom')" class="cat-btn py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">내 작전 (0)</button>
+        </div>
+
+        <div id="tacticList" class="tactic-scroll flex-1 overflow-y-auto space-y-2 pr-1"></div>
+      </aside>
+    </section>
+
+    <!-- TAB 2: INTERACTIVE SVG QUIZ -->
+    <section id="viewQuiz" class="hidden max-w-4xl mx-auto">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-slate-900 via-teal-950 to-slate-900 text-white p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-teal-500/20 text-teal-300 border border-teal-400/30">생각하는 체육 · 8문항</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-1.5">초등 족구 경기규칙 & 전술 퀴즈</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">코트 그림을 보며 3바운드·3터치, 신체 허용 부위, 서브·포지션 판단력을 키워 보세요.</p>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-xl px-4 py-2 text-center">
+            <div class="text-[11px] text-teal-200 font-semibold">현재 점수</div>
+            <div id="quizScoreBadge" class="text-xl font-black text-white">0 / 8</div>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-6">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
+            <span id="quizProgressLabel">문제 1 / 8</span>
+            <span id="quizCategoryLabel" class="text-teal-700">규칙 이해</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-5">
+            <div id="quizProgressBar" class="h-full bg-teal-600 transition-all duration-300" style="width: 12.5%"></div>
+          </div>
+
+          <div id="quizStage"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: OFFICIAL RULEBOOK -->
+    <section id="viewRules" class="hidden space-y-4">
+      <div class="bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 rounded-2xl p-5 sm:p-6 text-white shadow-lg">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-teal-500/20 text-teal-300 border border-teal-400/30">대한민국족구협회(KJA) · 전국학교스포츠클럽 축전</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-2">초등부 족구 공식 경기규칙 핵심 가이드</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">초등부 전용 코트 규격(13m×5.5m)과 네트 높이(90cm), 4대4 랠리포인트 규정을 한눈에 정리했습니다.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
+          <div class="bg-white/10 border border-white/15 rounded-xl p-3">
+            <div class="text-[11px] text-teal-200 font-semibold">초등부 코트 규격</div>
+            <div class="text-base sm:text-lg font-black mt-0.5">13m × 5.5m</div>
+            <div class="text-[11px] text-slate-300">한쪽 6.5m · 서브구역 3m</div>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-xl p-3">
+            <div class="text-[11px] text-teal-200 font-semibold">네트 · 안테나 높이</div>
+            <div class="text-base sm:text-lg font-black mt-0.5">90cm / 150cm</div>
+            <div class="text-[11px] text-slate-300">안테나 사이드 21cm 이격</div>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-xl p-3">
+            <div class="text-[11px] text-teal-200 font-semibold">인원 · 공인구</div>
+            <div class="text-base sm:text-lg font-black mt-0.5">4대4 · 290±10g</div>
+            <div class="text-[11px] text-slate-300">지름 200~205mm 초등구</div>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-xl p-3">
+            <div class="text-[11px] text-teal-200 font-semibold">세트 · 점수제</div>
+            <div class="text-base sm:text-lg font-black mt-0.5">3세트 · 15점</div>
+            <div class="text-[11px] text-slate-300">듀스 상한 19점 · 3세트 8점 교대</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="filterRules('all')" data-rfilter="all" class="rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-teal-600 text-white shadow-sm">전체 (12)</button>
+        <button onclick="filterRules('court')" data-rfilter="court" class="rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">코트 · 장비 (3)</button>
+        <button onclick="filterRules('play')" data-rfilter="play" class="rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">경기 · 터치 (4)</button>
+        <button onclick="filterRules('serve')" data-rfilter="serve" class="rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">서브 · 점수 (3)</button>
+        <button onclick="filterRules('foul')" data-rfilter="foul" class="rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">반칙 · 교체 (2)</button>
+      </div>
+
+      <div id="rulesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-3 px-4 text-center text-xs text-slate-500">
+    <span><strong>룡쌤의 플레이북 (Ryong's Playbook)</strong> · 12탄 초등 3D 족구 전술 코치보드 · CC BY-NC-SA 4.0 (교육·비영리 자유 활용)</span>
+  </footer>
+
+  <!-- Custom Tactic Builder Modal -->
+  <div id="customModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-r from-teal-700 to-emerald-700 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5"></i>나만의 족구 3D 작전 만들기</h3>
+          <p class="text-xs text-teal-100 mt-0.5">단계별 동작을 고르면 3D 족구장 애니메이션과 공의 궤적이 자동으로 구현됩니다.</p>
+        </div>
+        <button onclick="closeCustomModal()" class="p-1.5 rounded-lg hover:bg-white/15 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">작전 이름 *</label>
+            <input id="cmTitle" type="text" placeholder="예: 우리 반 번개 연타 페이크" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">포메이션 / 태그</label>
+            <input id="cmFormation" type="text" placeholder="예: 3단 연결 · 연타 페인트" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">전술 분류</label>
+            <select id="cmCategory" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="attack">공격 작전</option>
+              <option value="defense">수비 작전</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">코치 핵심 한 줄 팁</label>
+            <input id="cmTip" type="text" placeholder="예: 세터가 높게 띄워 공격수 시야를 열어줍니다." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-extrabold text-slate-800">3D 동작 시퀀스 (최대 5단계 자동 연결)</label>
+            <button onclick="addCustomStepRow()" class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 text-xs font-bold hover:bg-teal-100">+ 단계 추가</button>
+          </div>
+          <div id="customStepsContainer" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button onclick="closeCustomModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200 transition">취소</button>
+        <button onclick="saveCustomTactic()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-teal-600 hover:bg-teal-700 text-white shadow transition">저장하고 3D로 재생하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- About / License Modal -->
+  <div id="aboutModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="award" class="w-5 h-5 text-teal-400"></i>
+          <h3 class="text-base font-extrabold">룡쌤의 플레이북 (Ryong's Playbook)</h3>
+        </div>
+        <button onclick="closeAboutModal()" class="p-1 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-sm text-slate-700 leading-relaxed">
+        <p><strong>12탄: 초등 3D 족구 전술 코치보드</strong>는 초등학교 체육 수업 및 학교스포츠클럽 족구부 지도를 위해 제작된 3D 인터랙티브 전술 교육 도구입니다.</p>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+          <div><strong>적용 규정:</strong> 대한민국족구협회(KJA) · 전국학교스포츠클럽 축전 초등부</div>
+          <div><strong>라이선스:</strong> CC BY-NC-SA 4.0 (출처 표기·비영리·동일조건 변경허락)</div>
+          <div><strong>문의:</strong> <span id="contactEmailSpan" class="font-mono text-teal-700"></span></div>
+        </div>
+        <p class="text-xs text-slate-500">나만의 작전은 사용 중인 기기의 브라우저(localStorage)에 안전하게 저장되며, 캡처 이미지에는 교육용 출처 워터마크가 자동 삽입됩니다.</p>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button onclick="closeAboutModal()" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xl border border-white/15"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, COURT GEOMETRY & BRANDING
+    // =========================================================================
+    const RYONG_CONTACT_EMAIL = 'ryong.playbook@example.edu';
+    const STORAGE_KEY = 'ryong_jokgu_custom_tactics_v1';
+
+    // Elementary Jokgu Official Court: 13.0m (6.5m x 2) x 5.5m
+    // 3D Scale: 1 unit = 0.5m => Half-length = 13.0u, Half-width = 5.5u
+    const HALF_L = 13.0;       // 6.5m per side
+    const HALF_W = 5.5;        // 5.5m total width -> +/- 5.5u
+    const SERVE_EXT = 6.0;     // 3.0m behind endline
+    const NET_H = 1.80;        // 90cm = 0.90m -> 1.80u
+    const ANTENNA_H = 3.00;    // 150cm = 1.50m -> 3.00u
+    const ANTENNA_OFFSET = 0.42; // 21cm outside sideline
+    const BALL_R = 0.24;       // Visual Jokgu ball radius
+
+    const PLAYER_DEFS = {
+      b1: { team: 'blue', label: '공격', role: '블루 공격수(ATK)', color: 0x2563eb },
+      b2: { team: 'blue', label: '세터', role: '블루 세터(SET)', color: 0x0284c7 },
+      b3: { team: 'blue', label: '좌수비', role: '블루 좌수비(LDF)', color: 0x1d4ed8 },
+      b4: { team: 'blue', label: '우수비', role: '블루 우수비(RDF)', color: 0x1e40af },
+      r1: { team: 'red',  label: '공격', role: '레드 공격수(ATK)', color: 0xdc2626 },
+      r2: { team: 'red',  label: '세터', role: '레드 세터(SET)', color: 0xe11d48 },
+      r3: { team: 'red',  label: '좌수비', role: '레드 좌수비(LDF)', color: 0xb91c1c },
+      r4: { team: 'red',  label: '우수비', role: '레드 우수비(RDF)', color: 0x991b1b }
+    };
+
+    const ZONE_COORDS = {
+      blue_left_back:  { label: '블루 좌후방', x: -10.0, z: -3.2 },
+      blue_right_back: { label: '블루 우후방', x: -10.0, z: 3.2 },
+      blue_setter:     { label: '블루 세터 존', x: -3.8,  z: 1.6 },
+      blue_attack:     { label: '블루 네트 앞 공격', x: -2.2, z: -0.8 },
+      blue_serve:      { label: '블루 서브 구역', x: -14.5, z: 0.0 },
+      red_front_drop:  { label: '상대 네트 앞(연타)', x: 2.8, z: -2.6 },
+      red_mid_center:  { label: '상대 중앙 빈공간', x: 6.5, z: 0.0 },
+      red_left_corner: { label: '상대 좌측 구석(A코스)', x: 10.8, z: -4.2 },
+      red_right_corner:{ label: '상대 우측 구석(B코스)', x: 10.8, z: 4.2 },
+      red_deep_back:   { label: '상대 엔드라인 깊숙이', x: 11.8, z: 0.4 }
+    };
+
+    // =========================================================================
+    // 2. 20 OFFICIAL ELEMENTARY JOKGU TACTICS (10 ATTACK + 10 DEFENSE)
+    // =========================================================================
+    const BASE_TACTICS = [
+      // -------------------- ATTACK 1 ~ 10 --------------------
+      {
+        id: 'jg_atk_1', category: 'attack',
+        title: '1. A속공 안축 찍기 (중앙 빠른 공격)',
+        formation: '3단 연결 · 정석 A속공',
+        duration: 5.0,
+        question: '세터가 공을 네트 가까이 낮고 빠르게 띄워 주면 공격수가 발 안쪽으로 찍어 찰 때 어떤 장점이 있을까요?',
+        hint: '상대 수비수들이 자리를 잡기 전에 빠르고 예리한 각도로 빈 코트에 공을 꽂아 넣을 수 있습니다!',
+        tips: [
+          '우수비(RDF)가 첫 리시브를 세터 머리 위 2~2.5m 높이로 정확히 올려줍니다.',
+          '세터는 네트에서 약 1m 떨어진 지점에 공격수가 차기 좋게 A토스를 띄웁니다.',
+          '공격수는 디딤발을 공 옆에 단단히 딛고 발 안쪽(인사이드)으로 아래로 눌러 찹니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '안정적인 첫 리시브', text: '상대 공이 넘어오자 우수비가 발 안쪽으로 세터 앞을 향해 부드럽게 리시브합니다.' },
+          { t: 1.5, phase: '세터의 정확한 A토스', text: '세터가 네트 앞 중앙으로 공을 깔끔하게 띄워 주며 공격수의 타이밍을 맞춥니다.' },
+          { t: 3.0, phase: '강력한 발안축 찍기!', text: '공격수가 빠르게 진입해 발 안쪽으로 상대 중앙-좌측 빈 공간을 강하게 찍어 찹니다!' },
+          { t: 4.1, phase: '득점 성공', text: '공이 네트 90cm를 살짝 넘어 상대 수비수 사이 바닥에 꽂히며 득점에 성공합니다!' }
+        ],
+        players: {
+          b1: [[0, -5.2, -1.8], [2.4, -3.2, -1.2], [3.0, -2.0, -0.6], [5.0, -2.4, -0.8]],
+          b2: [[0, -4.0, 2.2], [1.5, -3.6, 1.4], [5.0, -4.5, 1.8]],
+          b3: [[0, -9.8, -3.2], [5.0, -8.5, -3.0]],
+          b4: [[0, -9.5, 3.0], [1.2, -8.8, 2.6], [5.0, -8.2, 2.8]],
+          r1: [[0, 4.2, -1.2], [3.2, 2.8, -0.6], [5.0, 3.2, -0.8]],
+          r2: [[0, 4.5, 2.4], [5.0, 5.2, 2.6]],
+          r3: [[0, 9.8, 3.2], [5.0, 9.2, 3.0]],
+          r4: [[0, 9.8, -3.2], [3.2, 9.8, -3.4], [5.0, 8.6, -2.2]]
+        },
+        ball: [
+          { t0: 0.0, t1: 0.4, mode: 'hold', from: [-9.5, 3.0], to: [-9.5, 3.0], peak: 0.4 },
+          { t0: 0.4, t1: 1.5, mode: 'pass', from: [-9.5, 3.0], to: [-3.6, 1.4], peak: 3.4 },
+          { t0: 1.5, t1: 3.0, mode: 'pass', from: [-3.6, 1.4], to: [-2.0, -0.6], peak: 3.8 },
+          { t0: 3.0, t1: 4.3, mode: 'attack', from: [-2.0, -0.6], to: [8.8, -2.0], peak: 2.7 },
+          { t0: 4.3, t1: 5.0, mode: 'roll', from: [8.8, -2.0], to: [12.0, -2.4], peak: 1.2 }
+        ]
+      },
+      {
+        id: 'jg_atk_2', category: 'attack',
+        title: '2. 발등 강한 드라이브 (직선 A코스)',
+        formation: '직선 강타 · 엔드라인 공략',
+        duration: 5.0,
+        question: '상대 수비수들이 네트 앞 연타를 의식해 앞으로 쏠려 있을 때 어떤 공격이 효과적일까요?',
+        hint: '발등으로 공에 앞회전(드라이브)을 걸어 사이드라인을 따라 상대 뒤쪽 엔드라인 구석으로 깊게 차는 직선 강타가 효과적입니다!',
+        tips: [
+          '세터는 공격수보다 약간 바깥쪽(사이드라인 부근)으로 공을 여유 있게 띄워 줍니다.',
+          '발등을 곧게 펴고 공의 중심을 강하게 때려 뚝 떨어지는 궤적을 만듭니다.',
+          '직선 코스는 라인 아웃 위험이 있으므로 사이드라인 안쪽 50cm를 겨냥합니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '좌수비 리시브 연결', text: '좌수비가 안정적으로 공을 받아 세터 쪽으로 높게 올려줍니다.' },
+          { t: 1.5, phase: '측면 오픈 토스', text: '세터가 왼쪽 사이드라인 부근으로 길고 편안한 오픈 토스를 띄웁니다.' },
+          { t: 3.0, phase: '직선 발등 강타!', text: '공격수가 힘차게 도움닫기해 사이드라인을 따라 직선 A코스로 강하게 찹니다!' },
+          { t: 4.2, phase: '엔드라인 구석 적중', text: '공이 빠르게 뚝 떨어지며 상대 뒷공간 구석에 정확히 꽂힙니다!' }
+        ],
+        players: {
+          b1: [[0, -6.5, -3.5], [2.4, -3.8, -3.6], [3.0, -2.5, -3.8], [5.0, -3.0, -3.6]],
+          b2: [[0, -4.5, 1.5], [1.5, -4.0, 0.8], [5.0, -5.0, 1.2]],
+          b3: [[0, -10.2, -3.4], [5.0, -8.8, -3.0]],
+          b4: [[0, -9.8, 3.0], [5.0, -8.5, 2.8]],
+          r1: [[0, 3.5, -2.2], [5.0, 3.8, -2.6]],
+          r2: [[0, 4.2, 2.2], [5.0, 4.8, 2.0]],
+          r3: [[0, 7.2, 2.8], [5.0, 8.2, 2.2]],
+          r4: [[0, 6.8, -2.2], [3.2, 7.5, -3.0], [5.0, 9.8, -3.8]]
+        },
+        ball: [
+          { t0: 0.0, t1: 0.4, mode: 'hold', from: [-10.2, -3.4], to: [-10.2, -3.4], peak: 0.4 },
+          { t0: 0.4, t1: 1.5, mode: 'pass', from: [-10.2, -3.4], to: [-4.0, 0.8], peak: 3.5 },
+          { t0: 1.5, t1: 3.0, mode: 'pass', from: [-4.0, 0.8], to: [-2.5, -3.8], peak: 4.0 },
+          { t0: 3.0, t1: 4.2, mode: 'attack', from: [-2.5, -3.8], to: [11.2, -4.1], peak: 2.8 },
+          { t0: 4.2, t1: 5.0, mode: 'roll', from: [11.2, -4.1], to: [14.2, -4.3], peak: 1.3 }
+        ]
+      },
+      {
+        id: 'jg_atk_3', category: 'attack',
+        title: '3. 대각선 크로스 발안축 (B코스 공략)',
+        formation: '대각선 강타 · 반대편 빈틈',
+        duration: 5.0,
+        question: '상대 수비수가 직선 코스를 막으려고 사이드라인에 바짝 붙어 있을 때 어디로 차야 할까요?',
+        hint: '시선은 직선을 보는 척하다가 발목과 골반을 돌려 대각선 반대편(B코스) 넓은 공간으로 차 넣는 것이 핵심입니다!',
+        tips: [
+          '직선 공격과 똑같은 도움닫기 동작으로 상대를 속입니다.',
+          '차는 순간 발 안쪽을 살짝 열어 대각선 오른쪽 깊숙한 공간으로 방향을 틉니다.',
+          '대각선 코스는 코트 길이가 가장 길어 아웃 위험이 적고 성공률이 높습니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '중앙 리시브 전개', text: '우수비가 공을 정확히 세터에게 연결하며 공격 리듬을 만듭니다.' },
+          { t: 1.5, phase: '표준 크로스 토스', text: '세터가 공격수의 주발 쪽으로 안정적인 높이의 토스를 띄웁니다.' },
+          { t: 3.0, phase: '시선 속임 & 대각선 킥!', text: '상대가 직선을 대비하자 공격수가 골반을 돌려 대각선 B코스로 시원하게 찹니다!' },
+          { t: 4.2, phase: '빈 대각선 구석 득점', text: '상대 수비수가 손을 쓸 수 없는 먼 대각선 코너에 정확히 안착합니다!' }
+        ],
+        players: {
+          b1: [[0, -5.8, -2.6], [3.0, -2.2, -2.0], [5.0, -2.8, -1.8]],
+          b2: [[0, -4.2, 1.8], [1.5, -3.8, 1.2], [5.0, -4.6, 1.6]],
+          b3: [[0, -10.0, -3.2], [5.0, -9.0, -2.8]],
+          b4: [[0, -9.6, 2.8], [5.0, -8.8, 2.6]],
+          r1: [[0, 3.6, -2.6], [5.0, 3.8, -2.4]],
+          r2: [[0, 4.8, 1.2], [5.0, 5.4, 2.4]],
+          r3: [[0, 8.6, 1.8], [3.2, 9.0, 2.2], [5.0, 10.2, 3.6]],
+          r4: [[0, 8.8, -3.8], [5.0, 8.8, -3.4]]
+        },
+        ball: [
+          { t0: 0.0, t1: 0.4, mode: 'hold', from: [-9.6, 2.8], to: [-9.6, 2.8], peak: 0.4 },
+          { t0: 0.4, t1: 1.5, mode: 'pass', from: [-9.6, 2.8], to: [-3.8, 1.2], peak: 3.4 },
+          { t0: 1.5, t1: 3.0, mode: 'pass', from: [-3.8, 1.2], to: [-2.2, -2.0], peak: 3.9 },
+          { t0: 3.0, t1: 4.3, mode: 'attack', from: [-2.2, -2.0], to: [11.0, 4.2], peak: 2.8 },
+          { t0: 4.3, t1: 5.0, mode: 'roll', from: [11.0, 4.2], to: [13.8, 5.2], peak: 1.1 }
+        ]
+      },
+      {
+        id: 'jg_atk_4', category: 'attack',
+        title: '4. 연타 드롭 페인트 (네트 앞 툭!)',
+        formation: '강타 모션 → 짧은 드롭',
+        duration: 5.0,
+        question: '강한 공격을 몇 번 성공한 뒤 상대 수비수들이 뒤로 물러섰을 때 가장 짜릿한 전술은 무엇일까요?',
+        hint: '강하게 찰 것처럼 크게 다리를 들었다가 힘을 쏙 빼고 네트 바로 너머에 살며시 떨어뜨리는 연타(페인트)입니다!',
+        tips: [
+          '강타와 똑같이 힘찬 스텝으로 들어가 상대 수비를 뒤로 묶어 둡니다.',
+          '차기 직전 발목 힘을 빼고 공 밑면을 살짝 밀어 네트 90cm만 살짝 넘깁니다.',
+          '상대 세터와 공격수 사이의 네트 앞 빈 공간에 떨어뜨리면 수비가 매우 어렵습니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '강타 예고 셋업', text: '좌수비가 리시브를 올리자 상대 수비수들이 강타를 대비해 뒤로 깊게 물러섭니다.' },
+          { t: 1.5, phase: '네트 앞 근접 토스', text: '세터가 공격수가 강타와 연타를 모두 선택할 수 있도록 네트 가까이 띄웁니다.' },
+          { t: 3.0, phase: '완벽한 연타 드롭!', text: '공격수가 강하게 차는 척하다 힘을 쏙 빼고 네트 바로 너머로 살짝 떨어뜨립니다!' },
+          { t: 4.2, phase: '앞공간 빈틈 공략', text: '뒤에 있던 상대 수비수들이 달려오지만 공은 네트 앞에 툭 떨어져 득점합니다!' }
+        ],
+        players: {
+          b1: [[0, -5.8, -1.6], [3.0, -1.8, -1.0], [5.0, -2.4, -1.2]],
+          b2: [[0, -4.4, 2.0], [1.5, -3.6, 1.4], [5.0, -4.4, 1.6]],
+          b3: [[0, -10.0, -3.0], [5.0, -8.8, -2.8]],
+          b4: [[0, -9.8, 3.0], [5.0, -8.8, 2.8]],
+          r1: [[0, 6.2, -1.8], [3.2, 6.0, -1.6], [5.0, 3.8, -1.2]],
+          r2: [[0, 6.5, 2.4], [3.2, 6.2, 2.4], [5.0, 4.2, 1.8]],
+          r3: [[0, 11.2, 3.4], [5.0, 9.5, 3.0]],
+          r4: [[0, 11.2, -3.4], [5.0, 9.5, -3.0]]
+        },
+        ball: [
+          { t0: 0.0, t1: 0.4, mode: 'hold', from: [-10.0, -3.0], to: [-10.0, -3.0], peak: 0.4 },
+          { t0: 0.4, t1: 1.5, mode: 'pass', from: [-10.0, -3.0], to: [-3.6, 1.4], peak: 3.4 },
+          { t0: 1.5, t1: 3.0, mode: 'pass', from: [-3.6, 1.4], to: [-1.8, -1.0], peak: 3.6 },
+          { t0: 3.0, t1: 4.1, mode: 'attack', from: [-1.8, -1.0], to: [2.4, 1.8], peak: 2.6 },
+          { t0: 4.1, t1: 5.0, mode: 'roll', from: [2.4, 1.8], to: [3.2, 2.2], peak: 0.8 }
+        ]
+      },
+      {
+        id: 'jg_atk_5', category: 'attack',
+        title: '5. 코너 찌르기 (양 사이드 빈 구석)',
+        formation: '정밀 컨트롤 · 코너 공략',
+        duration: 5.0,
+        question: '힘으로 세게 차는 것보다 코트 네 귀퉁이(코너)를 정확히 겨냥하는 것이 초등부에서 왜 유리할까요?',
+        hint: '초등부 코트는 5.5m 폭으로 4명이 중앙을 지키므로, 사이드라인과 엔드라인이 만나는 모서리가 가장 수비하기 먼 사각지대입니다!',
+        tips: [
+          '라인에 조금이라도 닿으면 인(IN)이므로 과감하게 코너 근처를 노립니다.',
+          '강하게 찰 필요 없이 정확한 발안축 컨트롤로 빈 모서리를 겨냥합니다.',
+          '상대 좌·우수비 중 한 발이라도 중앙으로 쏠린 쪽의 반대 모서리를 찌릅니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '안정적 리시브 & 시야 확보', text: '우수비가 공을 올리는 사이 공격수가 상대 수비수들의 위치를 미리 살핍니다.' },
+          { t: 1.5, phase: '중앙 여유 토스', text: '세터가 좌우 어느 코너로든 찰 수 있도록 중앙에 알맞은 높이로 띄웁니다.' },
+          { t: 3.0, phase: '오른쪽 구석 정밀 킥!', text: '상대 수비가 왼쪽에 쏠린 틈을 타 공격수가 오른쪽 먼 모서리로 정확히 찔러 넣습니다!' },
+          { t: 4.3, phase: '사이드라인 안쪽 적중', text: '공이 코너 라인 안쪽에 정확히 떨어지며 깔끔하게 득점을 올립니다!' }
+        ],
+        players: {
+          b1: [[0, -5.5, -0.8], [3.0, -2.6, 0.2], [5.0, -3.2, 0.2]],
+          b2: [[0, -4.4, 2.4], [1.5, -3.8, 2.0], [5.0, -4.8, 2.2]],
+          b3: [[0, -9.8, -3.2], [5.0, -8.8, -3.0]],
+          b4: [[0, -9.8, 3.0], [5.0, -8.8, 2.8]],
+          r1: [[0, 4.0, -2.0], [5.0, 4.4, -1.6]],
+          r2: [[0, 4.6, 1.4], [5.0, 5.2, 2.0]],
+          r3: [[0, 9.0, 1.2], [3.2, 9.4, 2.0], [5.0, 10.6, 3.8]],
+          r4: [[0, 9.2, -3.0], [5.0, 9.2, -2.6]]
+        },
+        ball: [
+          { t0: 0.0, t1: 0.4, mode: 'hold', from: [-9.8, 3.0], to: [-9.8, 3.0], peak: 0.4 },
+          { t0: 0.4, t1: 1.5, mode: 'pass', from: [-9.8, 3.0], to: [-3.8, 2.0], peak: 3.3 },
+          { t0: 1.5, t1: 3.0, mode: 'pass', from: [-3.8, 2.0], to: [-2.6, 0.2], peak: 3.7 },
+          { t0: 3.0, t1: 4.3, mode: 'attack', from: [-2.6, 0.2], to: [11.6, 4.6], peak: 3.0 },
+          { t0: 4.3, t1: 5.0, mode: 'roll', from: [11.6, 4.6], to: [14.0, 5.4], peak: 1.0 }
+        ]
+      },
+      {
+        id: 'jg_atk_6', category: 'attack',
+        title: '6. 헤딩 밀어 넣기 (네트 앞 기습)',
+        formation: '허용 부위 활용 · 이마 헤딩',
+        duration: 4.8,
+        question: '족구에서 다리(무릎 미만) 외에 유일하게 공을 터치할 수 있는 신체 부위는 어디일까요?',
+        hint: '바로 "턱 이상의 머리"입니다! 공이 네트 위쪽에 높게 떴을 때 발로 차기 어렵다면 이마로 정확히 밀어 넣는 헤딩 공격이 아주 유용합니다.',
+        tips: [
+          '턱 아래(목·어깨·가슴)에 닿으면 반칙이므로 반드시 이마 정면으로 맞힙니다.',
+          '높게 뜬 토스가 네트 가까이 붙었을 때 점프 헤딩으로 상대 앞쪽이나 뒷공간을 노립니다.',
+          '눈을 끝까지 뜨고 공을 보며 목의 힘으로 방향을 조절합니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '높은 리시브 상승', text: '좌수비가 강한 공을 받아 공이 네트 가까이 높게 솟아오릅니다.' },
+          { t: 1.4, phase: '네트 근접 하이 토스', text: '세터가 발로 차기엔 다소 높은 위치지만 네트 바로 앞으로 공을 띄워 줍니다.' },
+          { t: 2.8, phase: '기습 이마 헤딩 공격!', text: '공격수가 힘차게 점프해 이마로 상대 수비수 머리 너머 뒷공간으로 밀어 넣습니다!' },
+          { t: 4.0, phase: '허를 찌르는 득점', text: '발 공격만 기다리던 상대 수비가 반응하지 못하며 빈 공간에 떨어집니다!' }
+        ],
+        players: {
+          b1: [[0, -4.6, -1.2], [2.8, -1.4, 0.2], [4.8, -2.0, 0.2]],
+          b2: [[0, -4.2, 2.2], [1.4, -3.5, 1.6], [4.8, -4.4, 1.8]],
+          b3: [[0, -9.8, -3.0], [4.8, -8.8, -2.8]],
+          b4: [[0, -9.8, 3.0], [4.8, -8.8, 2.8]],
+          r1: [[0, 3.6, -1.4], [4.8, 4.0, -1.2]],
+          r2: [[0, 4.0, 2.0], [4.8, 4.6, 2.2]],
+          r3: [[0, 8.6, 2.6], [4.8, 9.6, 2.4]],
+          r4: [[0, 8.6, -2.6], [4.8, 9.6, -2.0]]
+        },
+        ball: [
+          { t0: 0.0, t1: 0.4, mode: 'hold', from: [-9.8, -3.0], to: [-9.8, -3.0], peak: 0.4 },
+          { t0: 0.4, t1: 1.4, mode: 'pass', from: [-9.8, -3.0], to: [-3.5, 1.6], peak: 3.6 },
+          { t0: 1.4, t1: 2.8, mode: 'pass', from: [-3.5, 1.6], to: [-1.4, 0.2], peak: 4.2 },
+          { t0: 2.8, t1: 4.1, mode: 'attack', from: [-1.4, 0.2], to: [10.4, -0.4], peak: 3.5 },
+          { t0: 4.1, t1: 4.8, mode: 'roll', from: [10.4, -0.4], to: [12.8, -0.6], peak: 1.1 }
+        ]
+      },
+      {
+        id: 'jg_atk_7', category: 'attack',
+        title: '7. 원바운드 후 2단 다이렉트 공격',
+        formation: '기습 2터치 · 템포 변화',
+        duration: 4.6,
+        question: '항상 3번 터치(리시브-토스-공격)를 다 채워야 할까요? 2번째 터치로 바로 넘기면 어떤 효과가 있을까요?',
+        hint: '3터치 이내면 1~2터치로도 바로 공격할 수 있습니다! 세터가 토스할 줄 알고 느슨해진 상대의 빈틈을 2단 공격으로 기습할 수 있습니다.',
+        tips: [
+          '첫 리시브가 네트 앞으로 기가 막히게 올라왔을 때 공격수나 세터가 곧바로 넘깁니다.',
+          '원바운드를 한 번 허용한 뒤 튀어 오르는 공을 정확히 차면 안정성이 크게 올라갑니다.',
+          '상대 수비수들이 공격 준비 자세를 취하기 전에 빠르게 넘기는 것이 포인트입니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '네트 앞 완벽한 1단 리시브', text: '우수비가 받은 공이 네트 앞 공격하기 딱 좋은 곳으로 날아갑니다.' },
+          { t: 1.6, phase: '원바운드 후 즉각 판단', text: '공이 바닥에 한 번 튀어 오르자 세터 대신 공격수가 "내가!"를 외치며 달려듭니다.' },
+          { t: 2.4, phase: '기습 2단 다이렉트 킥!', text: '토스를 기다리던 상대 수비의 허를 찔러 2번째 터치로 곧바로 빈 코트에 꽂습니다!' },
+          { t: 3.8, phase: '템포 변화 득점', text: '상대가 미처 수비 대형을 갖추기도 전에 득점에 성공합니다!' }
+        ],
+        players: {
+          b1: [[0, -5.8, -2.0], [2.4, -2.4, -0.4], [4.6, -2.8, -0.4]],
+          b2: [[0, -4.6, 2.6], [4.6, -4.8, 2.4]],
+          b3: [[0, -9.8, -3.2], [4.6, -8.8, -3.0]],
+          b4: [[0, -9.6, 2.8], [4.6, -8.8, 2.6]],
+          r1: [[0, 4.8, -1.6], [4.6, 4.4, -1.4]],
+          r2: [[0, 5.0, 2.2], [4.6, 4.8, 2.0]],
+          r3: [[0, 9.6, 2.6], [4.6, 9.2, 2.8]],
+          r4: [[0, 9.6, -2.8], [4.6, 9.0, -3.2]]
+        },
+        ball: [
+          { t0: 0.0, t1: 0.4, mode: 'hold', from: [-9.6, 2.8], to: [-9.6, 2.8], peak: 0.4 },
+          { t0: 0.4, t1: 2.4, mode: 'bounce', from: [-9.6, 2.8], to: [-2.4, -0.4], peak: 3.2 },
+          { t0: 2.4, t1: 3.8, mode: 'attack', from: [-2.4, -0.4], to: [10.6, -3.6], peak: 2.7 },
+          { t0: 3.8, t1: 4.6, mode: 'roll', from: [10.6, -3.6], to: [13.2, -4.2], peak: 1.0 }
+        ]
+      },
+      {
+        id: 'jg_atk_8', category: 'attack',
+        title: '8. 백어택 (후위 수비수 2선 강타)',
+        formation: '포지션 자유 · 2선 기습',
+        duration: 5.2,
+        question: '족구에서는 꼭 공격수만 공격해야 할까요? 뒤쪽 수비수가 올라와서 차는 백어택은 언제 쓰면 좋을까요?',
+        hint: '족구는 포지션 제한이 없어 4명 모두 공격할 수 있습니다! 공격수가 수비에 가담해 자리가 비었을 때 좌·우수비가 대신 강타를 날립니다.',
+        tips: [
+          '공격수가 첫 공을 받아냈을 때, 세터는 뒤쪽에서 달려드는 좌수비에게 오픈 토스를 줍니다.',
+          '후위 선수는 충분한 도움닫기를 살려 높은 타점에서 힘차게 넘깁니다.',
+          '공격을 마친 뒤에는 즉시 제자리로 복귀해 빈 수비 공간을 메웁니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '공격수의 전진 리시브', text: '상대의 짧은 공을 블루 공격수가 몸을 날려 세터 쪽으로 걷어 올립니다.' },
+          { t: 1.5, phase: '후위 2선 오픈 토스', text: '공격수가 넘어진 것을 본 세터가 뒤쪽에서 올라오는 좌수비에게 여유 있게 띄웁니다.' },
+          { t: 3.1, phase: '좌수비의 시원한 백어택!', text: '좌수비가 중앙 뒤편에서 힘차게 달려들어 강력한 2선 백어택을 날립니다!' },
+          { t: 4.4, phase: '예상 밖 공격 득점', text: '전혀 예상하지 못한 선수의 강타에 상대 수비가 흔들리며 득점합니다!' }
+        ],
+        players: {
+          b1: [[0, -3.0, -2.4], [1.2, -3.2, -2.4], [5.2, -5.0, -2.2]],
+          b2: [[0, -4.8, 1.8], [1.5, -4.2, 1.2], [5.2, -4.8, 1.6]],
+          b3: [[0, -10.4, -2.8], [3.1, -5.6, -0.6], [5.2, -8.0, -2.0]],
+          b4: [[0, -9.8, 3.0], [5.2, -9.2, 2.8]],
+          r1: [[0, 3.8, -1.8], [5.2, 4.2, -1.4]],
+          r2: [[0, 4.6, 2.0], [5.2, 5.0, 2.2]],
+          r3: [[0, 9.2, 2.6], [5.2, 9.6, 3.2]],
+          r4: [[0, 9.2, -2.6], [5.2, 9.6, -2.2]]
+        },
+        ball: [
+          { t0: 0.0, t1: 0.4, mode: 'hold', from: [-3.0, -2.4], to: [-3.0, -2.4], peak: 0.4 },
+          { t0: 0.4, t1: 1.5, mode: 'pass', from: [-3.0, -2.4], to: [-4.2, 1.2], peak: 3.3 },
+          { t0: 1.5, t1: 3.1, mode: 'pass', from: [-4.2, 1.2], to: [-5.6, -0.6], peak: 4.1 },
+          { t0: 3.1, t1: 4.4, mode: 'attack', from: [-5.6, -0.6], to: [10.8, 3.4], peak: 3.1 },
+          { t0: 4.4, t1: 5.2, mode: 'roll', from: [10.8, 3.4], to: [13.6, 4.2], peak: 1.1 }
+        ]
+      },
+      {
+        id: 'jg_atk_9', category: 'attack',
+        title: '9. 안테나 옆 회오리 감아차기',
+        formation: '사이드 커브 · 안테나 안쪽 통과',
+        duration: 5.0,
+        question: '네트 양 끝에 세워진 빨간-흰색 줄무늬 막대(안테나) 바깥쪽으로 공이 넘어가면 인일까요, 아웃일까요?',
+        hint: '안테나 바깥쪽이나 안테나에 공이 닿으면 즉시 아웃(실점)입니다! 반드시 양쪽 안테나 안쪽 공간으로만 넘겨야 합니다.',
+        tips: [
+          '안테나는 사이드라인에서 21cm(공 지름) 떨어져 있어 바깥 각도를 넓게 쓸 수 있습니다.',
+          '사이드라인 가까이에서 발 안쪽으로 감아 차면 상대 수비수 바깥으로 휘어 들어갑니다.',
+          '안테나에 스치지 않도록 여유를 두고 안쪽으로 감아 넣는 연습이 중요합니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '안정적인 리시브 시작', text: '우수비가 부드럽게 공을 받아 세터에게 정확히 보냅니다.' },
+          { t: 1.5, phase: '사이드 와이드 토스', text: '세터가 왼쪽 사이드라인 가까이 넓게 공을 띄워 공격 각도를 넓힙니다.' },
+          { t: 3.0, phase: '안테나 안쪽 감아차기!', text: '공격수가 안테나 안쪽 공간을 통과해 상대 좌측 코너로 휘어 들어가는 킥을 날립니다!' },
+          { t: 4.3, phase: '예리한 측면 공략 성공', text: '공이 사이드라인 안쪽에 절묘하게 떨어지며 수비를 따돌립니다!' }
+        ],
+        players: {
+          b1: [[0, -6.2, -4.0], [3.0, -2.0, -4.6], [5.0, -2.8, -4.0]],
+          b2: [[0, -4.2, 1.4], [1.5, -3.6, 0.8], [5.0, -4.4, 1.2]],
+          b3: [[0, -9.8, -3.2], [5.0, -8.8, -2.8]],
+          b4: [[0, -9.6, 3.0], [5.0, -8.6, 2.8]],
+          r1: [[0, 3.8, -1.6], [5.0, 4.2, -2.6]],
+          r2: [[0, 4.4, 2.2], [5.0, 4.8, 2.0]],
+          r3: [[0, 9.2, 2.4], [5.0, 9.4, 2.2]],
+          r4: [[0, 9.0, -2.0], [5.0, 9.6, -3.6]]
+        },
+        ball: [
+          { t0: 0.0, t1: 0.4, mode: 'hold', from: [-9.6, 3.0], to: [-9.6, 3.0], peak: 0.4 },
+          { t0: 0.4, t1: 1.5, mode: 'pass', from: [-9.6, 3.0], to: [-3.6, 0.8], peak: 3.4 },
+          { t0: 1.5, t1: 3.0, mode: 'pass', from: [-3.6, 0.8], to: [-2.0, -4.6], peak: 3.8 },
+          { t0: 3.0, t1: 4.3, mode: 'attack', from: [-2.0, -4.6], to: [9.6, -4.7], peak: 2.6, curveZ: -0.9 },
+          { t0: 4.3, t1: 5.0, mode: 'roll', from: [9.6, -4.7], to: [12.4, -4.8], peak: 1.0 }
+        ]
+      },
+      {
+        id: 'jg_atk_10', category: 'attack',
+        title: '10. 구석 짧은 서브 에이스 (노바운드 서브)',
+        formation: '서브 제한구역 3m · 5초 이내',
+        duration: 4.6,
+        question: '족구 서브를 넣을 때 공을 바닥에 한 번 튀긴 뒤 차도 될까요? 또 몇 초 안에 차야 할까요?',
+        hint: '서브는 반드시 "노 바운드(손에서 놓자마자 직접 차기)"로 주심 호각 후 5초 이내에 차야 합니다! 네트를 맞고 넘어가도 그대로 인플레이입니다.',
+        tips: [
+          '엔드라인 뒤쪽 3m 서브 제한구역 안에서 발이 선을 밟지 않도록 주의합니다.',
+          '상대 수비가 뒤에 서 있을 때 네트 앞 구석으로 짧게 떨어지는 서브가 위력적입니다.',
+          '서브를 차자마자 즉시 코트 안 자기 수비 위치로 빠르게 뛰어 들어갑니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '서브 제한구역 정렬 (5초 이내)', text: '블루 공격수가 엔드라인 뒤 3m 서브 제한구역에서 상대 빈 공간을 확인합니다.' },
+          { t: 1.2, phase: '노바운드 정밀 서브!', text: '주심 신호 후 5초 이내에 손에서 놓은 공을 노바운드로 뚝 떨어지게 찹니다!' },
+          { t: 2.6, phase: '네트 너머 앞구석 낙하', text: '공이 네트 90cm를 아슬아슬하게 넘어 상대 앞쪽 사이드 구석으로 향합니다.' },
+          { t: 3.4, phase: '서브 에이스 & 빠른 복귀!', text: '상대가 미처 닿지 못해 서브 에이스 득점! 서버는 즉시 코트 안으로 복귀합니다.' }
+        ],
+        players: {
+          b1: [[0, -14.8, -1.6], [1.2, -14.2, -1.4], [4.6, -5.2, -1.6]],
+          b2: [[0, -4.8, 1.8], [4.6, -4.4, 1.8]],
+          b3: [[0, -9.6, -3.2], [4.6, -9.2, -3.0]],
+          b4: [[0, -9.6, 3.0], [4.6, -9.2, 2.8]],
+          r1: [[0, 6.2, -1.2], [4.6, 4.6, -2.8]],
+          r2: [[0, 6.4, 2.2], [4.6, 5.4, 1.6]],
+          r3: [[0, 10.4, 3.0], [4.6, 9.6, 2.6]],
+          r4: [[0, 10.4, -3.0], [4.6, 8.2, -3.8]]
+        },
+        ball: [
+          { t0: 0.0, t1: 1.2, mode: 'hold', from: [-14.2, -1.4], to: [-14.2, -1.4], peak: 0.9 },
+          { t0: 1.2, t1: 3.3, mode: 'serve', from: [-14.2, -1.4], to: [4.2, -4.4], peak: 3.6 },
+          { t0: 3.3, t1: 4.6, mode: 'roll', from: [4.2, -4.4], to: [6.4, -5.4], peak: 1.1 }
+        ]
+      },
+
+      // -------------------- DEFENSE 1 ~ 10 --------------------
+      {
+        id: 'jg_def_1', category: 'defense',
+        title: '1. 기본 W형(삼각) 3인 리시브 대형',
+        formation: '세터 보호 · 3인 분담 수비',
+        duration: 5.0,
+        question: '상대가 공격할 때 세터를 제외한 3명의 선수가 삼각형 대형으로 넓게 서는 이유는 무엇일까요?',
+        hint: '코트의 앞·뒤·좌·우 빈 공간을 최소화하고, 누가 첫 공을 받더라도 세터가 2번째 터치(토스)에 집중할 수 있게 하기 위함입니다!',
+        tips: [
+          '세터는 네트 앞 오른쪽에 대기하고, 공격수(앞)·좌수비(좌뒤)·우수비(우뒤)가 삼각형을 이룹니다.',
+          '무릎을 낮추고 발끝을 앞쪽으로 두어 어느 방향이든 첫 발이 빠르게 나가게 합니다.',
+          '첫 리시브는 무조건 높고 부드럽게 세터 머리 위로 올려 공격 기회를 만듭니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '삼각 수비 대형 정렬', text: '상대 공격이 준비되자 블루 팀이 세터를 중심으로 안정적인 삼각 리시브 대형을 갖춥니다.' },
+          { t: 1.4, phase: '상대 강타 발사', text: '레드 공격수가 블루 코트 중앙 뒤쪽을 향해 강한 발안축 공격을 날립니다.' },
+          { t: 2.7, phase: '좌수비의 안정적 첫 리시브', text: '블루 좌수비가 낮은 자세로 공을 부드럽게 받아 세터 쪽으로 높게 띄워 올립니다!' },
+          { t: 4.1, phase: '세터 연결 완료', text: '공이 세터 발 앞에 정확히 도착하며 곧바로 반격할 수 있는 완벽한 찬스를 만듭니다!' }
+        ],
+        players: {
+          b1: [[0, -5.2, -2.0], [5.0, -3.4, -1.6]],
+          b2: [[0, -4.4, 2.2], [4.1, -4.0, 1.4], [5.0, -4.0, 1.4]],
+          b3: [[0, -9.8, -2.6], [2.7, -9.2, -1.8], [5.0, -8.8, -2.4]],
+          b4: [[0, -9.8, 2.8], [5.0, -9.0, 2.8]],
+          r1: [[0, 3.8, -1.4], [1.4, 2.2, -0.8], [5.0, 3.4, -1.2]],
+          r2: [[0, 4.4, 2.0], [5.0, 4.8, 2.2]],
+          r3: [[0, 9.8, 3.0], [5.0, 9.8, 3.0]],
+          r4: [[0, 9.8, -3.0], [5.0, 9.8, -3.0]]
+        },
+        ball: [
+          { t0: 0.0, t1: 1.4, mode: 'pass', from: [4.4, 2.0], to: [2.2, -0.8], peak: 3.4 },
+          { t0: 1.4, t1: 2.7, mode: 'attack', from: [2.2, -0.8], to: [-9.2, -1.8], peak: 2.9 },
+          { t0: 2.7, t1: 4.1, mode: 'pass', from: [-9.2, -1.8], to: [-4.0, 1.4], peak: 3.8 },
+          { t0: 4.1, t1: 5.0, mode: 'hold', from: [-4.0, 1.4], to: [-4.0, 1.4], peak: 0.5 }
+        ]
+      },
+      {
+        id: 'jg_def_2', category: 'defense',
+        title: '2. 중앙 빈공간 커버 (세터 백업)',
+        formation: '2단 토스 교대 · 콜 플레이',
+        duration: 5.0,
+        question: '상대가 일부러 우리 세터 쪽으로 공을 차서 세터가 첫 리시브를 받았을 때는 누가 토스를 해야 할까요?',
+        hint: '같은 선수가 연속으로 2번 찰 수 없으므로(더블 터치 반칙), 가장 가까운 공격수나 수비수가 "내가 토스!"라고 외치며 세터 역할을 대신합니다!',
+        tips: [
+          '세터가 첫 공을 받으면 즉시 "토스 부탁해!"라고 크게 외칩니다.',
+          '가장 가까운 우수비(또는 좌수비)가 재빨리 중앙으로 들어가 2단 토스를 올려줍니다.',
+          '서로 부딪히지 않도록 "내가!", "토스!" 같은 콜 플레이가 가장 중요합니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '세터 정면 기습 공격', text: '레드 공격수가 일부러 블루 세터의 앞공간을 향해 까다로운 공을 넘깁니다.' },
+          { t: 2.5, phase: '세터의 1단 리시브', text: '블루 세터가 침착하게 첫 공을 중앙으로 높게 띄우며 "토스 부탁!"을 외칩니다.' },
+          { t: 3.8, phase: '우수비의 즉각 2단 백업 토스', text: '블루 우수비가 재빨리 중앙으로 달려 나와 공격수 쪽으로 정확히 2단 토스를 연결합니다!' },
+          { t: 4.9, phase: '위기 탈출 성공', text: '공격수가 안정적으로 공을 이어받아 팀의 리듬을 지켜냅니다!' }
+        ],
+        players: {
+          b1: [[0, -5.0, -2.2], [4.9, -2.8, -1.6]],
+          b2: [[0, -4.4, 2.2], [2.5, -4.8, 2.4], [5.0, -5.4, 2.8]],
+          b3: [[0, -9.8, -3.0], [5.0, -9.2, -2.6]],
+          b4: [[0, -9.6, 2.8], [3.8, -5.2, 0.4], [5.0, -6.2, 1.0]],
+          r1: [[0, 3.6, 1.2], [1.2, 2.2, 1.0], [5.0, 3.6, 1.2]],
+          r2: [[0, 4.4, -2.0], [5.0, 4.8, -2.0]],
+          r3: [[0, 9.8, 3.0], [5.0, 9.8, 3.0]],
+          r4: [[0, 9.8, -3.0], [5.0, 9.8, -3.0]]
+        },
+        ball: [
+          { t0: 0.0, t1: 1.2, mode: 'pass', from: [4.4, -2.0], to: [2.2, 1.0], peak: 3.3 },
+          { t0: 1.2, t1: 2.5, mode: 'attack', from: [2.2, 1.0], to: [-4.8, 2.4], peak: 2.6 },
+          { t0: 2.5, t1: 3.8, mode: 'pass', from: [-4.8, 2.4], to: [-5.2, 0.4], peak: 3.7 },
+          { t0: 3.8, t1: 4.9, mode: 'pass', from: [-5.2, 0.4], to: [-2.8, -1.6], peak: 3.6 }
+        ]
+      },
+      {
+        id: 'jg_def_3', category: 'defense',
+        title: '3. 직선 강타 전담 수비 (A코스 봉쇄)',
+        formation: '라인 수비 · 원바운드 대응',
+        duration: 5.0,
+        question: '상대 공격수가 사이드라인 직선으로 강한 발등 드라이브를 찰 때 어떻게 받아내면 안정적일까요?',
+        hint: '노바운드로 무리하게 받으려 하면 공이 튕겨 나가기 쉽습니다! 한 발 뒤로 물러서며 원바운드 후 공의 위력이 줄었을 때 발 안쪽으로 부드럽게 띄워 올립니다.',
+        tips: [
+          '좌수비가 사이드라인 안쪽 1m에 미리 자리 잡고 직선 강타를 기다립니다.',
+          '강한 공은 원바운드를 활용해 속도를 죽인 뒤 중앙으로 높게 띄웁니다.',
+          '리시브 시 발목을 단단히 고정하고 무릎의 반동으로 공을 밀어 올립니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '직선 코스 예측 정렬', text: '상대 공격수가 왼쪽 사이드로 도움닫기하자 블루 좌수비가 직선 라인을 지킵니다.' },
+          { t: 1.4, phase: '강력한 직선 드라이브!', text: '레드 공격수가 사이드라인을 따라 강하게 직선 A코스로 공을 찹니다.' },
+          { t: 2.8, phase: '원바운드 후 침착한 디그!', text: '블루 좌수비가 한 번 튕긴 공을 발 안쪽으로 깔끔하게 걷어 올려 세터에게 보냅니다!' },
+          { t: 4.2, phase: '완벽한 수비 성공', text: '위협적인 강타를 실점 없이 세터 앞 안전지대로 연결해 냅니다!' }
+        ],
+        players: {
+          b1: [[0, -5.0, -1.2], [5.0, -3.8, -1.2]],
+          b2: [[0, -4.4, 2.0], [4.2, -3.8, 1.4], [5.0, -3.8, 1.4]],
+          b3: [[0, -9.2, -3.6], [2.8, -10.8, -3.8], [5.0, -9.4, -3.2]],
+          b4: [[0, -9.6, 2.4], [5.0, -9.0, 2.4]],
+          r1: [[0, 3.8, -3.4], [1.4, 2.4, -3.6], [5.0, 3.6, -3.2]],
+          r2: [[0, 4.4, 1.6], [5.0, 4.8, 1.8]],
+          r3: [[0, 9.8, 3.0], [5.0, 9.8, 3.0]],
+          r4: [[0, 9.8, -3.0], [5.0, 9.8, -3.0]]
+        },
+        ball: [
+          { t0: 0.0, t1: 1.4, mode: 'pass', from: [4.4, 1.6], to: [2.4, -3.6], peak: 3.6 },
+          { t0: 1.4, t1: 2.8, mode: 'bounce', from: [2.4, -3.6], to: [-10.8, -3.8], peak: 2.7 },
+          { t0: 2.8, t1: 4.2, mode: 'pass', from: [-10.8, -3.8], to: [-3.8, 1.4], peak: 4.0 },
+          { t0: 4.2, t1: 5.0, mode: 'hold', from: [-3.8, 1.4], to: [-3.8, 1.4], peak: 0.5 }
+        ]
+      },
+      {
+        id: 'jg_def_4', category: 'defense',
+        title: '4. 대각선 크로스 2중 수비 (B코스 커버)',
+        formation: '대각선 시프트 · 2중 방어망',
+        duration: 5.0,
+        question: '상대 공격수가 대각선(B코스)을 주로 차는 스타일이라면 수비 대형을 어떻게 이동(시프트)해야 할까요?',
+        hint: '우수비는 대각선 깊숙한 코너를 지키고, 좌수비도 중앙 쪽으로 한 걸음 이동해 2중 방어망을 만들면 대각선 공격을 완벽히 막아낼 수 있습니다!',
+        tips: [
+          '상대 공격수의 몸 방향과 디딤발 각도를 보고 대각선 코스를 미리 예측합니다.',
+          '우수비가 대각선 구석을 전담하고, 좌수비가 중앙으로 좁혀 빈틈을 메웁니다.',
+          '수비 성공 직후 세터가 여유 있게 토스할 수 있도록 높게 띄워 줍니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '대각선 시프트 정렬', text: '상대가 대각선 자세를 잡자 블루 우수비가 우측 구석으로, 좌수비가 중앙으로 이동합니다.' },
+          { t: 1.4, phase: '대각선 크로스 강타', text: '레드 공격수가 블루 오른쪽 뒷공간을 향해 날카로운 대각선 킥을 날립니다.' },
+          { t: 2.8, phase: '우수비의 완벽한 예측 리시브', text: '미리 자리를 잡고 있던 블루 우수비가 여유 있게 공을 받아 세터에게 연결합니다!' },
+          { t: 4.2, phase: '역습 전개 준비', text: '세터가 공을 받아 곧바로 공격수에게 올려줄 준비를 마칩니다!' }
+        ],
+        players: {
+          b1: [[0, -5.2, -2.0], [5.0, -3.6, -1.6]],
+          b2: [[0, -4.4, 1.8], [4.2, -3.8, 1.2], [5.0, -3.8, 1.2]],
+          b3: [[0, -9.6, -2.4], [2.4, -9.0, -1.0], [5.0, -8.8, -1.8]],
+          b4: [[0, -9.4, 3.0], [2.8, -10.8, 4.0], [5.0, -9.6, 3.4]],
+          r1: [[0, 3.6, -2.2], [1.4, 2.2, -1.8], [5.0, 3.6, -2.0]],
+          r2: [[0, 4.4, 1.6], [5.0, 4.8, 1.8]],
+          r3: [[0, 9.8, 3.0], [5.0, 9.8, 3.0]],
+          r4: [[0, 9.8, -3.0], [5.0, 9.8, -3.0]]
+        },
+        ball: [
+          { t0: 0.0, t1: 1.4, mode: 'pass', from: [4.4, 1.6], to: [2.2, -1.8], peak: 3.5 },
+          { t0: 1.4, t1: 2.8, mode: 'bounce', from: [2.2, -1.8], to: [-10.8, 4.0], peak: 2.8 },
+          { t0: 2.8, t1: 4.2, mode: 'pass', from: [-10.8, 4.0], to: [-3.8, 1.2], peak: 4.0 },
+          { t0: 4.2, t1: 5.0, mode: 'hold', from: [-3.8, 1.2], to: [-3.8, 1.2], peak: 0.5 }
+        ]
+      },
+      {
+        id: 'jg_def_5', category: 'defense',
+        title: '5. 짧은 연타 전진 리시브 (네트 앞 커버)',
+        formation: '앞공간 대시 · 네트 터치 주의',
+        duration: 4.8,
+        question: '상대가 네트 바로 앞에 짧게 떨어뜨리는 연타를 찼을 때 가장 빠르게 달려가야 할 선수와 주의할 점은?',
+        hint: '네트에서 가장 가까운 공격수나 세터가 전력 대시해 발끝으로 걷어 올려야 하며, 이때 몸이나 발이 네트나 중앙선 너머에 닿지 않도록 주의해야 합니다!',
+        tips: [
+          '상대 공격수의 스윙 속도가 갑자기 줄어들면 즉시 "짧다!"를 외치고 앞으로 뛰어듭니다.',
+          '원바운드 후 2번째 바운드가 일어나기 전에 발등이나 발끝을 공 밑에 살짝 밀어 넣습니다.',
+          '넘어지더라도 네트에 손이나 발이 닿으면 실점이므로 네트 앞에서 브레이크를 잡습니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '연타 징후 포착', text: '레드 공격수가 힘을 빼며 연타를 시도하자 블루 공격수가 "짧다!"를 외칩니다.' },
+          { t: 1.3, phase: '네트 앞 짧은 드롭', text: '공이 네트 90cm를 살짝 넘어 블루 네트 앞 빈 공간으로 뚝 떨어집니다.' },
+          { t: 2.6, phase: '블루 공격수 전진 세이브!', text: '블루 공격수가 번개처럼 달려 나와 네트에 닿지 않고 발끝으로 극적으로 걷어 올립니다!' },
+          { t: 3.9, phase: '세터 안전 연결', text: '세터가 공을 받아 다시 안정적인 팀 공격으로 전환합니다!' }
+        ],
+        players: {
+          b1: [[0, -5.8, -1.8], [2.6, -2.2, -0.6], [4.8, -3.4, -1.2]],
+          b2: [[0, -5.4, 2.2], [3.9, -4.4, 1.4], [4.8, -4.4, 1.4]],
+          b3: [[0, -10.2, -3.0], [4.8, -9.2, -2.8]],
+          b4: [[0, -10.2, 3.0], [4.8, -9.2, 2.8]],
+          r1: [[0, 3.2, -1.0], [1.3, 1.8, -0.6], [4.8, 3.2, -1.0]],
+          r2: [[0, 4.4, 2.0], [4.8, 4.8, 2.0]],
+          r3: [[0, 9.8, 3.0], [4.8, 9.8, 3.0]],
+          r4: [[0, 9.8, -3.0], [4.8, 9.8, -3.0]]
+        },
+        ball: [
+          { t0: 0.0, t1: 1.3, mode: 'pass', from: [4.4, 2.0], to: [1.8, -0.6], peak: 3.4 },
+          { t0: 1.3, t1: 2.6, mode: 'bounce', from: [1.8, -0.6], to: [-2.2, -0.6], peak: 2.4 },
+          { t0: 2.6, t1: 3.9, mode: 'pass', from: [-2.2, -0.6], to: [-4.4, 1.4], peak: 3.5 },
+          { t0: 3.9, t1: 4.8, mode: 'hold', from: [-4.4, 1.4], to: [-4.4, 1.4], peak: 0.5 }
+        ]
+      },
+      {
+        id: 'jg_def_6', category: 'defense',
+        title: '6. 서브 리시브 3인 분담 (첫 득점의 시작)',
+        formation: '서브 리시브 대형 · 안정적 연결',
+        duration: 5.0,
+        question: '상대 서브를 받을 때 공이 두 선수 사이 애매한 곳으로 날아오면 실수하지 않기 위해 어떻게 해야 할까요?',
+        hint: '공이 날아오는 순간 더 받기 편한 선수가 먼저 "내 공(마인)!"을 크게 외치고, 나머지 동료는 즉시 양보해 충돌을 막아야 합니다!',
+        tips: [
+          '세터는 앞쪽에 대기하고, 공격수·좌수비·우수비 3명이 코트를 3등분해 서브를 기다립니다.',
+          '서브는 거리가 멀어 날아오는 시간이 길므로, 공의 낙하지점으로 발을 먼저 옮깁니다.',
+          '서브 리시브가 세터에게 정확히 가면 그 랠리의 70% 이상을 유리하게 가져갑니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '서브 리시브 3인 정렬', text: '레드 팀이 서브를 준비하자 블루 3명의 리시버가 코트를 3등분해 집중합니다.' },
+          { t: 1.0, phase: '상대 깊은 서브 발사', text: '레드 서버가 엔드라인 뒤에서 블루 중앙 뒷공간으로 긴 서브를 넣습니다.' },
+          { t: 2.8, phase: '"내 공!" 우수비 깔끔한 리시브', text: '블루 우수비가 먼저 콜을 외치며 한 발 앞으로 나와 부드럽게 세터에게 올립니다!' },
+          { t: 4.2, phase: '완벽한 1단 연결', text: '세터가 공을 편안하게 받으며 이상적인 3단 공격을 시작합니다!' }
+        ],
+        players: {
+          b1: [[0, -6.4, -2.4], [5.0, -4.0, -1.8]],
+          b2: [[0, -4.0, 2.0], [4.2, -3.8, 1.4], [5.0, -3.8, 1.4]],
+          b3: [[0, -10.0, -2.8], [5.0, -9.2, -2.8]],
+          b4: [[0, -9.8, 2.6], [2.8, -9.0, 1.0], [5.0, -9.2, 2.4]],
+          r1: [[0, 14.6, 0.8], [1.0, 14.0, 0.8], [5.0, 5.5, 0.8]],
+          r2: [[0, 4.6, -2.0], [5.0, 4.4, -1.8]],
+          r3: [[0, 9.8, 3.0], [5.0, 9.6, 2.8]],
+          r4: [[0, 9.8, -3.0], [5.0, 9.6, -2.8]]
+        },
+        ball: [
+          { t0: 0.0, t1: 1.0, mode: 'hold', from: [14.0, 0.8], to: [14.0, 0.8], peak: 0.9 },
+          { t0: 1.0, t1: 2.8, mode: 'serve', from: [14.0, 0.8], to: [-9.0, 1.0], peak: 3.8 },
+          { t0: 2.8, t1: 4.2, mode: 'pass', from: [-9.0, 1.0], to: [-3.8, 1.4], peak: 3.7 },
+          { t0: 4.2, t1: 5.0, mode: 'hold', from: [-3.8, 1.4], to: [-3.8, 1.4], peak: 0.5 }
+        ]
+      },
+      {
+        id: 'jg_def_7', category: 'defense',
+        title: '7. 헤딩 수비 연결 (높이 튀는 공 대응)',
+        formation: '턱 이상 머리 허용 · 안전한 토스',
+        duration: 5.0,
+        question: '강한 공이 바닥에 튕긴 뒤 가슴이나 얼굴 높이로 너무 높게 튀어 올랐을 때 발로 차기 어렵다면 어떻게 받을까요?',
+        hint: '발을 무리하게 높게 들지 말고, 무릎을 살짝 굽혀 "이마(턱 이상의 머리)"로 부드럽게 세터 쪽으로 띄워 주는 헤딩 수비가 안전하고 정확합니다!',
+        tips: [
+          '허벅지·가슴·어깨에 닿으면 반칙이므로 공 밑으로 재빨리 들어가 이마로만 맞힙니다.',
+          '이마로 공을 세게 때리지 않고 쿠션처럼 부드럽게 위로 띄워 세터에게 시간을 줍니다.',
+          '높은 바운드 공을 헤딩으로 살려내면 팀 분위기가 단번에 살아납니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '강한 바운드 공격 대비', text: '상대가 높이 튀어 오르는 강한 찍기 공격을 시도합니다.' },
+          { t: 1.3, phase: '높게 튀는 바운드 공', text: '공이 블루 코트 뒤쪽 바닥을 강하게 치고 얼굴 높이로 높게 솟아오릅니다.' },
+          { t: 2.8, phase: '침착한 이마 헤딩 리시브!', text: '블루 좌수비가 발 대신 이마로 부드럽게 받아 세터 쪽으로 높게 띄워 올립니다!' },
+          { t: 4.2, phase: '안정적 2단 연결', text: '높게 뜬 공을 세터가 여유 있게 받으며 위기를 기회로 바꿉니다!' }
+        ],
+        players: {
+          b1: [[0, -5.2, -1.8], [5.0, -3.6, -1.4]],
+          b2: [[0, -4.4, 2.0], [4.2, -3.8, 1.4], [5.0, -3.8, 1.4]],
+          b3: [[0, -9.8, -2.6], [2.8, -10.2, -2.2], [5.0, -9.2, -2.4]],
+          b4: [[0, -9.8, 2.8], [5.0, -9.2, 2.8]],
+          r1: [[0, 3.6, -1.2], [1.3, 2.2, -1.0], [5.0, 3.6, -1.2]],
+          r2: [[0, 4.4, 2.0], [5.0, 4.8, 2.0]],
+          r3: [[0, 9.8, 3.0], [5.0, 9.8, 3.0]],
+          r4: [[0, 9.8, -3.0], [5.0, 9.8, -3.0]]
+        },
+        ball: [
+          { t0: 0.0, t1: 1.3, mode: 'pass', from: [4.4, 2.0], to: [2.2, -1.0], peak: 3.4 },
+          { t0: 1.3, t1: 2.8, mode: 'bounce', from: [2.2, -1.0], to: [-10.2, -2.2], peak: 3.2 },
+          { t0: 2.8, t1: 4.2, mode: 'pass', from: [-10.2, -2.2], to: [-3.8, 1.4], peak: 4.2 },
+          { t0: 4.2, t1: 5.0, mode: 'hold', from: [-3.8, 1.4], to: [-3.8, 1.4], peak: 0.5 }
+        ]
+      },
+      {
+        id: 'jg_def_8', category: 'defense',
+        title: '8. 코트 밖 추격 세이브 (자유지역 활용)',
+        formation: '끝까지 포기 않는 허슬 · 3터치 활용',
+        duration: 5.4,
+        question: '공이 우리 코트 안에 한 번 튕긴 뒤 사이드라인 밖 자유지역으로 멀리 굴러가면 이미 실점일까요?',
+        hint: '아닙니다! 공이 코트 안에서 첫 바운드된 뒤 2번째 바운드가 나기 전이라면, 코트 밖 자유지역까지 쫓아가서 살려낼 수 있습니다!',
+        tips: [
+          '라인 안쪽에 닿은 공이 밖으로 튕겨 나갈 때는 끝까지 전력 질주해 쫓아갑니다.',
+          '코트 밖에서는 무리하게 공격하지 말고 코트 중앙으로 높게 띄워 2번째 바운드를 방지합니다.',
+          '동료들은 코트 밖에서 넘어오는 공을 3번째 터치로 안전하게 상대 코트로 넘겨줍니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '측면 깊은 각도 공격', text: '상대가 오른쪽 사이드라인 안쪽을 스치고 밖으로 튕겨 나가는 예리한 공을 찹니다.' },
+          { t: 2.4, phase: '자유지역 전력 추격 세이브!', text: '블루 우수비가 코트 밖 자유지역까지 달려가 2번째 바운드 직전에 극적으로 살려냅니다!' },
+          { t: 3.8, phase: '세터의 침착한 연결', text: '코트 안으로 높게 돌아온 공을 세터가 공격수에게 안전하게 넘겨줍니다.' },
+          { t: 5.0, phase: '투혼의 넘기기 성공!', text: '공격수가 3번째 터치로 공을 상대 코트 깊숙이 넘기며 실점을 막아냅니다!' }
+        ],
+        players: {
+          b1: [[0, -5.2, -1.6], [4.4, -3.4, -1.0], [5.4, -4.0, -1.2]],
+          b2: [[0, -4.4, 2.0], [3.6, -5.2, 2.4], [5.4, -4.8, 2.0]],
+          b3: [[0, -9.8, -3.0], [5.4, -9.0, -2.6]],
+          b4: [[0, -9.2, 3.6], [2.4, -11.4, 7.2], [5.4, -9.6, 3.4]],
+          r1: [[0, 3.6, -1.8], [1.0, 2.2, -1.4], [5.4, 3.8, -1.6]],
+          r2: [[0, 4.4, 1.8], [5.4, 4.8, 1.8]],
+          r3: [[0, 9.8, 3.0], [5.4, 9.8, 3.0]],
+          r4: [[0, 9.8, -3.0], [5.4, 9.8, -3.0]]
+        },
+        ball: [
+          { t0: 0.0, t1: 1.0, mode: 'pass', from: [4.4, 1.8], to: [2.2, -1.4], peak: 3.2 },
+          { t0: 1.0, t1: 2.4, mode: 'bounce', from: [2.2, -1.4], to: [-11.4, 7.2], peak: 2.6 },
+          { t0: 2.4, t1: 3.6, mode: 'pass', from: [-11.4, 7.2], to: [-5.2, 2.4], peak: 4.4 },
+          { t0: 3.6, t1: 4.4, mode: 'pass', from: [-5.2, 2.4], to: [-3.4, -1.0], peak: 3.2 },
+          { t0: 4.4, t1: 5.4, mode: 'attack', from: [-3.4, -1.0], to: [9.8, 0.8], peak: 3.4 }
+        ]
+      },
+      {
+        id: 'jg_def_9', category: 'defense',
+        title: '9. 네트 앞 가로막기(블로킹) & 커버',
+        formation: '발바닥·머리 블로킹 · 동료 백업',
+        duration: 4.8,
+        question: '족구에서도 배구처럼 네트 앞에서 상대 공격을 바로 가로막기(블로킹)할 수 있을까요?',
+        hint: '네! 무릎 미만의 다리나 턱 이상의 머리를 사용해 네트에 닿지 않고 가로막기를 할 수 있습니다. 단, 공이 튕길 것에 대비해 동료들이 가까이 커버해야 합니다!',
+        tips: [
+          '상대 토스가 네트에 바짝 붙었을 때 공격수가 네트 앞에서 다리를 들어 직선 코스를 막습니다.',
+          '가로막기 시 발이나 몸이 네트를 건드리거나 중앙선을 넘으면 반칙입니다.',
+          '세터와 좌·우수비는 블로킹에 맞고 튕기는 공을 받기 위해 한 걸음 앞쪽으로 커버합니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '네트 근접 공격 포착', text: '상대 토스가 네트에 바짝 붙자 블루 공격수가 가로막기 타이밍을 잡습니다.' },
+          { t: 1.5, phase: '네트 앞 완벽한 가로막기!', text: '레드 공격수의 강한 킥을 블루 공격수가 네트 앞에서 발로 정확히 가로막아 냅니다!' },
+          { t: 2.8, phase: '블로킹 리바운드 커버', text: '가로막기에 맞고 우리 쪽으로 살짝 튕긴 공을 커버 들어온 블루 세터가 침착하게 올립니다.' },
+          { t: 4.1, phase: '안전한 반격 연결', text: '수비에서 곧바로 공격으로 이어지며 상대의 기세를 완벽히 꺾어 놓습니다!' }
+        ],
+        players: {
+          b1: [[0, -3.4, -1.2], [1.6, -1.2, -0.8], [4.8, -3.2, -1.4]],
+          b2: [[0, -4.6, 2.0], [2.9, -4.2, 0.8], [4.8, -4.4, 1.4]],
+          b3: [[0, -8.8, -2.8], [4.8, -8.6, -2.6]],
+          b4: [[0, -8.8, 2.6], [4.8, -8.6, 2.6]],
+          r1: [[0, 3.2, -1.0], [1.2, 1.4, -0.8], [4.8, 3.2, -1.0]],
+          r2: [[0, 4.2, 2.0], [4.8, 4.6, 2.0]],
+          r3: [[0, 9.6, 3.0], [4.8, 9.6, 3.0]],
+          r4: [[0, 9.6, -3.0], [4.8, 9.6, -3.0]]
+        },
+        ball: [
+          { t0: 0.0, t1: 1.2, mode: 'pass', from: [4.2, 2.0], to: [1.4, -0.8], peak: 3.3 },
+          { t0: 1.2, t1: 1.6, mode: 'pass', from: [1.4, -0.8], to: [-1.2, -0.8], peak: 2.3 },
+          { t0: 1.6, t1: 2.9, mode: 'pass', from: [-1.2, -0.8], to: [-4.2, 0.8], peak: 3.2 },
+          { t0: 2.9, t1: 4.1, mode: 'pass', from: [-4.2, 0.8], to: [-3.2, -1.4], peak: 3.4 },
+          { t0: 4.1, t1: 4.8, mode: 'hold', from: [-3.2, -1.4], to: [-3.2, -1.4], peak: 0.6 }
+        ]
+      },
+      {
+        id: 'jg_def_10', category: 'defense',
+        title: '10. 수비 후 번개 역습 (리시브-토스-킥 완성)',
+        formation: '완벽한 수비 전환 · 3박자 골',
+        duration: 5.4,
+        question: '어려운 수비를 막아낸 직후 우리 팀이 가장 완벽하게 득점하는 3박자 공식은 무엇일까요?',
+        hint: '1박자(안정적 첫 리시브) → 2박자(세터의 정확한 토스) → 3박자(공격수의 빈 공간 마무리)! 4명 모두가 자기 역할을 해낼 때 최고의 팀워크가 완성됩니다.',
+        tips: [
+          '수비가 성공하면 공격수는 즉시 뒤로 물러나 도움닫기 공간을 확보합니다.',
+          '세터는 상대 수비수들이 공격 후 아직 복귀하지 못한 빈 곳을 보고 토스합니다.',
+          '수비 성공의 기세를 몰아 자신감 있는 발안축 마무리로 랠리를 끝냅니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '상대 강타 정면 수비', text: '상대 공격수가 중앙 깊숙이 강타를 날리자 블루 우수비가 온몸을 낮춰 막아냅니다.' },
+          { t: 2.4, phase: '완벽한 1단 리시브 → 세터', text: '블루 우수비가 공을 정확히 세터 앞쪽으로 띄워 올리며 역습을 시작합니다.' },
+          { t: 3.5, phase: '세터의 빠른 역습 토스', text: '세터가 지체 없이 공격수에게 찰떡같은 A토스를 올려 줍니다.' },
+          { t: 4.4, phase: '번개 역습 마무리 득점!', text: '공격수가 상대 수비가 흐트러진 빈 구석에 시원하게 꽂아 넣으며 완벽히 승리합니다!' }
+        ],
+        players: {
+          b1: [[0, -5.8, -2.0], [3.5, -3.4, -1.4], [4.3, -2.0, -0.8], [5.4, -2.4, -0.8]],
+          b2: [[0, -4.4, 2.0], [2.8, -3.6, 1.4], [5.4, -4.4, 1.6]],
+          b3: [[0, -9.8, -3.0], [5.4, -8.8, -2.8]],
+          b4: [[0, -9.6, 2.6], [1.8, -9.2, 1.6], [5.4, -8.6, 2.4]],
+          r1: [[0, 3.6, -1.2], [0.8, 2.2, -0.8], [5.4, 4.4, -1.0]],
+          r2: [[0, 4.4, 2.0], [5.4, 5.2, 2.2]],
+          r3: [[0, 9.8, 3.0], [5.4, 9.6, 2.6]],
+          r4: [[0, 9.8, -3.0], [5.4, 9.0, -2.2]]
+        },
+        ball: [
+          { t0: 0.0, t1: 0.8, mode: 'pass', from: [4.4, 2.0], to: [2.2, -0.8], peak: 3.0 },
+          { t0: 0.8, t1: 1.8, mode: 'attack', from: [2.2, -0.8], to: [-9.2, 1.6], peak: 2.7 },
+          { t0: 1.8, t1: 2.8, mode: 'pass', from: [-9.2, 1.6], to: [-3.6, 1.4], peak: 3.6 },
+          { t0: 2.8, t1: 4.3, mode: 'pass', from: [-3.6, 1.4], to: [-2.0, -0.8], peak: 3.7 },
+          { t0: 4.3, t1: 5.4, mode: 'attack', from: [-2.0, -0.8], to: [11.0, -3.8], peak: 2.6 }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. 8 INTERACTIVE SVG QUIZ QUESTIONS
+    // =========================================================================
+    const QUIZ_DATA = [
+      {
+        category: '초등부 규격',
+        question: '대한민국족구협회(KJA) 초등부 공식 경기규칙에서 코트 크기와 네트 높이는 얼마일까요?',
+        svg: `<svg viewBox="0 0 360 150" class="w-full h-36 rounded-xl bg-teal-950 border border-teal-800">
+          <rect x="30" y="25" width="300" height="100" fill="#0d9488" stroke="#fff" stroke-width="2.5"/>
+          <line x1="180" y1="20" x2="180" y2="130" stroke="#facc15" stroke-width="4" stroke-dasharray="6,4"/>
+          <text x="105" y="80" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">한쪽 6.5m</text>
+          <text x="255" y="80" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">한쪽 6.5m</text>
+          <text x="180" y="16" fill="#fde047" font-size="12" font-weight="800" text-anchor="middle">네트 높이 = ? cm</text>
+          <text x="180" y="143" fill="#cbd5e1" font-size="11" font-weight="700" text-anchor="middle">전체 길이 13m × 폭 5.5m</text>
+        </svg>`,
+        options: ['15m × 6.5m, 네트 105cm', '13m × 5.5m, 네트 90cm', '18m × 9m, 네트 190cm', '10m × 5m, 네트 70cm'],
+        answer: 1,
+        explain: '초등부는 성인 남자부(15m×6.5m, 105cm)보다 작게 설계된 13m(6.5m×2) × 5.5m 코트와 네트 높이 90cm 규정을 적용합니다.'
+      },
+      {
+        category: '신체 허용 부위',
+        question: '족구 경기 중 공을 터치해도 반칙이 아닌 신체 부위 조합으로 옳은 것은?',
+        svg: `<svg viewBox="0 0 360 150" class="w-full h-36 rounded-xl bg-slate-900 border border-slate-700">
+          <circle cx="180" cy="34" r="14" fill="#10b981"/>
+          <rect x="166" y="50" width="28" height="40" rx="6" fill="#ef4444" opacity="0.8"/>
+          <line x1="172" y1="90" x2="170" y2="112" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>
+          <line x1="188" y1="90" x2="190" y2="112" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>
+          <line x1="170" y1="115" x2="168" y2="138" stroke="#10b981" stroke-width="7" stroke-linecap="round"/>
+          <line x1="190" y1="115" x2="192" y2="138" stroke="#10b981" stroke-width="7" stroke-linecap="round"/>
+          <text x="265" y="38" fill="#34d399" font-size="12" font-weight="800">초록: 허용 부위</text>
+          <text x="265" y="76" fill="#f87171" font-size="12" font-weight="800">빨강: 반칙(터치 불가)</text>
+          <text x="90" y="130" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">무릎 미만 다리</text>
+        </svg>`,
+        options: ['무릎 미만의 다리와 턱 이상의 머리', '허벅지·무릎·발과 머리 전체', '어깨·가슴·발과 머리', '손을 제외한 온몸 전체'],
+        answer: 0,
+        explain: '대한민국족구협회 공식 규정상 신체 허용 부위는 "무릎 미만의 다리(발·발목·정강이)"와 "턱 이상의 머리"뿐입니다. 무릎이나 허벅지에 닿으면 반칙입니다.'
+      },
+      {
+        category: '서브 규칙',
+        question: '족구 서브에 대한 설명으로 옳지 않은(틀린) 것은 무엇일까요?',
+        svg: `<svg viewBox="0 0 360 150" class="w-full h-36 rounded-xl bg-teal-950 border border-teal-800">
+          <rect x="75" y="25" width="245" height="100" fill="#0f766e" stroke="#fff" stroke-width="2"/>
+          <rect x="25" y="25" width="50" height="100" fill="#f59e0b" fill-opacity="0.25" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5,4"/>
+          <circle cx="50" cy="75" r="10" fill="#3b82f6" stroke="#fff" stroke-width="2"/>
+          <path d="M 60 72 Q 160 15 245 75" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="6,4"/>
+          <text x="50" y="142" fill="#fde047" font-size="11" font-weight="800" text-anchor="middle">서브 제한구역 3m</text>
+          <text x="200" y="45" fill="#fff" font-size="12" font-weight="800" text-anchor="middle">주심 호각 후 5초 이내!</text>
+        </svg>`,
+        options: ['경기 중인 4명의 선수 누구나 자유롭게 서브할 수 있다', '주심의 시작 신호 후 5초 이내에 서브해야 한다', '서브 공이 네트에 맞고 넘어가면 인플레이(계속 진행)다', '서브는 공을 바닥에 한 번 튀긴 뒤(원바운드) 차야 한다'],
+        answer: 3,
+        explain: '서브는 반드시 "노 바운드(손에서 놓자마자 직접 차기)"로 실시해야 합니다. 공을 바닥에 튀기고 차면 실점입니다!'
+      },
+      {
+        category: '터치 & 바운드',
+        question: '우리 코트로 공이 넘어왔을 때 허용되는 최대 터치 횟수와 바운드 규칙은?',
+        svg: `<svg viewBox="0 0 360 150" class="w-full h-36 rounded-xl bg-slate-900 border border-slate-700">
+          <path d="M 35 45 Q 75 130 110 75 Q 150 20 190 125 Q 230 65 270 30 Q 305 55 330 85" fill="none" stroke="#38bdf8" stroke-width="3"/>
+          <circle cx="75" cy="122" r="5" fill="#facc15"/><text x="75" y="142" fill="#facc15" font-size="10" text-anchor="middle">1바운드</text>
+          <circle cx="110" cy="75" r="7" fill="#3b82f6"/><text x="110" y="62" fill="#fff" font-size="10" text-anchor="middle">1터치</text>
+          <circle cx="190" cy="122" r="5" fill="#facc15"/><text x="190" y="142" fill="#facc15" font-size="10" text-anchor="middle">2바운드</text>
+          <circle cx="225" cy="75" r="7" fill="#3b82f6"/><text x="225" y="62" fill="#fff" font-size="10" text-anchor="middle">2터치</text>
+          <circle cx="270" cy="30" r="7" fill="#10b981"/><text x="275" y="20" fill="#34d399" font-size="10" text-anchor="middle">3터치 공격</text>
+        </svg>`,
+        options: ['3바운드 3터치 이내 (단, 연속 2바운드 금지)', '무조건 노바운드 3터치만 가능', '1바운드 5터치 이내', '같은 선수가 연속으로 2번 차도 됨'],
+        answer: 0,
+        explain: '족구는 3바운드 3터치 이내에 자유롭게 플레이할 수 있습니다. 다만 공이 터치 없이 연속으로 2번 튀거나(투바운드), 같은 선수가 연속 2번 차면(더블터치) 실점입니다.'
+      },
+      {
+        category: '세트 & 점수',
+        question: '공식 3세트 족구 경기에서 한 세트의 승리 점수와 14-14 듀스 시 상한 점수는?',
+        svg: `<svg viewBox="0 0 360 150" class="w-full h-36 rounded-xl bg-slate-900 border border-slate-700">
+          <rect x="45" y="32" width="110" height="80" rx="12" fill="#1e40af"/>
+          <rect x="205" y="32" width="110" height="80" rx="12" fill="#b91c1c"/>
+          <text x="100" y="84" fill="#fff" font-size="34" font-weight="900" text-anchor="middle">14</text>
+          <text x="260" y="84" fill="#fff" font-size="34" font-weight="900" text-anchor="middle">14</text>
+          <text x="180" y="80" fill="#facc15" font-size="22" font-weight="900" text-anchor="middle">:</text>
+          <text x="180" y="135" fill="#94a3b8" font-size="12" font-weight="700" text-anchor="middle">듀스 발생! 최대 몇 점까지 갈까?</text>
+        </svg>`,
+        options: ['11점 선승, 듀스 상한 15점', '15점 선승, 듀스 상한 19점', '21점 선승, 듀스 상한 25점', '25점 선승, 듀스 상한 없음'],
+        answer: 1,
+        explain: '한 세트는 15점 선취이며, 14-14 듀스 시 2점 차로 먼저 앞서면 승리하고 상한 점수는 19점입니다. 최종 3세트는 8점 선취 시 코트를 교체합니다.'
+      },
+      {
+        category: '라인 & 안테나',
+        question: '공이 상대 코트의 사이드라인 흰 선 위에 살짝 걸려 떨어졌을 때 올바른 판정은?',
+        svg: `<svg viewBox="0 0 360 150" class="w-full h-36 rounded-xl bg-teal-950 border border-teal-800">
+          <rect x="40" y="25" width="280" height="100" fill="#0d9488"/>
+          <line x1="40" y1="25" x2="320" y2="25" stroke="#fff" stroke-width="7"/>
+          <circle cx="180" cy="25" r="14" fill="#facc15" stroke="#0f172a" stroke-width="2.5"/>
+          <text x="180" y="85" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">라인 위에 공이 닿았다!</text>
+        </svg>`,
+        options: ['아웃(OUT)으로 상대 득점', '인(IN)으로 공격 팀 득점', '심판 재량으로 다시 경기(노카운트)', '공의 절반 이상이 안쪽에 있어야만 인(IN)'],
+        answer: 1,
+        explain: '사이드라인과 엔드라인의 어느 부분이라도 공이 조금이라도 터치하면 인(IN)으로 인정됩니다!'
+      },
+      {
+        category: '전술 판단',
+        question: '우리 팀이 강한 공격을 여러 번 성공해 상대 수비수 2명이 엔드라인 뒤로 깊게 물러섰습니다. 이때 가장 효과적인 다음 공격은?',
+        svg: `<svg viewBox="0 0 360 150" class="w-full h-36 rounded-xl bg-teal-950 border border-teal-800">
+          <rect x="30" y="20" width="300" height="110" fill="#0d9488" stroke="#fff" stroke-width="2"/>
+          <line x1="180" y1="20" x2="180" y2="130" stroke="#facc15" stroke-width="3"/>
+          <circle cx="145" cy="75" r="10" fill="#3b82f6" stroke="#fff" stroke-width="2"/>
+          <circle cx="295" cy="45" r="10" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+          <circle cx="295" cy="105" r="10" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+          <rect x="192" y="35" width="60" height="80" rx="8" fill="#fde047" fill-opacity="0.28" stroke="#fde047" stroke-dasharray="4,4"/>
+          <text x="222" y="79" fill="#fde047" font-size="11" font-weight="800" text-anchor="middle">빈 앞공간</text>
+        </svg>`,
+        options: ['강하게 차는 척하다 네트 바로 앞에 떨어뜨리는 연타(페인트)', '무조건 더 세게 엔드라인 밖으로 차기', '공격하지 않고 세터에게 다시 패스하기', '수비수 정면으로 높게 띄워 주기'],
+        answer: 0,
+        explain: '상대가 강타를 의식해 뒤로 물러서면 네트 바로 앞이 넓게 비게 됩니다. 강타 모션 후 힘을 뺀 연타(드롭 페인트)가 최고의 선택입니다!'
+      },
+      {
+        category: '교체 & 포지션',
+        question: '족구 경기 중 선수 교체 및 코트 내 포지션 위치에 대한 설명으로 옳은 것은?',
+        svg: `<svg viewBox="0 0 360 150" class="w-full h-36 rounded-xl bg-slate-900 border border-slate-700">
+          <rect x="40" y="25" width="280" height="100" rx="8" fill="#134e4a" stroke="#fff" stroke-width="2"/>
+          <circle cx="110" cy="55" r="11" fill="#3b82f6"/><text x="110" y="59" fill="#fff" font-size="9" font-weight="800" text-anchor="middle">공격</text>
+          <circle cx="140" cy="95" r="11" fill="#0284c7"/><text x="140" y="99" fill="#fff" font-size="9" font-weight="800" text-anchor="middle">세터</text>
+          <circle cx="70" cy="48" r="11" fill="#1d4ed8"/><text x="70" y="52" fill="#fff" font-size="9" font-weight="800" text-anchor="middle">좌</text>
+          <circle cx="70" cy="102" r="11" fill="#1e40af"/><text x="70" y="106" fill="#fff" font-size="9" font-weight="800" text-anchor="middle">우</text>
+          <text x="240" y="72" fill="#5eead4" font-size="12" font-weight="800" text-anchor="middle">세트당 3명 교체</text>
+          <text x="240" y="92" fill="#cbd5e1" font-size="11" text-anchor="middle">포지션 위치 자유 배치</text>
+        </svg>`,
+        options: ['배구처럼 매 득점마다 시계 방향으로 로테이션해야 한다', '세트당 3명 이내 자유 교체 가능하며, 코트 내 위치는 자유롭게 배치한다', '교체는 한 경기 전체에서 1번만 가능하다', '공격수만 공을 넘길 수 있고 수비수는 공격할 수 없다'],
+        answer: 1,
+        explain: '족구는 배구와 달리 로테이션 의무가 없어 포지션에 관계없이 자유롭게 위치할 수 있으며, 선수 교체는 매 세트당 3명(3회) 이내 자유롭게 가능합니다.'
+      }
+    ];
+
+    // =========================================================================
+    // 4. 12 OFFICIAL ELEMENTARY JOKGU RULEBOOK CARDS
+    // =========================================================================
+    const RULES_DATA = [
+      {
+        cat: 'court', tag: '코트 규격', title: '1. 초등부 전용 코트 (13m × 5.5m)',
+        body: '초등부 코트는 사이드라인 6.5m씩 양 팀 전체 13m, 엔드라인 폭 5.5m입니다. 엔드라인 뒤쪽으로 3m는 서브 제한구역이며, 사방에 장애물이 없는 자유지역을 둡니다.',
+        tip: '체육관에 테이프로 간이 코트를 그릴 때 배드민턴 단식 코트(13.4m×5.18m)와 크기가 거의 비슷해 활용하기 좋습니다!'
+      },
+      {
+        cat: 'court', tag: '네트 · 안테나', title: '2. 네트 높이 90cm & 안테나 150cm',
+        body: '초등부 네트 높이는 중앙 기준 90cm(성인 남자 105cm)입니다. 양쪽 안테나는 사이드라인에서 공 지름(21cm)만큼 바깥에 설치하며 높이는 지면에서 150cm입니다.',
+        tip: '공이 안테나 바깥쪽이나 안테나에 닿고 넘어가면 아웃이므로, 연습 시 안테나 안쪽 통과 습관을 길러 주세요.'
+      },
+      {
+        cat: 'court', tag: '공인구 · 인원', title: '3. 4대4 경기 & 초등부 경량 공인구',
+        body: '한 팀 4명(공격수·세터·좌수비·우수비)이 출전합니다. 초등부 공인구는 지름 200~205mm, 무게 290±10g의 부드러운 경량 족구공을 사용합니다.',
+        tip: '초등학생 발목 보호를 위해 공기압을 너무 빵빵하게 넣지 말고 손가락으로 눌렀을 때 살짝 들어갈 정도로 맞춰 주세요.'
+      },
+      {
+        cat: 'play', tag: '허용 부위', title: '4. 무릎 미만 다리 & 턱 이상 머리만 허용',
+        body: '신체 허용 부위는 오직 무릎 미만의 다리(발·발목·정강이)와 턱 이상의 머리뿐입니다. 허벅지, 무릎, 팔, 어깨, 가슴에 공이 닿으면 즉시 반칙(실점)입니다.',
+        tip: '높게 튀는 공을 무릎이나 가슴으로 받지 않도록, 몸을 낮춰 이마 헤딩으로 연결하는 연습을 자주 해 주세요.'
+      },
+      {
+        cat: 'play', tag: '터치 · 바운드', title: '5. 3바운드 3터치 이내 자유 플레이',
+        body: '우리 코트로 넘어온 공은 최대 3바운드 3터치 이내에 상대 코트로 넘겨야 합니다. 단, 터치 없이 연속 2번 튀는(투바운드) 경우와 한 선수가 연속 2번 차는(더블터치) 경우는 실점입니다.',
+        tip: '초등부에서는 "원바운드-리시브 → 원바운드-토스 → 원바운드-공격" 리듬을 익히면 랠리가 훨씬 길어지고 재미있어집니다!'
+      },
+      {
+        cat: 'play', tag: '라인 판정', title: '6. 라인 터치 시 인(IN) 판정',
+        body: '공이 사이드라인이나 엔드라인의 어느 부분에라도 조금이라도 닿으면 인(IN)으로 인정합니다. 코트 안 바운드 후 자유지역으로 나간 공도 2번째 바운드 전이면 쫓아가 살릴 수 있습니다.',
+        tip: '라인 근처 공을 눈으로만 보고 포기하지 말고 끝까지 쫓아가는 허슬 플레이를 칭찬해 주세요.'
+      },
+      {
+        cat: 'play', tag: '포지션 · 블로킹', title: '7. 포지션 자유 배치 & 네트 앞 가로막기',
+        body: '족구는 로테이션 의무가 없어 4명 모두 자유롭게 위치하고 누구나 공격할 수 있습니다. 허용 부위(발·머리)를 이용해 네트 앞에서 상대 공격을 직접 가로막기할 수도 있습니다.',
+        tip: '수업에서는 매 세트마다 공격수·세터·수비수 역할을 돌려 맡겨 모든 학생이 다양한 포지션을 경험하게 해 주세요.'
+      },
+      {
+        cat: 'serve', tag: '서브 규칙', title: '8. 노바운드 서브 & 5초 이내 실시',
+        body: '서브는 경기 중인 4명 누구나 넣을 수 있으며, 반드시 노바운드(손에서 놓자마자 직접 차기)로 주심 호각 후 5초 이내에 실시합니다. 발이 서브 제한구역(3m) 선을 밟거나 이탈하면 실점입니다.',
+        tip: '초등 초보자는 강한 서브보다 발 안쪽으로 정확히 코트 안쪽에 넣는 "안전 서브"부터 성공 경험을 쌓게 해 주세요.'
+      },
+      {
+        cat: 'serve', tag: '네트 인플레이', title: '9. 서브·공격 네트 터치 후 넘어가면 인플레이',
+        body: '서브나 공격한 공이 네트 상단을 맞고 상대 코트로 넘어가면 다시 하지 않고 그대로 인플레이(계속 진행)입니다. (배드민턴과 달리 서브 렛이 없습니다.)',
+        tip: '공이 네트에 맞고 뚝 떨어질 수 있으므로, 수비수들은 공이 네트에 닿아도 끝까지 시선을 떼지 말아야 합니다.'
+      },
+      {
+        cat: 'serve', tag: '세트 · 점수', title: '10. 3세트 15점제 (듀스 상한 19점)',
+        body: '모든 경기는 3세트(2세트 선승) 원칙이며, 랠리 포인트로 15점을 먼저 얻으면 승리합니다. 14-14 듀스 시 2점 차 선취(상한 19점)이며, 최종 3세트는 8점 선취 시 코트를 교체합니다.',
+        tip: '체육 수업 시간에 맞춰 1세트 11점 단판전이나 7분 시간제로 탄력 있게 운영하면 더 많은 모둠이 경기할 수 있습니다.'
+      },
+      {
+        cat: 'foul', tag: '네트 · 오버넷', title: '11. 네트 터치 & 중앙선 침범 반칙',
+        body: '경기 중 선수의 신체나 유니폼이 네트에 닿거나, 중앙선 아래·위로 상대 코트 공간을 침범해 방해하면(오버넷) 실점입니다.',
+        tip: '네트 앞 연타 수비나 가로막기 시 몸의 중심이 앞으로 쏠려 네트를 건드리지 않도록 반 발 여유를 두고 멈추는 연습이 중요합니다.'
+      },
+      {
+        cat: 'foul', tag: '교체 · 부상', title: '12. 세트당 3명 자유 교체 (5초 이내)',
+        body: '선수 교체는 감독 요청으로 매 세트당 3명 이내 자유롭게 가능하며, 주심 승인 후 5초 이내에 중앙 부심라인 2m 교체 구역에서 신속히 이루어져야 합니다.',
+        tip: '교체 대기 선수들도 벤치에서 "짧다!", "아웃!", "나이스 리시브!"를 함께 외치며 팀워크에 참여하도록 지도해 주세요.'
+      }
+    ];
+
+    // =========================================================================
+    // 5. STATE & CUSTOM TACTICS (localStorage)
+    // =========================================================================
+    let customTactics = [];
+    let activeCategory = 'attack';
+    let currentTactic = BASE_TACTICS[0];
+    let isPlaying = true;
+    let playTime = 0;
+    let playSpeed = 1.0;
+    let showLabels = true;
+    let lastTimestamp = performance.now();
+
+    function loadCustomTactics() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) customTactics = JSON.parse(raw);
+      } catch (e) { customTactics = []; }
+    }
+    function persistCustomTactics() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customTactics));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    // =========================================================================
+    // 6. THREE.JS 3D SCENE (OFFICIAL ELEMENTARY JOKGU COURT)
+    // =========================================================================
+    const threeCanvas = document.getElementById('threeCanvas');
+    const drawCanvas = document.getElementById('drawCanvas');
+    const canvasWrap = document.getElementById('canvasWrap');
+
+    const renderer = new THREE.WebGLRenderer({ canvas: threeCanvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0f172a);
+    scene.fog = new THREE.Fog(0x0f172a, 42, 85);
+
+    const camera = new THREE.PerspectiveCamera(42, 16 / 10, 0.1, 140);
+
+    // Camera Orbit State
+    const camState = {
+      target: new THREE.Vector3(0, 0.7, 0),
+      theta: 0.0,
+      phi: 0.88,
+      radius: 26.5,
+      goalTarget: new THREE.Vector3(0, 0.7, 0),
+      goalTheta: 0.0,
+      goalPhi: 0.88,
+      goalRadius: 26.5
+    };
+
+    const CAM_PRESETS = {
+      broadcast: { theta: 0.0,   phi: 0.90, radius: 27.5, tx: 0, ty: 0.6, tz: 0 },
+      attack:    { theta: -1.25, phi: 1.05, radius: 22.0, tx: 1.0, ty: 0.9, tz: 0 },
+      net:       { theta: 0.0,   phi: 1.18, radius: 15.5, tx: 0, ty: 1.2, tz: 0 },
+      side:      { theta: 0.0,   phi: 1.28, radius: 23.0, tx: 0, ty: 1.2, tz: 0 },
+      top:       { theta: 0.0,   phi: 0.06, radius: 31.5, tx: 0, ty: 0.0, tz: 0 }
+    };
+
+    function setCameraPreset(name) {
+      const p = CAM_PRESETS[name] || CAM_PRESETS.broadcast;
+      camState.goalTheta = p.theta;
+      camState.goalPhi = p.phi;
+      camState.goalRadius = p.radius;
+      camState.goalTarget.set(p.tx, p.ty, p.tz);
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        const active = btn.dataset.cam === name;
+        btn.className = active
+          ? 'cam-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-600 text-white shadow transition'
+          : 'cam-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900/80 text-slate-200 hover:bg-slate-800 border border-white/15 transition';
+      });
+    }
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 0.85);
+    scene.add(hemiLight);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+    dirLight.position.set(12, 24, 14);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    dirLight.shadow.camera.left = -22;
+    dirLight.shadow.camera.right = 22;
+    dirLight.shadow.camera.top = 15;
+    dirLight.shadow.camera.bottom = -15;
+    scene.add(dirLight);
+
+    // Build Jokgu Court
+    function buildCourt() {
+      const group = new THREE.Group();
+
+      // Outer Free Zone (Terracotta-orange official Jokgu mat border)
+      const outerGeo = new THREE.BoxGeometry(46, 0.3, 24);
+      const outerMat = new THREE.MeshStandardMaterial({ color: 0xb4533c, roughness: 0.85 });
+      const outerFloor = new THREE.Mesh(outerGeo, outerMat);
+      outerFloor.position.y = -0.16;
+      outerFloor.receiveShadow = true;
+      group.add(outerFloor);
+
+      // Inner Court Playing Surface (Emerald-Teal official Jokgu mat: 26u x 11u = 13m x 5.5m)
+      const courtGeo = new THREE.PlaneGeometry(HALF_L * 2, HALF_W * 2);
+      const courtMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.72 });
+      const courtMesh = new THREE.Mesh(courtGeo, courtMat);
+      courtMesh.rotation.x = -Math.PI / 2;
+      courtMesh.position.y = 0.005;
+      courtMesh.receiveShadow = true;
+      group.add(courtMesh);
+
+      // Subtle Center Brand Watermark on Court
+      const wmCanvas = document.createElement('canvas');
+      wmCanvas.width = 512; wmCanvas.height = 256;
+      const wctx = wmCanvas.getContext('2d');
+      wctx.fillStyle = 'rgba(255,255,255,0.10)';
+      wctx.font = '900 44px Inter, sans-serif';
+      wctx.textAlign = 'center';
+      wctx.fillText('RYONG JOKGU 4v4', 256, 138);
+      const wmTex = new THREE.CanvasTexture(wmCanvas);
+      const wmMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(9.5, 4.75),
+        new THREE.MeshBasicMaterial({ map: wmTex, transparent: true, depthWrite: false })
+      );
+      wmMesh.rotation.x = -Math.PI / 2;
+      wmMesh.position.set(0, 0.012, 0);
+      group.add(wmMesh);
+
+      // White Court Lines
+      const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const addLine = (w, d, x, z, mat = lineMat) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(x, 0.016, z);
+        group.add(m);
+      };
+      const lw = 0.14;
+      // Sidelines
+      addLine(HALF_L * 2 + lw, lw, 0, -HALF_W);
+      addLine(HALF_L * 2 + lw, lw, 0,  HALF_W);
+      // Endlines
+      addLine(lw, HALF_W * 2 + lw, -HALF_L, 0);
+      addLine(lw, HALF_W * 2 + lw,  HALF_L, 0);
+      // Center line
+      addLine(lw, HALF_W * 2 + lw, 0, 0);
+
+      // Service Restriction Zones (3m = 6u behind each endline)
+      const dashMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.75 });
+      for (const side of [-1, 1]) {
+        const sx = side * (HALF_L + SERVE_EXT);
+        // Back service line (dashed)
+        for (let z = -HALF_W + 0.5; z <= HALF_W - 0.5; z += 1.4) {
+          addLine(0.11, 0.75, sx, z, dashMat);
+        }
+        // Side extension lines (dashed)
+        for (let d = 0.6; d <= SERVE_EXT - 0.3; d += 1.3) {
+          addLine(0.7, 0.11, side * (HALF_L + d), -HALF_W, dashMat);
+          addLine(0.7, 0.11, side * (HALF_L + d),  HALF_W, dashMat);
+        }
+      }
+
+      // Net Posts (outside sideline + 1.0u)
+      const postMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.45, roughness: 0.35 });
+      const padMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
+      for (const zSign of [-1, 1]) {
+        const pz = zSign * (HALF_W + 1.0);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, NET_H + 0.45, 16), postMat);
+        post.position.set(0, (NET_H + 0.45) / 2, pz);
+        post.castShadow = true;
+        group.add(post);
+
+        const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 1.1, 16), padMat);
+        pad.position.set(0, 0.55, pz);
+        group.add(pad);
+      }
+
+      // Net Mesh (10cm grid texture, height 90cm = 1.80u, net band width 75cm = 1.50u)
+      const netCanvas = document.createElement('canvas');
+      netCanvas.width = 512; netCanvas.height = 128;
+      const nctx = netCanvas.getContext('2d');
+      nctx.clearRect(0, 0, 512, 128);
+      nctx.strokeStyle = 'rgba(255,255,255,0.72)';
+      nctx.lineWidth = 2;
+      for (let x = 0; x <= 512; x += 16) { nctx.beginPath(); nctx.moveTo(x, 0); nctx.lineTo(x, 128); nctx.stroke(); }
+      for (let y = 0; y <= 128; y += 16) { nctx.beginPath(); nctx.moveTo(0, y); nctx.lineTo(512, y); nctx.stroke(); }
+      const netTex = new THREE.CanvasTexture(netCanvas);
+      const netBandH = 1.35;
+      const netMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry((HALF_W + 1.0) * 2, netBandH),
+        new THREE.MeshBasicMaterial({ map: netTex, transparent: true, side: THREE.DoubleSide })
+      );
+      netMesh.rotation.y = Math.PI / 2;
+      netMesh.position.set(0, NET_H - netBandH / 2, 0);
+      group.add(netMesh);
+
+      // Top & Bottom White Net Tape
+      const tapeTop = new THREE.Mesh(
+        new THREE.BoxGeometry(0.08, 0.13, (HALF_W + 1.0) * 2),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })
+      );
+      tapeTop.position.set(0, NET_H, 0);
+      group.add(tapeTop);
+
+      // Antennas (21cm = 0.42u outside sideline, rising to 150cm = 3.0u, red/white stripes)
+      for (const zSign of [-1, 1]) {
+        const az = zSign * (HALF_W + ANTENNA_OFFSET);
+        const segs = 8;
+        const segH = (ANTENNA_H - (NET_H - netBandH)) / segs;
+        for (let i = 0; i < segs; i++) {
+          const seg = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.045, 0.045, segH, 10),
+            new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xef4444 : 0xffffff })
+          );
+          seg.position.set(0, (NET_H - netBandH) + segH * (i + 0.5), az);
+          group.add(seg);
+        }
+      }
+
+      scene.add(group);
+    }
+    buildCourt();
+
+    // Build Articulated Humanoid Players (4v4 with head, torso, arms, legs & kicking joints)
+    const playerMeshes = {};
+    const playerRigs = {};
+    const labelSprites = [];
+
+    function createLabelSprite(text, bgColor) {
+      const c = document.createElement('canvas');
+      c.width = 180; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      ctx.roundRect(10, 10, 160, 44, 14);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 24px "Noto Sans KR", Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 90, 33);
+      const tex = new THREE.CanvasTexture(c);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+      sp.scale.set(1.65, 0.58, 1);
+      sp.position.y = 2.95;
+      return sp;
+    }
+
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf6c99e, roughness: 0.55 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 });
+    const sockMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+
+    Object.entries(PLAYER_DEFS).forEach(([id, def]) => {
+      const root = new THREE.Group();
+
+      // Ground indicator ring
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.48, 0.65, 24),
+        new THREE.MeshBasicMaterial({ color: def.color, side: THREE.DoubleSide, transparent: true, opacity: 0.78 })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.03;
+      root.add(ring);
+
+      const jerseyMat = new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.42 });
+      const shortsMat = new THREE.MeshStandardMaterial({ color: def.team === 'blue' ? 0x0f172a : 0x450a0a, roughness: 0.65 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: def.team === 'blue' ? 0x38bdf8 : 0xfbbf24, roughness: 0.35 });
+
+      const bodyPivot = new THREE.Group();
+      root.add(bodyPivot);
+
+      // Pelvis / Shorts block
+      const hips = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.24, 0.28), shortsMat);
+      hips.position.y = 0.96;
+      hips.castShadow = true;
+      bodyPivot.add(hips);
+
+      // Helper to build articulated leg (hip -> thigh -> knee -> shin + jokgu shoe)
+      function makeLeg(sideX) {
+        const hipPivot = new THREE.Group();
+        hipPivot.position.set(sideX, 0.92, 0);
+
+        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.095, 0.44, 12), shortsMat);
+        thigh.position.y = -0.22;
+        thigh.castShadow = true;
+        hipPivot.add(thigh);
+
+        const kneePivot = new THREE.Group();
+        kneePivot.position.set(0, -0.44, 0);
+        hipPivot.add(kneePivot);
+
+        const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.072, 0.38, 12), skinMat);
+        shin.position.y = -0.19;
+        shin.castShadow = true;
+        kneePivot.add(shin);
+
+        const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.074, 0.14, 12), sockMat);
+        sock.position.y = -0.34;
+        kneePivot.add(sock);
+
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.12, 0.34), shoeMat);
+        shoe.position.set(0, -0.42, 0.08);
+        shoe.castShadow = true;
+        kneePivot.add(shoe);
+
+        return { hipPivot, kneePivot };
+      }
+
+      const leftLeg = makeLeg(0.15);
+      const rightLeg = makeLeg(-0.15);
+      bodyPivot.add(leftLeg.hipPivot);
+      bodyPivot.add(rightLeg.hipPivot);
+
+      // Torso pivot
+      const torsoPivot = new THREE.Group();
+      torsoPivot.position.set(0, 1.06, 0);
+      bodyPivot.add(torsoPivot);
+
+      const chest = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.66, 0.30), jerseyMat);
+      chest.position.y = 0.34;
+      chest.castShadow = true;
+      torsoPivot.add(chest);
+
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.09, 0.31), sockMat);
+      stripe.position.y = 0.48;
+      torsoPivot.add(stripe);
+
+      // Head + Hair
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 0.90, 0.02);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), skinMat);
+      head.castShadow = true;
+      headGroup.add(head);
+
+      const hair = new THREE.Mesh(
+        new THREE.SphereGeometry(0.252, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56),
+        hairMat
+      );
+      hair.position.y = 0.03;
+      hair.rotation.x = -0.18;
+      headGroup.add(hair);
+      torsoPivot.add(headGroup);
+
+      // Helper to build articulated arm (shoulder -> sleeve + forearm + hand)
+      function makeArm(sideX) {
+        const shPivot = new THREE.Group();
+        shPivot.position.set(sideX, 0.60, 0);
+
+        const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.078, 0.24, 10), jerseyMat);
+        sleeve.position.y = -0.12;
+        sleeve.castShadow = true;
+        shPivot.add(sleeve);
+
+        const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.058, 0.34, 10), skinMat);
+        forearm.position.y = -0.39;
+        forearm.castShadow = true;
+        shPivot.add(forearm);
+
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 10), skinMat);
+        hand.position.y = -0.58;
+        shPivot.add(hand);
+
+        return shPivot;
+      }
+
+      const leftArm = makeArm(0.35);
+      const rightArm = makeArm(-0.35);
+      torsoPivot.add(leftArm);
+      torsoPivot.add(rightArm);
+
+      const sprite = createLabelSprite(def.label, def.team === 'blue' ? '#1d4ed8' : '#dc2626');
+      root.add(sprite);
+      labelSprites.push(sprite);
+
+      scene.add(root);
+      playerMeshes[id] = root;
+      playerRigs[id] = { root, bodyPivot, torsoPivot, headGroup, leftLeg, rightLeg, leftArm, rightArm };
+    });
+
+    // Build Jokgu Ball + Ground Shadow + Trajectory Line
+    const ballCanvas = document.createElement('canvas');
+    ballCanvas.width = 256; ballCanvas.height = 128;
+    const bctx = ballCanvas.getContext('2d');
+    bctx.fillStyle = '#fef08a';
+    bctx.fillRect(0, 0, 256, 128);
+    bctx.fillStyle = '#2563eb';
+    bctx.fillRect(0, 42, 256, 44);
+    bctx.fillStyle = '#ffffff';
+    for (let x = 16; x < 256; x += 64) {
+      bctx.beginPath(); bctx.arc(x, 64, 16, 0, Math.PI * 2); bctx.fill();
+    }
+    const ballTex = new THREE.CanvasTexture(ballCanvas);
+    const ballMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(BALL_R, 20, 20),
+      new THREE.MeshStandardMaterial({ map: ballTex, roughness: 0.35 })
+    );
+    ballMesh.castShadow = true;
+    scene.add(ballMesh);
+
+    const ballShadow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.32, 20),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 })
+    );
+    ballShadow.rotation.x = -Math.PI / 2;
+    ballShadow.position.y = 0.025;
+    scene.add(ballShadow);
+
+    let trailLine = null;
+
+    // =========================================================================
+    // 7. ANIMATION & INTERPOLATION ENGINE
+    // =========================================================================
+    function evalPlayer(kfs, t) {
+      if (!kfs || !kfs.length) return { x: 0, z: 0 };
+      if (t <= kfs[0][0]) return { x: kfs[0][1], z: kfs[0][2] };
+      if (t >= kfs[kfs.length - 1][0]) return { x: kfs[kfs.length - 1][1], z: kfs[kfs.length - 1][2] };
+      for (let i = 0; i < kfs.length - 1; i++) {
+        const a = kfs[i], b = kfs[i + 1];
+        if (t >= a[0] && t <= b[0]) {
+          const raw = (t - a[0]) / (b[0] - a[0] || 1);
+          const f = raw * raw * (3 - 2 * raw); // smoothstep
+          return { x: a[1] + (b[1] - a[1]) * f, z: a[2] + (b[2] - a[2]) * f };
+        }
+      }
+      const last = kfs[kfs.length - 1];
+      return { x: last[1], z: last[2] };
+    }
+
+    // Impact flash ring when player kicks / heads / blocks the ball
+    const impactRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.22, 0.44, 24),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide, transparent: true, opacity: 0.0 })
+    );
+    impactRing.visible = false;
+    scene.add(impactRing);
+
+    let cachedKickEvents = [];
+    let resolvedBallEvents = [];
+
+    function getNearestPlayerAt(tac, pt, t) {
+      let bestId = null, bestD = Infinity, bestPos = null;
+      Object.entries(tac.players).forEach(([pid, kfs]) => {
+        const p = evalPlayer(kfs, t);
+        const d = Math.hypot(p.x - pt[0], p.z - pt[1]);
+        if (d < bestD) { bestD = d; bestId = pid; bestPos = p; }
+      });
+      return { pid: bestId, dist: bestD, pos: bestPos };
+    }
+
+    function classifyContactStyle(tac, ev, idx) {
+      if (ev.mode === 'serve') return { style: 'serve_kick', y: 0.56, fwd: 0.54, label: '노바운드 서브 (발안축)' };
+      if (tac.id === 'jg_atk_6' && ev.mode === 'attack') return { style: 'head_attack', y: 2.38, fwd: 0.34, label: '이마 헤딩 공격 (턱 이상)' };
+      if (tac.id === 'jg_def_7' && idx === 2) return { style: 'head_receive', y: 1.96, fwd: 0.32, label: '이마 헤딩 수비 (턱 이상)' };
+      if (tac.id === 'jg_def_9' && idx === 2) return { style: 'block_leg', y: 1.78, fwd: 0.56, label: '네트 앞 발 가로막기' };
+      if (tac.id === 'jg_atk_4' && ev.mode === 'attack') return { style: 'drop_feint', y: 1.12, fwd: 0.56, label: '연타 드롭 페인트 (발끝)' };
+      if (tac.id === 'jg_atk_2' && ev.mode === 'attack') return { style: 'instep_drive', y: 1.38, fwd: 0.60, label: '발등 강한 드라이브' };
+      if (ev.mode === 'attack') return { style: 'inside_attack', y: 1.44, fwd: 0.60, label: '발안축 찍기 공격' };
+      if (ev.mode === 'bounce') return { style: 'inside_attack', y: 1.28, fwd: 0.58, label: '강타 / 바운드 킥' };
+      return { style: 'low_pass', y: 0.44, fwd: 0.50, label: '발안축 리시브 · 토스' };
+    }
+
+    function prepareTacticContacts(tac) {
+      cachedKickEvents = [];
+      resolvedBallEvents = [];
+      if (!tac || !tac.ball || !tac.players) return;
+
+      const n = tac.ball.length;
+      const meta = tac.ball.map((ev, idx) => {
+        const startNear = ev.from ? getNearestPlayerAt(tac, ev.from, ev.t0) : { pid: null, dist: 99 };
+        const endNear = ev.to ? getNearestPlayerAt(tac, ev.to, ev.t1) : { pid: null, dist: 99 };
+        const styleInfo = classifyContactStyle(tac, ev, idx);
+        return { ev, idx, startNear, endNear, styleInfo };
+      });
+
+      // Compute exact 3D contact endpoints so ball meets foot/forehead cleanly with zero body-clipping
+      for (let i = 0; i < n; i++) {
+        const { ev, startNear, endNear, styleInfo } = meta[i];
+        const nextEv = i + 1 < n ? meta[i + 1] : null;
+        const prevEv = i - 1 >= 0 ? meta[i - 1] : null;
+
+        let from3 = [ev.from[0], 0.44, ev.from[1]];
+        let to3 = [ev.to[0], 0.44, ev.to[1]];
+        let mode = ev.mode;
+
+        // Direction vector from player toward target (for forward foot/head offset)
+        const dirTo = (ax, az, bx, bz, pid) => {
+          const dx = bx - ax, dz = bz - az;
+          const len = Math.hypot(dx, dz);
+          if (len > 0.25) return [dx / len, dz / len];
+          return pid && pid.startsWith('b') ? [1, 0] : [-1, 0];
+        };
+
+        if (ev.mode === 'hold') {
+          const isServePrep = nextEv && nextEv.ev.mode === 'serve';
+          const isOpeningReceive = i === 0 && nextEv && (nextEv.ev.mode === 'pass' || nextEv.ev.mode === 'bounce');
+          if (isServePrep && startNear.pid) {
+            const [ux, uz] = dirTo(ev.from[0], ev.from[1], nextEv.ev.to[0], nextEv.ev.to[1], startNear.pid);
+            // Server holds ball in hands in front of waist, then drops it right onto kicking foot
+            from3 = [ev.from[0] + ux * 0.44, 1.18, ev.from[1] + uz * 0.44];
+            to3   = [ev.from[0] + ux * 0.54, 0.56, ev.from[1] + uz * 0.54];
+            mode = 'serve_drop';
+          } else if (isOpeningReceive && startNear.pid) {
+            // Opening incoming ball descending cleanly from opponent court into defender's foot!
+            const oppX = startNear.pid.startsWith('b') ? 3.2 : -3.2;
+            const oppZ = ev.from[1] * 0.35;
+            const [ux, uz] = dirTo(ev.from[0], ev.from[1], nextEv.ev.to[0], nextEv.ev.to[1], startNear.pid);
+            from3 = [oppX, 2.55, oppZ];
+            to3   = [ev.from[0] + ux * 0.50, 0.44, ev.from[1] + uz * 0.50];
+            mode = 'incoming';
+          } else if (startNear.pid) {
+            // Final cushion/control in front of setter's foot
+            const ux = startNear.pid.startsWith('b') ? 1 : -1;
+            from3 = [ev.from[0] + ux * 0.50, 0.44, ev.from[1]];
+            to3   = [ev.from[0] + ux * 0.50, 0.44, ev.from[1]];
+            mode = 'foot_hold';
+          }
+        } else if (ev.mode === 'roll') {
+          const sx = prevEv ? resolvedBallEvents[i - 1].to3[0] : ev.from[0];
+          const sz = prevEv ? resolvedBallEvents[i - 1].to3[2] : ev.from[1];
+          from3 = [sx, BALL_R, sz];
+          to3 = [ev.to[0], BALL_R, ev.to[1]];
+        } else {
+          // Active kick / pass / serve / attack / bounce
+          if (startNear.pid && startNear.dist < 1.8) {
+            const [ux, uz] = dirTo(ev.from[0], ev.from[1], ev.to[0], ev.to[1], startNear.pid);
+            from3 = [ev.from[0] + ux * styleInfo.fwd, styleInfo.y, ev.from[1] + uz * styleInfo.fwd];
+            cachedKickEvents.push({
+              pid: startNear.pid,
+              t0: ev.t0,
+              style: styleInfo.style,
+              label: styleInfo.label,
+              from: ev.from,
+              to: ev.to,
+              contact3: from3
+            });
+          } else {
+            from3 = [ev.from[0], styleInfo.y, ev.from[1]];
+          }
+
+          // Match end3 seamlessly to the NEXT event's exact contact point if received by a player!
+          if (nextEv && nextEv.ev.mode !== 'roll' && nextEv.ev.mode !== 'hold' && endNear.pid && endNear.dist < 1.8) {
+            const ns = nextEv.styleInfo;
+            const [nux, nuz] = dirTo(nextEv.ev.from[0], nextEv.ev.from[1], nextEv.ev.to[0], nextEv.ev.to[1], endNear.pid);
+            to3 = [nextEv.ev.from[0] + nux * ns.fwd, ns.y, nextEv.ev.from[1] + nuz * ns.fwd];
+          } else if (ev.mode === 'attack' || ev.mode === 'serve') {
+            if (endNear.pid && endNear.dist < 1.2 && nextEv && nextEv.ev.mode !== 'roll') {
+              const ux = endNear.pid.startsWith('b') ? 1 : -1;
+              to3 = [ev.to[0] + ux * 0.50, 0.44, ev.to[1]];
+            } else {
+              to3 = [ev.to[0], BALL_R, ev.to[1]];
+            }
+          } else if (endNear.pid && endNear.dist < 1.8) {
+            const ux = endNear.pid.startsWith('b') ? 1 : -1;
+            to3 = [ev.to[0] + ux * 0.50, 0.44, ev.to[1]];
+          } else {
+            to3 = [ev.to[0], BALL_R, ev.to[1]];
+          }
+        }
+
+        resolvedBallEvents.push({
+          t0: ev.t0, t1: ev.t1, mode,
+          from3, to3,
+          peak: ev.peak || 2.8,
+          curveZ: ev.curveZ || 0,
+          label: styleInfo.label
+        });
+      }
+    }
+
+    function evalBall(events, t) {
+      const list = resolvedBallEvents.length ? resolvedBallEvents : [];
+      if (!list.length) return { x: 0, y: BALL_R, z: 0 };
+      let ev = list[list.length - 1];
+      for (let i = 0; i < list.length; i++) {
+        if (t >= list[i].t0 && t <= list[i].t1) { ev = list[i]; break; }
+        if (t < list[i].t0) { ev = list[Math.max(0, i - 1)]; break; }
+      }
+      const f = Math.max(0, Math.min(1, (t - ev.t0) / (ev.t1 - ev.t0 || 1)));
+      const x = ev.from3[0] + (ev.to3[0] - ev.from3[0]) * f;
+      let z = ev.from3[2] + (ev.to3[2] - ev.from3[2]) * f;
+      if (ev.curveZ) z += Math.sin(f * Math.PI) * ev.curveZ;
+
+      let y = BALL_R;
+      const startY = ev.from3[1];
+      const endY = ev.to3[1];
+      const peak = ev.peak || 2.8;
+
+      if (ev.mode === 'serve_drop') {
+        // Hold in hands until f=0.72, then gravity drop onto foot at f=1.0
+        if (f < 0.72) {
+          y = startY + Math.sin(f * Math.PI * 2) * 0.04;
+        } else {
+          const u = (f - 0.72) / 0.28;
+          y = startY + (endY - startY) * (u * u);
+        }
+      } else if (ev.mode === 'incoming') {
+        y = startY + (endY - startY) * f + Math.sin(f * Math.PI) * 0.55;
+      } else if (ev.mode === 'foot_hold') {
+        y = startY;
+      } else if (ev.mode === 'bounce') {
+        // First arc lands on floor at split=0.62, then bounces cleanly up to receiver's exact endY (foot or forehead!)
+        const split = 0.62;
+        if (f <= split) {
+          const u = f / split;
+          const arcLift = Math.max(0.4, peak - Math.max(startY, BALL_R));
+          y = startY + (BALL_R - startY) * u + Math.sin(u * Math.PI) * arcLift;
+        } else {
+          const u = (f - split) / (1 - split);
+          const bouncePeak = Math.max(endY + 0.35, 1.35);
+          y = BALL_R + (endY - BALL_R) * u + Math.sin(u * Math.PI) * (bouncePeak - (BALL_R + endY) * 0.5);
+        }
+      } else if (ev.mode === 'roll') {
+        y = BALL_R + Math.abs(Math.sin(f * Math.PI)) * (peak * 0.45);
+      } else {
+        // pass, attack, serve: smooth parabola connecting exact anatomical startY -> endY while clearing 90cm net
+        const baseLine = startY + (endY - startY) * f;
+        const arcLift = Math.max(0.35, peak - Math.max(startY, endY) * 0.78);
+        y = baseLine + Math.sin(f * Math.PI) * arcLift;
+      }
+      return { x, y: Math.max(BALL_R, y), z };
+    }
+
+    function rebuildBallTrail() {
+      if (trailLine) { scene.remove(trailLine); trailLine.geometry.dispose(); trailLine = null; }
+      const pts = [];
+      const dur = currentTactic.duration || 5.0;
+      for (let i = 0; i <= 100; i++) {
+        const p = evalBall(currentTactic.ball, (i / 100) * dur);
+        pts.push(new THREE.Vector3(p.x, p.y, p.z));
+      }
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = new THREE.LineDashedMaterial({ color: 0xfde047, dashSize: 0.42, gapSize: 0.24, transparent: true, opacity: 0.65 });
+      trailLine = new THREE.Line(geo, mat);
+      trailLine.computeLineDistances();
+      scene.add(trailLine);
+    }
+
+    function applyFrame(t) {
+      const bp = evalBall(currentTactic.ball, t);
+      let activeImpact = null;
+      let activeContactLabel = '포지션 이동 · 대기';
+
+      Object.entries(playerRigs).forEach(([id, rig]) => {
+        const kfs = currentTactic.players[id];
+        if (!kfs) return;
+        const p = evalPlayer(kfs, t);
+        const pPrev = evalPlayer(kfs, Math.max(0, t - 0.06));
+        const pNext = evalPlayer(kfs, Math.min(currentTactic.duration, t + 0.06));
+        const vx = (pNext.x - pPrev.x) / 0.12;
+        const vz = (pNext.z - pPrev.z) / 0.12;
+        const speed = Math.hypot(vx, vz);
+
+        rig.root.position.set(p.x, 0, p.z);
+        const baseYaw = id.startsWith('b') ? Math.PI / 2 : -Math.PI / 2;
+        rig.root.rotation.y = baseYaw;
+
+        // Default athletic ready stance (knees slightly bent, arms ready)
+        let bodyY = 0;
+        let torsoX = 0.08;
+        let torsoY = 0;
+        let headX = 0;
+        let lHipX = 0.06, lKneeX = 0.14;
+        let rHipX = -0.06, rHipZ = 0, rKneeX = 0.14;
+        let lArmX = -0.25, lArmZ = 0.18;
+        let rArmX = -0.25, rArmZ = -0.18;
+
+        // Running / shuffling stride when moving
+        if (speed > 0.35) {
+          const stride = Math.sin(t * 11.5 + (id.charCodeAt(1) || 0));
+          const amp = Math.min(0.60, speed * 0.12);
+          lHipX = stride * amp;
+          rHipX = -stride * amp;
+          lKneeX = Math.max(0.08, -stride * amp * 0.9 + 0.24);
+          rKneeX = Math.max(0.08, stride * amp * 0.9 + 0.24);
+          lArmX = -stride * amp * 0.85 - 0.2;
+          rArmX = stride * amp * 0.85 - 0.2;
+          bodyY = Math.abs(Math.cos(t * 11.5 + (id.charCodeAt(1) || 0))) * 0.07;
+          torsoX = 0.14;
+        }
+
+        // Check serve-hold hand pose before serve kick
+        const firstRes = resolvedBallEvents[0];
+        if (firstRes && firstRes.mode === 'serve_drop' && t < firstRes.t1 - 0.20) {
+          const serveKe = cachedKickEvents.find(k => k.style === 'serve_kick');
+          if (serveKe && serveKe.pid === id) {
+            // Holding the ball in front of waist with both hands
+            lArmX = -0.88; lArmZ = -0.18;
+            rArmX = -0.88; rArmZ = 0.18;
+            activeContactLabel = '서브 준비 (노바운드 드롭)';
+          }
+        }
+
+        // Check if this player is executing a kick / heading / block right now
+        let bestKick = null;
+        let bestAbsDt = Infinity;
+        for (const ke of cachedKickEvents) {
+          if (ke.pid !== id) continue;
+          const dt = t - ke.t0;
+          if (dt >= -0.38 && dt <= 0.44 && Math.abs(dt) < bestAbsDt) {
+            bestAbsDt = Math.abs(dt);
+            bestKick = { ke, dt };
+          }
+        }
+
+        if (bestKick) {
+          const { ke, dt } = bestKick;
+          if (Math.abs(dt) < 0.25) activeContactLabel = ke.label;
+
+          if (ke.to) {
+            const dx = ke.to[0] - p.x;
+            const dz = ke.to[1] - p.z;
+            if (Math.hypot(dx, dz) > 0.2) rig.root.rotation.y = Math.atan2(dx, dz);
+          }
+
+          if (ke.style === 'head_attack' || ke.style === 'head_receive') {
+            // Authentic forehead heading (턱 이상의 머리)
+            const isJump = ke.style === 'head_attack';
+            const peakP = Math.max(0, 1 - Math.abs(dt) / 0.32);
+            bodyY = isJump ? peakP * 0.56 : -0.14 * Math.max(0, 1 - Math.abs(dt) / 0.30);
+            torsoX = dt < -0.04 ? -0.22 * (1 + dt / 0.36) : 0.38 * Math.max(0, 1 - dt / 0.36);
+            headX = dt >= -0.04 ? 0.36 * Math.max(0, 1 - Math.abs(dt) / 0.26) : -0.22;
+            lArmZ = 0.65 * peakP + 0.18;
+            rArmZ = -0.65 * peakP - 0.18;
+            lKneeX = isJump ? 0.42 * peakP : 0.48 * peakP;
+            rKneeX = isJump ? 0.42 * peakP : 0.48 * peakP;
+            if (Math.abs(dt) <= 0.10) activeImpact = { pos: bp, alpha: 1 - Math.abs(dt) / 0.10 };
+          } else if (ke.style === 'block_leg') {
+            // High vertical leg block at the net (90cm+)
+            const peakP = Math.max(0, 1 - Math.abs(dt) / 0.32);
+            bodyY = 0.36 * peakP;
+            rHipX = -1.92 * peakP;
+            rHipZ = 0.22 * peakP;
+            rKneeX = 0.10;
+            torsoX = -0.28 * peakP;
+            lArmZ = 0.92 * peakP;
+            rArmZ = -0.92 * peakP;
+            if (Math.abs(dt) <= 0.10) activeImpact = { pos: bp, alpha: 1 - Math.abs(dt) / 0.10 };
+          } else {
+            // Foot-contact styles: inside_attack, instep_drive, drop_feint, serve_kick, low_pass
+            const isHighAttack = ke.style === 'inside_attack' || ke.style === 'instep_drive';
+            const isDropFeint = ke.style === 'drop_feint';
+            const isInsideFoot = ke.style === 'inside_attack' || ke.style === 'low_pass' || ke.style === 'serve_kick';
+            const targetHipX = isHighAttack ? -1.82 : isDropFeint ? -1.35 : ke.style === 'serve_kick' ? -1.18 : -0.96;
+            const windHipX   = isHighAttack || isDropFeint ? 0.85 : 0.48;
+            const hipRollZ   = isInsideFoot ? 0.42 : 0.06;
+
+            if (dt < -0.05) {
+              // Wind-up (note: drop_feint intentionally mimics a big high wind-up!)
+              const u = (dt + 0.38) / 0.33;
+              const sU = u * u * (3 - 2 * u);
+              rHipX = windHipX * sU;
+              rKneeX = (isHighAttack || isDropFeint ? 0.95 : 0.55) * sU;
+              lHipX = -0.16 * sU;
+              lKneeX = 0.24 * sU;
+              torsoX = 0.16 * sU;
+              torsoY = -0.26 * sU;
+              lArmZ = 0.22 + 0.65 * sU;
+              rArmZ = -0.22 - 0.52 * sU;
+              lArmX = -0.42 * sU;
+              rArmX = 0.32 * sU;
+            } else if (dt <= 0.16) {
+              // Exact foot strike matching ball height!
+              const u = (dt + 0.05) / 0.21;
+              const snap = Math.sin(Math.min(1, u * 1.25) * Math.PI * 0.5);
+              rHipX = targetHipX * snap + windHipX * (1 - snap);
+              rHipZ = hipRollZ * snap;
+              rKneeX = (isDropFeint ? 0.32 : 0.08) * (1 - snap * 0.7);
+              lHipX = 0.12 * snap;
+              lKneeX = 0.20;
+              torsoX = (isHighAttack ? -0.28 : -0.12) * snap;
+              torsoY = (isInsideFoot ? 0.34 : 0.18) * snap;
+              bodyY = (isHighAttack ? 0.26 : 0.06) * Math.sin(u * Math.PI);
+              lArmZ = 0.25 + (isHighAttack ? 0.75 : 0.45) * snap;
+              rArmZ = -0.25 - (isHighAttack ? 0.65 : 0.38) * snap;
+              lArmX = -0.55 * snap;
+              rArmX = -0.18;
+              if ((isHighAttack || ke.style === 'serve_kick' || isDropFeint) && dt >= -0.02 && dt <= 0.12) {
+                activeImpact = { pos: bp, alpha: 1 - Math.abs(dt - 0.03) / 0.11 };
+              }
+            } else {
+              // Follow-through recovery
+              const u = (dt - 0.16) / 0.28;
+              const ease = 1 - u * u * (3 - 2 * u);
+              rHipX = targetHipX * 0.88 * ease;
+              rHipZ = hipRollZ * ease;
+              rKneeX = 0.20 * (1 - ease);
+              torsoX = (isHighAttack ? -0.24 : -0.10) * ease + 0.08 * (1 - ease);
+              torsoY = 0.26 * ease;
+              lArmZ = 0.18 + 0.60 * ease;
+              rArmZ = -0.18 - 0.50 * ease;
+            }
+          }
+        }
+
+        rig.bodyPivot.position.y = bodyY;
+        rig.torsoPivot.rotation.x = torsoX;
+        rig.torsoPivot.rotation.y = torsoY;
+        rig.headGroup.rotation.x = headX;
+        rig.leftLeg.hipPivot.rotation.x = lHipX;
+        rig.leftLeg.kneePivot.rotation.x = lKneeX;
+        rig.rightLeg.hipPivot.rotation.x = rHipX;
+        rig.rightLeg.hipPivot.rotation.z = rHipZ;
+        rig.rightLeg.kneePivot.rotation.x = rKneeX;
+        rig.leftArm.rotation.x = lArmX;
+        rig.leftArm.rotation.z = lArmZ;
+        rig.rightArm.rotation.x = rArmX;
+        rig.rightArm.rotation.z = rArmZ;
+      });
+
+      // Kick / head / block impact flash ring
+      if (activeImpact && activeImpact.alpha > 0.05) {
+        impactRing.visible = true;
+        impactRing.position.set(activeImpact.pos.x, activeImpact.pos.y, activeImpact.pos.z);
+        impactRing.lookAt(camera.position);
+        const sc = 0.75 + (1 - activeImpact.alpha) * 1.35;
+        impactRing.scale.set(sc, sc, 1);
+        impactRing.material.opacity = Math.max(0, Math.min(0.9, activeImpact.alpha));
+      } else {
+        impactRing.visible = false;
+      }
+
+      ballMesh.position.set(bp.x, bp.y, bp.z);
+      ballMesh.rotation.x += 0.08;
+      ballMesh.rotation.z -= 0.06;
+      ballShadow.position.set(bp.x, 0.025, bp.z);
+      const s = Math.max(0.45, 1.15 - bp.y * 0.14);
+      ballShadow.scale.set(s, s, 1);
+
+      // Update HUD
+      document.getElementById('hudBallHeight').textContent = (bp.y * 0.5).toFixed(1) + 'm';
+      document.getElementById('hudContactPart').textContent = activeContactLabel;
+      document.getElementById('timeCurrent').textContent = t.toFixed(1) + 's';
+      document.getElementById('timeSlider').value = t.toFixed(2);
+
+      if (currentTactic.steps && currentTactic.steps.length) {
+        let curStep = currentTactic.steps[0];
+        for (const st of currentTactic.steps) {
+          if (t >= st.t) curStep = st;
+        }
+        document.getElementById('hudPhase').textContent = curStep.phase;
+        document.getElementById('hudSubtitle').textContent = curStep.text;
+      }
+    }
+
+    // =========================================================================
+    // 8. ORBIT & 2D DRAWING OVERLAY + WATERMARK CAPTURE
+    // =========================================================================
+    let drawTool = 'orbit';
+    let drawColor = '#ef4444';
+    let drawings = [];
+    let isDrawing = false;
+    let currentStroke = null;
+    let isOrbiting = false;
+    let orbitStart = { x: 0, y: 0 };
+
+    function setDrawTool(tool) {
+      drawTool = tool;
+      drawCanvas.classList.toggle('drawing-active', tool !== 'orbit');
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        const active = btn.dataset.tool === tool;
+        btn.className = active
+          ? 'tool-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white flex items-center gap-1'
+          : 'tool-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-slate-100 flex items-center gap-1';
+      });
+    }
+
+    function setDrawColor(color) {
+      drawColor = color;
+      document.querySelectorAll('.color-btn').forEach(btn => {
+        btn.classList.toggle('ring-2', btn.dataset.color === color);
+        btn.classList.toggle('ring-offset-1', btn.dataset.color === color);
+        btn.classList.toggle('ring-slate-900', btn.dataset.color === color);
+      });
+    }
+
+    function redrawOverlay() {
+      const ctx = drawCanvas.getContext('2d');
+      ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      const list = currentStroke ? [...drawings, currentStroke] : drawings;
+      for (const item of list) {
+        ctx.save();
+        ctx.strokeStyle = item.color;
+        ctx.fillStyle = item.color;
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (item.tool === 'pen' && item.pts.length > 1) {
+          ctx.beginPath();
+          ctx.moveTo(item.pts[0].x, item.pts[0].y);
+          for (let i = 1; i < item.pts.length; i++) ctx.lineTo(item.pts[i].x, item.pts[i].y);
+          ctx.stroke();
+        } else if (item.tool === 'arrow' && item.pts.length >= 2) {
+          const a = item.pts[0], b = item.pts[item.pts.length - 1];
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          const ang = Math.atan2(b.y - a.y, b.x - a.x);
+          const hl = 14;
+          ctx.beginPath();
+          ctx.moveTo(b.x, b.y);
+          ctx.lineTo(b.x - hl * Math.cos(ang - 0.45), b.y - hl * Math.sin(ang - 0.45));
+          ctx.lineTo(b.x - hl * Math.cos(ang + 0.45), b.y - hl * Math.sin(ang + 0.45));
+          ctx.closePath();
+          ctx.fill();
+        } else if (item.tool === 'zone' && item.pts.length >= 2) {
+          const a = item.pts[0], b = item.pts[item.pts.length - 1];
+          ctx.globalAlpha = 0.22;
+          ctx.fillRect(a.x, a.y, b.x - a.x, b.y - a.y);
+          ctx.globalAlpha = 0.9;
+          ctx.setLineDash([7, 5]);
+          ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
+        }
+        ctx.restore();
+      }
+    }
+
+    function undoDrawing() { drawings.pop(); redrawOverlay(); }
+    function clearDrawing() { drawings = []; currentStroke = null; redrawOverlay(); }
+
+    function getCanvasPos(e) {
+      const rect = drawCanvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: (cx - rect.left) * (drawCanvas.width / rect.width), y: (cy - rect.top) * (drawCanvas.height / rect.height) };
+    }
+
+    drawCanvas.addEventListener('pointerdown', e => {
+      if (drawTool === 'orbit') return;
+      isDrawing = true;
+      currentStroke = { tool: drawTool, color: drawColor, pts: [getCanvasPos(e)] };
+      redrawOverlay();
+    });
+    drawCanvas.addEventListener('pointermove', e => {
+      if (!isDrawing || !currentStroke) return;
+      const pt = getCanvasPos(e);
+      if (drawTool === 'pen') currentStroke.pts.push(pt);
+      else currentStroke.pts[1] = pt;
+      redrawOverlay();
+    });
+    window.addEventListener('pointerup', () => {
+      if (isDrawing && currentStroke) {
+        if (currentStroke.pts.length >= 2) drawings.push(currentStroke);
+        currentStroke = null;
+        isDrawing = false;
+        redrawOverlay();
+      }
+      isOrbiting = false;
+    });
+
+    // 3D Orbit Pointer Controls
+    threeCanvas.addEventListener('pointerdown', e => {
+      if (drawTool !== 'orbit') return;
+      isOrbiting = true;
+      orbitStart = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('pointermove', e => {
+      if (!isOrbiting) return;
+      const dx = e.clientX - orbitStart.x;
+      const dy = e.clientY - orbitStart.y;
+      orbitStart = { x: e.clientX, y: e.clientY };
+      camState.goalTheta -= dx * 0.007;
+      camState.goalPhi = Math.max(0.08, Math.min(1.42, camState.goalPhi - dy * 0.006));
+    });
+    threeCanvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      camState.goalRadius = Math.max(10, Math.min(42, camState.goalRadius + e.deltaY * 0.015));
+    }, { passive: false });
+
+    function togglePlayerLabels() {
+      showLabels = !showLabels;
+      labelSprites.forEach(sp => sp.visible = showLabels);
+      const btn = document.getElementById('toggleLabelsBtn');
+      btn.querySelector('span').textContent = showLabels ? '선수표시 ON' : '선수표시 OFF';
+      btn.className = showLabels
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200 flex items-center gap-1'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-500 border border-slate-200 flex items-center gap-1';
+    }
+
+    function captureBoard() {
+      renderer.render(scene, camera);
+      const out = document.createElement('canvas');
+      out.width = threeCanvas.width;
+      out.height = threeCanvas.height;
+      const ctx = out.getContext('2d');
+      ctx.drawImage(threeCanvas, 0, 0);
+      ctx.drawImage(drawCanvas, 0, 0, out.width, out.height);
+
+      // Automatic Watermark Bar
+      const barH = Math.max(34, Math.round(out.height * 0.055));
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+      ctx.fillRect(0, out.height - barH, out.width, barH);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `700 ${Math.round(barH * 0.44)}px "Noto Sans KR", Inter, sans-serif`;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`12탄 초등 3D 족구 · ${currentTactic.title}`, 16, out.height - barH / 2);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#5eead4';
+      ctx.fillText("Ryong's Playbook · 룡쌤 | CC BY-NC-SA 4.0", out.width - 16, out.height - barH / 2);
+
+      const link = document.createElement('a');
+      link.download = `ryong_jokgu_${currentTactic.id}.png`;
+      link.href = out.toDataURL('image/png');
+      link.click();
+      showToast('워터마크가 포함된 족구 작전판 이미지가 저장되었습니다!');
+    }
+
+    // =========================================================================
+    // 9. TACTIC SELECTION, PLAYBACK & SIDEBAR UI
+    // =========================================================================
+    function setTacticCategory(cat) {
+      activeCategory = cat;
+      updateCategoryButtons();
+      renderTacticList();
+    }
+
+    function updateCategoryButtons() {
+      const map = {
+        attack: ['catBtnAttack', `공격 (10)`],
+        defense: ['catBtnDefense', `수비 (10)`],
+        custom: ['catBtnCustom', `내 작전 (${customTactics.length})`]
+      };
+      Object.entries(map).forEach(([k, [id, txt]]) => {
+        const el = document.getElementById(id);
+        el.textContent = txt;
+        el.className = activeCategory === k
+          ? 'cat-btn py-1.5 rounded-lg text-xs font-extrabold bg-teal-600 text-white shadow-sm transition'
+          : 'cat-btn py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
+      });
+    }
+
+    function renderTacticList() {
+      const list = activeCategory === 'custom'
+        ? customTactics
+        : BASE_TACTICS.filter(t => t.category === activeCategory);
+      const container = document.getElementById('tacticList');
+      if (!list.length) {
+        container.innerHTML = `<div class="text-center py-10 px-4 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+          <p class="text-xs font-bold text-slate-600 mb-2">아직 저장된 나만의 작전이 없습니다.</p>
+          <button onclick="openCustomModal()" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-bold">+ 첫 3D 작전 만들기</button>
+        </div>`;
+        return;
+      }
+      container.innerHTML = list.map(tac => {
+        const isSel = currentTactic.id === tac.id;
+        const badgeClass = tac.category === 'attack' ? 'bg-teal-50 text-teal-700' : 'bg-indigo-50 text-indigo-700';
+        const badgeTxt = tac.category === 'attack' ? '공격' : '수비';
+        const delBtn = activeCategory === 'custom'
+          ? `<button onclick="event.stopPropagation(); deleteCustomTactic('${tac.id}')" class="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition" title="작전 삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`
+          : '';
+        return `<div onclick="selectTactic('${tac.id}')" class="p-3 rounded-xl border cursor-pointer transition ${isSel ? 'bg-teal-50/70 border-teal-500 ring-1 ring-teal-500' : 'bg-white border-slate-200 hover:border-teal-300 hover:bg-slate-50'}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${badgeClass} shrink-0">${badgeTxt}</span>
+              <span class="text-[11px] font-semibold text-slate-500 truncate">${tac.formation}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${delBtn}
+              <i data-lucide="play-circle" class="w-4 h-4 ${isSel ? 'text-teal-600' : 'text-slate-300'}"></i>
+            </div>
+          </div>
+          <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1 leading-snug">${tac.title}</div>
+        </div>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectTactic(id) {
+      const found = [...BASE_TACTICS, ...customTactics].find(t => t.id === id);
+      if (!found) return;
+      currentTactic = found;
+      playTime = 0;
+      isPlaying = true;
+      updatePlayButton();
+
+      document.getElementById('hudCategoryBadge').textContent = found.category === 'attack' ? '공격 전술' : '수비 전술';
+      document.getElementById('hudCategoryBadge').className = found.category === 'attack'
+        ? 'px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-teal-500 text-white shadow'
+        : 'px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-indigo-500 text-white shadow';
+      document.getElementById('hudFormationBadge').textContent = found.formation;
+      document.getElementById('hudTitle').textContent = found.title;
+      document.getElementById('timeSlider').max = found.duration;
+      document.getElementById('timeDuration').textContent = found.duration.toFixed(1) + 's';
+
+      document.getElementById('cardQuestion').textContent = found.question;
+      const hintBox = document.getElementById('cardHintBox');
+      hintBox.textContent = found.hint;
+      hintBox.classList.add('hidden');
+      document.getElementById('hintToggleBtn').textContent = '힌트 보기';
+
+      document.getElementById('cardTips').innerHTML = found.tips.map(tip =>
+        `<li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-teal-500 mt-1.5 shrink-0"></span><span>${tip}</span></li>`
+      ).join('');
+
+      prepareTacticContacts(found);
+      rebuildBallTrail();
+      applyFrame(0);
+      renderTacticList();
+    }
+
+    function toggleHint() {
+      const box = document.getElementById('cardHintBox');
+      const hidden = box.classList.toggle('hidden');
+      document.getElementById('hintToggleBtn').textContent = hidden ? '힌트 보기' : '힌트 숨기기';
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      updatePlayButton();
+    }
+
+    function updatePlayButton() {
+      const btn = document.getElementById('playPauseBtn');
+      btn.innerHTML = isPlaying
+        ? '<i data-lucide="pause" class="w-4 h-4"></i><span>일시정지</span>'
+        : '<i data-lucide="play" class="w-4 h-4"></i><span>재생</span>';
+      lucide.createIcons();
+    }
+
+    function restartTactic() { playTime = 0; isPlaying = true; updatePlayButton(); applyFrame(0); }
+    function seekTime(val) { playTime = parseFloat(val) || 0; applyFrame(playTime); }
+    function setSpeed(s) {
+      playSpeed = s;
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        const active = parseFloat(btn.dataset.speed) === s;
+        btn.className = active
+          ? 'speed-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-teal-500 text-white'
+          : 'speed-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white';
+      });
+    }
+
+    // =========================================================================
+    // 10. CUSTOM TACTIC BUILDER (AUTO 3D ANIMATION GENERATOR)
+    // =========================================================================
+    let customStepDrafts = [];
+
+    function openCustomModal() {
+      document.getElementById('cmTitle').value = '';
+      document.getElementById('cmFormation').value = '우리 반 3단 연결';
+      document.getElementById('cmCategory').value = 'attack';
+      document.getElementById('cmTip').value = '';
+      customStepDrafts = [
+        { action: '리시브', actor: 'b4', target: 'b2', note: '우수비가 세터에게 첫 리시브를 올립니다.' },
+        { action: '토스',   actor: 'b2', target: 'b1', note: '세터가 네트 앞 공격수에게 정확히 띄웁니다.' },
+        { action: '공격',   actor: 'b1', target: 'red_left_corner', note: '공격수가 상대 왼쪽 구석으로 강하게 찹니다!' }
+      ];
+      renderCustomStepRows();
+      document.getElementById('customModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeCustomModal() { document.getElementById('customModal').classList.add('hidden'); }
+
+    function addCustomStepRow() {
+      if (customStepDrafts.length >= 5) { showToast('최대 5단계까지 추가할 수 있습니다.'); return; }
+      customStepDrafts.push({ action: '공격', actor: 'b1', target: 'red_front_drop', note: '상대 빈 공간을 노려 마무리합니다.' });
+      renderCustomStepRows();
+    }
+    function removeCustomStepRow(idx) {
+      if (customStepDrafts.length <= 1) return;
+      customStepDrafts.splice(idx, 1);
+      renderCustomStepRows();
+    }
+
+    function renderCustomStepRows() {
+      const actorOpts = Object.entries(PLAYER_DEFS).filter(([k]) => k.startsWith('b'))
+        .map(([k, v]) => `<option value="${k}">${v.role}</option>`).join('');
+      const targetOpts = [
+        ...Object.entries(PLAYER_DEFS).filter(([k]) => k.startsWith('b')).map(([k, v]) => `<option value="${k}">${v.role}</option>`),
+        ...Object.entries(ZONE_COORDS).map(([k, v]) => `<option value="${k}">구역: ${v.label}</option>`)
+      ].join('');
+
+      document.getElementById('customStepsContainer').innerHTML = customStepDrafts.map((st, idx) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-teal-700">${idx + 1}단계 동작</span>
+            ${customStepDrafts.length > 1 ? `<button onclick="removeCustomStepRow(${idx})" class="text-[11px] font-bold text-red-500 hover:underline">삭제</button>` : ''}
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <select onchange="customStepDrafts[${idx}].action=this.value" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+              ${['서브','리시브','토스','공격','수비'].map(a => `<option value="${a}" ${st.action===a?'selected':''}>${a}</option>`).join('')}
+            </select>
+            <select onchange="customStepDrafts[${idx}].actor=this.value" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+              ${actorOpts.replace(`value="${st.actor}"`, `value="${st.actor}" selected`)}
+            </select>
+            <select onchange="customStepDrafts[${idx}].target=this.value" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+              ${targetOpts.replace(`value="${st.target}"`, `value="${st.target}" selected`)}
+            </select>
+          </div>
+          <input type="text" value="${st.note}" oninput="customStepDrafts[${idx}].note=this.value" placeholder="화면 자막 설명" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+        </div>
+      `).join('');
+    }
+
+    function saveCustomTactic() {
+      const title = document.getElementById('cmTitle').value.trim();
+      if (!title) { showToast('작전 이름을 입력해 주세요!'); return; }
+      const formation = document.getElementById('cmFormation').value.trim() || '나만의 3D 작전';
+      const category = document.getElementById('cmCategory').value;
+      const tip = document.getElementById('cmTip').value.trim() || '동료들과 "내가!", "토스!" 콜 플레이를 맞추며 연습해 보세요.';
+
+      const basePos = {
+        b1: [-3.0, -1.6], b2: [-4.0, 1.8], b3: [-9.8, -3.0], b4: [-9.8, 3.0],
+        r1: [3.8, -1.4],  r2: [4.4, 2.0],  r3: [9.8, 3.0],   r4: [9.8, -3.0]
+      };
+      const players = {};
+      Object.entries(basePos).forEach(([k, [x, z]]) => { players[k] = [[0, x, z]]; });
+
+      const stepDur = 1.4;
+      const duration = Math.max(3.6, customStepDrafts.length * stepDur + 0.6);
+      const ball = [];
+      const steps = [];
+
+      const getCoord = key => {
+        if (ZONE_COORDS[key]) return [ZONE_COORDS[key].x, ZONE_COORDS[key].z];
+        if (basePos[key]) return basePos[key];
+        return [6.0, 0.0];
+      };
+
+      customStepDrafts.forEach((st, i) => {
+        const t0 = +(i * stepDur).toFixed(2);
+        const t1 = +((i + 1) * stepDur).toFixed(2);
+        let fromPt = getCoord(st.actor);
+        if (st.action === '서브') {
+          fromPt = [-14.2, -1.0];
+          players[st.actor].push([t0, fromPt[0], fromPt[1]]);
+        } else if (st.action === '공격') {
+          fromPt = [-2.2, -0.8];
+          players[st.actor].push([t0, fromPt[0], fromPt[1]]);
+        }
+        const toPt = getCoord(st.target);
+        const mode = st.action === '공격' ? 'attack' : st.action === '서브' ? 'serve' : 'pass';
+        ball.push({ t0, t1, mode, from: fromPt, to: toPt, peak: mode === 'attack' ? 2.7 : 3.6 });
+        steps.push({ t: t0, phase: `${i + 1}단계 · ${st.action}`, text: st.note || `${PLAYER_DEFS[st.actor].label} → ${st.action} 전개` });
+      });
+
+      Object.keys(players).forEach(k => {
+        const last = players[k][players[k].length - 1];
+        if (last[0] < duration) players[k].push([duration, basePos[k][0], basePos[k][1]]);
+      });
+
+      const newTac = {
+        id: 'jg_custom_' + Date.now(),
+        category,
+        title: `★ ${title}`,
+        formation,
+        duration,
+        question: `"${title}" 작전을 성공시키기 위해 우리 팀 4명이 가장 먼저 맞춰야 할 호흡은 무엇일까요?`,
+        hint: tip,
+        tips: [tip, '3바운드 3터치 규칙과 신체 허용 부위(무릎 미만 다리·턱 이상 머리)를 지키며 연습하세요.', '성공 후 상대 반격에 대비해 빠르게 기본 삼각 수비 위치로 복귀합니다.'],
+        steps,
+        players,
+        ball
+      };
+
+      customTactics.unshift(newTac);
+      persistCustomTactics();
+      closeCustomModal();
+      setTacticCategory('custom');
+      selectTactic(newTac.id);
+      showToast('나만의 3D 족구 작전이 저장되어 자동 재생됩니다!');
+    }
+
+    function deleteCustomTactic(id) {
+      customTactics = customTactics.filter(t => t.id !== id);
+      persistCustomTactics();
+      updateCategoryButtons();
+      renderTacticList();
+      if (currentTactic.id === id) {
+        selectTactic(BASE_TACTICS[0].id);
+      }
+      showToast('선택한 내 작전을 삭제했습니다.');
+    }
+
+    // =========================================================================
+    // 11. QUIZ & RULEBOOK RENDERING + TAB SWITCHING
+    // =========================================================================
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function renderQuiz() {
+      document.getElementById('quizScoreBadge').textContent = `${quizScore} / ${QUIZ_DATA.length}`;
+      const stage = document.getElementById('quizStage');
+      if (quizIdx >= QUIZ_DATA.length) {
+        stage.innerHTML = `<div class="text-center py-8 space-y-4">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center"><i data-lucide="trophy" class="w-8 h-8"></i></div>
+          <h3 class="text-2xl font-black text-slate-900">퀴즈 완료! 최종 점수 ${quizScore} / ${QUIZ_DATA.length}</h3>
+          <p class="text-sm text-slate-600">${quizScore >= 7 ? '훌륭합니다! 초등 족구 공식 규정과 전술을 완벽히 마스터했어요.' : '좋아요! 틀린 문제의 해설을 다시 확인하고 3D 전술 보드에서 복습해 보세요.'}</p>
+          <button onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-extrabold shadow">처음부터 다시 풀기</button>
+        </div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      const q = QUIZ_DATA[quizIdx];
+      document.getElementById('quizProgressLabel').textContent = `문제 ${quizIdx + 1} / ${QUIZ_DATA.length}`;
+      document.getElementById('quizCategoryLabel').textContent = q.category;
+      document.getElementById('quizProgressBar').style.width = `${((quizIdx + 1) / QUIZ_DATA.length) * 100}%`;
+
+      stage.innerHTML = `
+        <div class="mb-4">${q.svg}</div>
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mb-4 leading-snug">Q${quizIdx + 1}. ${q.question}</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="quizOptions">
+          ${q.options.map((opt, i) => `
+            <button onclick="answerQuiz(${i})" class="quiz-opt text-left p-3.5 rounded-xl border border-slate-200 hover:border-teal-400 hover:bg-teal-50/50 text-sm font-semibold text-slate-800 transition">
+              <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 text-slate-600 text-xs font-extrabold mr-2">${i + 1}</span>${opt}
+            </button>
+          `).join('')}
+        </div>
+        <div id="quizFeedback" class="hidden mt-4 p-4 rounded-xl border text-sm"></div>
+        <div class="mt-4 flex justify-end">
+          <button id="quizNextBtn" onclick="nextQuiz()" class="hidden px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold">${quizIdx === QUIZ_DATA.length - 1 ? '결과 보기' : '다음 문제 →'}</button>
+        </div>
+      `;
+    }
+
+    function answerQuiz(choice) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const q = QUIZ_DATA[quizIdx];
+      const ok = choice === q.answer;
+      if (ok) quizScore++;
+      document.getElementById('quizScoreBadge').textContent = `${quizScore} / ${QUIZ_DATA.length}`;
+
+      document.querySelectorAll('.quiz-opt').forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.answer) btn.className = 'quiz-opt text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-sm font-extrabold text-emerald-900';
+        else if (i === choice && !ok) btn.className = 'quiz-opt text-left p-3.5 rounded-xl border-2 border-red-400 bg-red-50 text-sm font-bold text-red-900';
+      });
+
+      const fb = document.getElementById('quizFeedback');
+      fb.className = ok
+        ? 'mt-4 p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-sm'
+        : 'mt-4 p-4 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-sm';
+      fb.innerHTML = `<div class="font-extrabold mb-1">${ok ? '정답입니다!' : '아쉬워요! 정답을 확인해 보세요.'}</div><p class="text-xs sm:text-sm leading-relaxed">${q.explain}</p>`;
+      document.getElementById('quizNextBtn').classList.remove('hidden');
+    }
+
+    function nextQuiz() { quizIdx++; quizAnswered = false; renderQuiz(); }
+    function resetQuiz() { quizIdx = 0; quizScore = 0; quizAnswered = false; renderQuiz(); }
+
+    function filterRules(cat) {
+      document.querySelectorAll('.rfilter-btn').forEach(btn => {
+        const active = btn.dataset.rfilter === cat;
+        btn.className = active
+          ? 'rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-teal-600 text-white shadow-sm'
+          : 'rfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
+      });
+      const list = cat === 'all' ? RULES_DATA : RULES_DATA.filter(r => r.cat === cat);
+      document.getElementById('rulesGrid').innerHTML = list.map(r => `
+        <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-teal-50 text-teal-700 border border-teal-100 mb-2">${r.tag}</span>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-1.5">${r.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${r.body}</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+            <strong class="text-amber-800">현장 팁:</strong> ${r.tip}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function switchTab(tab) {
+      ['board', 'quiz', 'rules'].forEach(t => {
+        document.getElementById('view' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tabBtn' + t[0].toUpperCase() + t.slice(1));
+        btn.className = t === tab
+          ? 'tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 bg-teal-600 text-white shadow-sm transition'
+          : 'tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      });
+      if (tab === 'board') resizeCanvas();
+    }
+
+    function openAboutModal() { document.getElementById('aboutModal').classList.remove('hidden'); }
+    function closeAboutModal() { document.getElementById('aboutModal').classList.add('hidden'); }
+
+    // =========================================================================
+    // 12. RESIZE & MAIN LOOP
+    // =========================================================================
+    function resizeCanvas() {
+      const w = canvasWrap.clientWidth || 800;
+      const h = canvasWrap.clientHeight || 500;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      if (drawCanvas.width !== w || drawCanvas.height !== h) {
+        drawCanvas.width = w;
+        drawCanvas.height = h;
+        redrawOverlay();
+      }
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTimestamp) / 1000);
+      lastTimestamp = now;
+
+      if (isPlaying) {
+        playTime += dt * playSpeed;
+        if (playTime > currentTactic.duration) playTime = 0;
+        applyFrame(playTime);
+      }
+
+      // Smooth camera interpolation
+      camState.theta += (camState.goalTheta - camState.theta) * 0.1;
+      camState.phi += (camState.goalPhi - camState.phi) * 0.1;
+      camState.radius += (camState.goalRadius - camState.radius) * 0.1;
+      camState.target.lerp(camState.goalTarget, 0.1);
+
+      camera.position.set(
+        camState.target.x + camState.radius * Math.sin(camState.phi) * Math.sin(camState.theta),
+        camState.target.y + camState.radius * Math.cos(camState.phi),
+        camState.target.z + camState.radius * Math.sin(camState.phi) * Math.cos(camState.theta)
+      );
+      camera.lookAt(camState.target);
+      renderer.render(scene, camera);
+    }
+
+    // Initialize App
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('contactEmailSpan').textContent = RYONG_CONTACT_EMAIL;
+      loadCustomTactics();
+      updateCategoryButtons();
+      resizeCanvas();
+      selectTactic(BASE_TACTICS[0].id);
+      renderQuiz();
+      filterRules('all');
+      lucide.createIcons();
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>

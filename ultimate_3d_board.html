@@ -1,0 +1,2799 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>룡쌤의 플레이북 · 10탄 초등 3D 플라잉디스크(얼티미트) 전술 코치보드</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap');
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .canvas-wrap { position: relative; width: 100%; height: 100%; min-height: 440px; }
+    #drawCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 15; }
+    #drawCanvas.drawing-active { pointer-events: auto; cursor: crosshair; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #059669, #0d9488);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+    }
+    .cam-btn.active {
+      background-color: #059669;
+      color: #ffffff;
+      border-color: #059669;
+    }
+    .tool-btn.active {
+      background-color: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .tactic-item.active {
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      border-color: #059669;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.14);
+    }
+    input[type="range"] {
+      accent-color: #059669;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-md shrink-0">
+          <i data-lucide="disc-3" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[11px] font-extrabold tracking-tight px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">룡쌤의 플레이북 · 10탄</span>
+            <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">초등 3D 플라잉디스크(얼티미트) 전술 코치보드</h1>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden sm:block">전국학교스포츠클럽 얼티미트 7대7 규정 · 75m×37m · 엔드존 12.5m · 175g 디스크 · 10초 스톨</p>
+        </div>
+      </div>
+
+      <!-- Nav Tabs + Info -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" aria-label="메인 메뉴">
+          <button id="tab-board" type="button" class="tab-btn active px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <i data-lucide="clapperboard" class="w-4 h-4"></i>
+            <span>3D 전술 보드</span>
+          </button>
+          <button id="tab-quiz" type="button" class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+            <i data-lucide="help-circle" class="w-4 h-4"></i>
+            <span>생각하는 퀴즈</span>
+          </button>
+          <button id="tab-rules" type="button" class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>초등 얼티미트 규칙북</span>
+          </button>
+        </nav>
+        <button id="btn-open-info" type="button" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 flex items-center gap-1 transition" title="안내 및 저작권">
+          <i data-lucide="info" class="w-4 h-4 text-emerald-600"></i>
+          <span class="hidden md:inline">안내</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-3 sm:py-4">
+
+    <!-- VIEW 1: 3D TACTICAL BOARD -->
+    <section id="view-board" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- Left 3D Stage & Controls (8 cols) -->
+      <div class="lg:col-span-8 flex flex-col gap-3">
+        <div class="bg-slate-900 rounded-2xl overflow-hidden shadow-xl border border-slate-800 relative flex flex-col">
+          <!-- 3D Viewport Container -->
+          <div id="viewport-container" class="canvas-wrap h-[460px] sm:h-[540px] lg:h-[590px] bg-slate-900 select-none">
+            <canvas id="threeCanvas" class="w-full h-full block"></canvas>
+            <canvas id="drawCanvas"></canvas>
+
+            <!-- Top-Left Live HUD -->
+            <div class="absolute top-3 left-3 z-20 flex flex-col gap-1.5 pointer-events-none max-w-[65%]">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="hud-category" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-600 text-white shadow">공격 전술</span>
+                <span id="hud-formation" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-900/80 text-teal-300 border border-teal-400/30 backdrop-blur">버티컬 스택 · 7대7</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-900/80 text-slate-200 border border-white/15 backdrop-blur">75m×37m · 175g</span>
+              </div>
+              <div class="bg-slate-950/80 backdrop-blur-md border border-white/15 rounded-xl px-3 py-2 text-white shadow-lg">
+                <div id="hud-title" class="text-sm sm:text-base font-extrabold leading-snug">1. 버티컬 스택(Vertical Stack) 정석 컷</div>
+                <div class="flex items-center gap-3 mt-1 text-[11px] text-slate-300 font-medium">
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span id="hud-phase">전개 준비</span></span>
+                  <span>디스크 고도: <strong id="hud-disc-height" class="text-teal-300">1.3m</strong></span>
+                  <span>스톨 카운트: <strong id="hud-stall" class="text-amber-300">1 / 10초</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Top-Right 5 Camera Presets -->
+            <div class="absolute top-3 right-3 z-20 flex flex-wrap justify-end gap-1 max-w-[42%]">
+              <button type="button" data-cam="broadcast" class="cam-btn active px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900/85 text-white border border-white/20 hover:bg-emerald-600 transition backdrop-blur">중계 시점</button>
+              <button type="button" data-cam="handler" class="cam-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900/85 text-white border border-white/20 hover:bg-emerald-600 transition backdrop-blur">핸들러 시야</button>
+              <button type="button" data-cam="endzone" class="cam-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900/85 text-white border border-white/20 hover:bg-emerald-600 transition backdrop-blur">엔드존 공략</button>
+              <button type="button" data-cam="side" class="cam-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900/85 text-white border border-white/20 hover:bg-emerald-600 transition backdrop-blur">측면 비행 궤적</button>
+              <button type="button" data-cam="top" class="cam-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900/85 text-white border border-white/20 hover:bg-emerald-600 transition backdrop-blur">탑뷰(2D)</button>
+            </div>
+
+            <!-- Bottom Step Subtitle Overlay -->
+            <div class="absolute bottom-14 left-1/2 -translate-x-1/2 z-20 w-[92%] sm:w-[82%] pointer-events-none">
+              <div id="hud-subtitle" class="bg-slate-950/85 backdrop-blur-md text-white text-xs sm:text-sm font-bold text-center px-4 py-2 rounded-xl border border-emerald-500/40 shadow-lg">
+                커터 4명이 중앙에 세로(버티컬)로 줄을 서서 양쪽 사이드라인 공간을 넓게 비워줍니다.
+              </div>
+            </div>
+
+            <!-- Bottom-Left 2D Drawing & Capture Toolbar -->
+            <div class="absolute bottom-2.5 left-2.5 right-2.5 z-20 flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex flex-wrap items-center gap-1 bg-white/95 backdrop-blur px-2 py-1.5 rounded-xl shadow-lg border border-slate-200">
+                <button type="button" data-tool="orbit" class="tool-btn active px-2 py-1 rounded-lg text-[11px] font-bold border border-slate-200 flex items-center gap-1 transition">
+                  <i data-lucide="rotate-3d" class="w-3.5 h-3.5"></i><span>3D 회전</span>
+                </button>
+                <button type="button" data-tool="pen" class="tool-btn px-2 py-1 rounded-lg text-[11px] font-bold border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center gap-1 transition">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>펜</span>
+                </button>
+                <button type="button" data-tool="arrow" class="tool-btn px-2 py-1 rounded-lg text-[11px] font-bold border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center gap-1 transition">
+                  <i data-lucide="move-up-right" class="w-3.5 h-3.5"></i><span>화살표</span>
+                </button>
+                <button type="button" data-tool="zone" class="tool-btn px-2 py-1 rounded-lg text-[11px] font-bold border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center gap-1 transition">
+                  <i data-lucide="square-dashed" class="w-3.5 h-3.5"></i><span>구역</span>
+                </button>
+                <span class="w-px h-4 bg-slate-300 mx-0.5"></span>
+                <div class="flex items-center gap-1" id="color-palette">
+                  <button type="button" data-color="#ef4444" class="color-dot w-4 h-4 rounded-full bg-red-500 ring-2 ring-offset-1 ring-slate-900" title="빨강"></button>
+                  <button type="button" data-color="#2563eb" class="color-dot w-4 h-4 rounded-full bg-blue-600" title="파랑"></button>
+                  <button type="button" data-color="#f59e0b" class="color-dot w-4 h-4 rounded-full bg-amber-500" title="노랑"></button>
+                  <button type="button" data-color="#10b981" class="color-dot w-4 h-4 rounded-full bg-emerald-500" title="초록"></button>
+                </div>
+                <span class="w-px h-4 bg-slate-300 mx-0.5"></span>
+                <button id="btn-undo-draw" type="button" class="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-slate-100 border border-slate-200" title="되돌리기">되돌리기</button>
+                <button id="btn-clear-draw" type="button" class="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-slate-100 border border-slate-200" title="지우기">지우기</button>
+              </div>
+
+              <div class="flex items-center gap-1.5 bg-white/95 backdrop-blur px-2 py-1.5 rounded-xl shadow-lg border border-slate-200">
+                <button id="btn-toggle-labels" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 flex items-center gap-1 transition">
+                  <i data-lucide="tag" class="w-3.5 h-3.5"></i><span>선수표시 ON</span>
+                </button>
+                <button id="btn-capture" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white hover:bg-slate-800 flex items-center gap-1 transition">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i><span>캡처</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Playback Control Strip -->
+          <div class="bg-slate-950 border-t border-slate-800 px-3 sm:px-4 py-2.5 flex flex-wrap items-center gap-2.5 text-white">
+            <div class="flex items-center gap-1.5">
+              <button id="btn-play" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow transition">
+                <i data-lucide="pause" class="w-4 h-4"></i><span>일시정지</span>
+              </button>
+              <button id="btn-restart" type="button" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="처음부터 재생">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="flex-1 flex items-center gap-2.5 min-w-[160px]">
+              <span id="time-current" class="text-xs font-mono text-teal-300 w-9 text-right">0.0s</span>
+              <input id="time-scrubber" type="range" min="0" max="5.0" step="0.02" value="0" class="flex-1 h-1.5 rounded-lg cursor-pointer" />
+              <span id="time-total" class="text-xs font-mono text-slate-400 w-9">5.0s</span>
+            </div>
+            <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+              <button type="button" data-speed="0.5" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white">0.5x</button>
+              <button type="button" data-speed="1" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white">1.0x</button>
+              <button type="button" data-speed="1.5" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white">1.5x</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Below-Viewport Pedagogical Panel: Think Together + Coach Tips + 7-Player Roles -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Think Together Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                  <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> 아이와 함께 생각해보기
+                </span>
+                <button id="btn-toggle-hint" type="button" class="text-xs font-bold text-slate-600 hover:text-emerald-600 underline underline-offset-2">힌트 보기</button>
+              </div>
+              <p id="think-question" class="text-sm font-bold text-slate-800 leading-relaxed"></p>
+              <div id="think-hint-box" class="hidden mt-2.5 p-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs text-teal-900 leading-relaxed"></div>
+            </div>
+            <div class="pt-2.5 border-t border-slate-100">
+              <div class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-1.5">7대7 얼티미트 포지션 역할 가이드</div>
+              <div class="grid grid-cols-2 gap-1.5 text-center">
+                <div class="p-2 rounded-lg bg-blue-50 border border-blue-200">
+                  <div class="text-xs font-black text-blue-700">H1 · H2 · H3 (핸들러 3명)</div>
+                  <div class="text-[10px] text-slate-600 leading-tight mt-0.5">디스크 배급 · 덤프 리셋 · 롱 헉</div>
+                </div>
+                <div class="p-2 rounded-lg bg-emerald-50 border border-emerald-200">
+                  <div class="text-xs font-black text-emerald-700">C1 · C2 · C3 · C4 (커터 4명)</div>
+                  <div class="text-[10px] text-slate-600 leading-tight mt-0.5">언더 컷 전진 · 딥 컷 · 엔드존 득점</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coach Core Points -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">
+                  <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-emerald-600"></i> 코치 핵심 포인트
+                </span>
+                <button id="btn-delete-custom" type="button" class="hidden px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold border border-red-200 flex items-center gap-1 transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>내 작전 삭제</span>
+                </button>
+              </div>
+              <ul id="coach-tips-list" class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed"></ul>
+            </div>
+            <div class="mt-2 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+              <span>블루팀(기준/공격) vs 레드팀(수비/상대)</span>
+              <span>마우스 드래그: 회전 · 휠: 확대/축소</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: 20 Tactics + Custom Tactic Builder (4 cols) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden lg:max-h-[820px]">
+        <div class="p-3.5 border-b border-slate-200 bg-gradient-to-r from-emerald-50/80 to-teal-50/60">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">초등 얼티미트 전술 라이브러리</h2>
+              <p class="text-[11px] text-slate-500">공격 10 · 수비 10 + 나만의 3D 자동 작전</p>
+            </div>
+            <button id="btn-open-custom" type="button" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-600 text-white text-xs font-extrabold shadow-sm flex items-center gap-1 transition shrink-0">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+              <span>나만의 작전</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 bg-white p-1 rounded-xl border border-slate-200">
+            <button type="button" data-cat="attack" class="cat-tab-btn py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white transition">공격 (10)</button>
+            <button type="button" data-cat="defense" class="cat-tab-btn py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition">수비 (10)</button>
+            <button type="button" data-cat="custom" id="cat-tab-custom" class="cat-tab-btn py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition">내 작전 (0)</button>
+          </div>
+        </div>
+
+        <div id="tactic-list" class="p-3 space-y-2 overflow-y-auto custom-scroll flex-1 max-h-[540px] lg:max-h-none"></div>
+      </aside>
+    </section>
+
+    <!-- VIEW 2: 8-QUESTION INTERACTIVE SVG STEPPER QUIZ -->
+    <section id="view-quiz" class="hidden max-w-4xl mx-auto">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-slate-900 via-emerald-950 to-teal-900 text-white p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold mb-1.5">스피릿 오브 더 게임 · 얼티미트 마스터</span>
+            <h2 class="text-lg sm:text-xl font-extrabold">그림으로 배우는 생각하는 얼티미트 퀴즈</h2>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <div class="text-[11px] text-slate-300">현재 점수</div>
+              <div id="quiz-score-badge" class="text-lg font-black text-teal-300">0 / 8</div>
+            </div>
+            <button id="btn-quiz-restart" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/15 transition">처음부터</button>
+          </div>
+        </div>
+
+        <!-- Stepper Progress -->
+        <div class="px-5 pt-4">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-1.5">
+            <span id="quiz-progress-label">문제 1 / 8</span>
+            <span id="quiz-topic-badge" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">경기장·장비</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-300" style="width: 12.5%"></div>
+          </div>
+        </div>
+
+        <!-- Quiz Body -->
+        <div id="quiz-body" class="p-5 sm:p-6">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+            <div id="quiz-svg-container" class="md:col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-3 flex items-center justify-center min-h-[210px]"></div>
+            <div class="md:col-span-7 flex flex-col gap-3">
+              <h3 id="quiz-question-text" class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug"></h3>
+              <div id="quiz-options" class="space-y-2"></div>
+            </div>
+          </div>
+          <div id="quiz-feedback" class="hidden mt-5 p-4 rounded-2xl border text-sm leading-relaxed"></div>
+          <div class="mt-5 flex items-center justify-between">
+            <button id="btn-quiz-prev" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition disabled:opacity-40">이전 문제</button>
+            <button id="btn-quiz-next" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow transition">다음 문제</button>
+          </div>
+        </div>
+
+        <!-- Quiz Result Summary -->
+        <div id="quiz-result" class="hidden p-8 text-center">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center shadow-lg mb-4">
+            <i data-lucide="trophy" class="w-8 h-8"></i>
+          </div>
+          <h3 id="quiz-result-title" class="text-2xl font-black text-slate-900 mb-2"></h3>
+          <p id="quiz-result-desc" class="text-sm text-slate-600 max-w-md mx-auto mb-6"></p>
+          <button id="btn-quiz-retry" type="button" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow transition">다시 도전하기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: 12-CARD FILTERABLE OFFICIAL RULEBOOK -->
+    <section id="view-rules" class="hidden space-y-5">
+      <!-- Dark Hero KPI Banner -->
+      <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-emerald-950 to-teal-950 text-white p-5 sm:p-7 shadow-lg border border-slate-800">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold mb-2">
+              전국학교스포츠클럽 플라잉디스크대회 · 대한플라잉디스크연맹 공식 규정
+            </span>
+            <h2 class="text-xl sm:text-2xl font-black tracking-tight">초등 플라잉디스크(얼티미트) 공식 규칙북</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">심판 없이 스스로 공정하게 경기를 이끄는 '스피릿 오브 더 게임'과 7대7 공식 규정을 정리했습니다.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-3 border border-white/10">
+            <div class="text-[11px] text-emerald-300 font-bold">경기 인원</div>
+            <div class="text-lg sm:text-xl font-black mt-0.5">7 vs 7</div>
+            <div class="text-[11px] text-slate-300">득점 후 무제한 교체</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-3 border border-white/10">
+            <div class="text-[11px] text-emerald-300 font-bold">경기장 규격</div>
+            <div class="text-lg sm:text-xl font-black mt-0.5">75m × 37m</div>
+            <div class="text-[11px] text-slate-300">중앙 50m + 엔드존 각 12.5m</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-3 border border-white/10">
+            <div class="text-[11px] text-emerald-300 font-bold">경기 시간</div>
+            <div class="text-lg sm:text-xl font-black mt-0.5">전·후반 10분</div>
+            <div class="text-[11px] text-slate-300">휴식 5분 · 작전타임 각 1회</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-3 border border-white/10">
+            <div class="text-[11px] text-emerald-300 font-bold">공식 디스크</div>
+            <div class="text-lg sm:text-xl font-black mt-0.5">175g</div>
+            <div class="text-[11px] text-slate-300">직경 27.3cm 국제표준</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-3 border border-white/10 col-span-2 sm:col-span-1">
+            <div class="text-[11px] text-emerald-300 font-bold">핵심 제한</div>
+            <div class="text-lg sm:text-xl font-black mt-0.5">10초 스톨</div>
+            <div class="text-[11px] text-slate-300">이동 금지 · 노 컨택트</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-rule-cat="all" class="rule-filter-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow-sm transition">전체 (12)</button>
+        <button type="button" data-rule-cat="field" class="rule-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">경기장·장비</button>
+        <button type="button" data-rule-cat="game" class="rule-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">경기·득점</button>
+        <button type="button" data-rule-cat="turnover" class="rule-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">턴오버·스톨</button>
+        <button type="button" data-rule-cat="spirit" class="rule-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">수비·스피릿</button>
+      </div>
+
+      <!-- 12 Rule Cards Grid -->
+      <div id="rules-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- Bottom 1-Line License Footer -->
+  <footer class="border-t border-slate-200 bg-white py-3 px-4 text-center text-[11px] text-slate-500">
+    룡쌤의 플레이북 (Ryong's Playbook) · 초등 3D 학교스포츠클럽 전술 코치보드 · 10탄 플라잉디스크(얼티미트) · CC BY-NC-SA 4.0
+  </footer>
+
+  <!-- MODAL 1: + 나만의 작전 (3D 자동 구현) Builder -->
+  <div id="modal-custom" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-r from-emerald-600 to-teal-500 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4"></i> 나만의 얼티미트 작전 만들기 (3D 자동 구현)</h3>
+          <p class="text-[11px] text-emerald-100 mt-0.5">전개와 마무리를 고르면 7대7 선수 움직임과 디스크 비행 궤적이 3D 영상으로 자동 생성됩니다.</p>
+        </div>
+        <button id="btn-close-custom" type="button" class="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <form id="custom-tactic-form" class="p-5 space-y-3.5 overflow-y-auto custom-scroll text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-extrabold text-slate-700 mb-1" for="ct-title">작전 이름 *</label>
+            <input id="ct-title" type="text" required placeholder="예: 우리 반 번개 롱 헉 득점" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1" for="ct-cat">분류</label>
+            <select id="ct-cat" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold">
+              <option value="attack">공격 전술</option>
+              <option value="defense">수비 전술</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1" for="ct-starter">디스크 시작 선수</label>
+            <select id="ct-starter" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold">
+              <option value="b1">H1 (메인 핸들러)</option>
+              <option value="b2">H2 (우측 핸들러)</option>
+              <option value="b3">H3 (좌측 핸들러)</option>
+              <option value="b4">C1 (전방 커터)</option>
+              <option value="b5">C2 (중앙 커터)</option>
+              <option value="b6">C3 (윙 커터)</option>
+              <option value="b7">C4 (딥 커터)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1" for="ct-height">디스크 비행 고도</label>
+            <select id="ct-height" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold">
+              <option value="1.8">낮은 직선 포핸드/백핸드 (1.8m)</option>
+              <option value="3.2" selected>정석 중거리 패스 아크 (3.2m)</option>
+              <option value="5.4">높은 롱 헉 / 해머 아크 (5.4m)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1" for="ct-stage1">1단계 전개 방식</label>
+            <select id="ct-stage1" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold">
+              <option value="vstack">버티컬 스택 언더 컷</option>
+              <option value="hstack">호라이즌탈 스택 4레인 전개</option>
+              <option value="dumpswing">덤프 &amp; 스윙 리셋 전환</option>
+              <option value="givego">핸들러 기브 앤 고</option>
+              <option value="huck">딥 컷 &amp; 장거리 롱 헉</option>
+              <option value="cupsteal">3인 컵 지역방어 가로채기</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1" for="ct-stage2">2단계 마무리</label>
+            <select id="ct-stage2" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold">
+              <option value="corner">엔드존 코너 1점 득점</option>
+              <option value="center">엔드존 중앙 다이빙 캐치 득점</option>
+              <option value="short">골라인 앞 짧은 패스 득점</option>
+              <option value="hammer">해머(오버헤드) 엔드존 득점</option>
+              <option value="counter">수비 인터셉트(D!) &amp; 역습</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1" for="ct-formation">포메이션 / 배지 표기</label>
+          <input id="ct-formation" type="text" placeholder="예: 버티컬 스택 / 포스 포핸드" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1" for="ct-question">아이와 함께 생각해보기 질문</label>
+          <input id="ct-question" type="text" placeholder="예: 스톨 카운트가 7초에 가까워지면 왜 뒤로 덤프 패스를 해야 할까요?" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1" for="ct-tip">코치 핵심 포인트 (줄바꿈으로 구분)</label>
+          <textarea id="ct-tip" rows="2" placeholder="예: 디스크를 받자마자 축발을 고정하고 시선을 엔드존으로 돌리기" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button id="btn-cancel-custom" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">취소</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-600 text-white font-extrabold text-xs shadow transition">3D 작전 저장 &amp; 바로 재생</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Info / License Modal -->
+  <div id="modal-info" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="award" class="w-5 h-5 text-emerald-400"></i>
+          <h3 class="text-sm font-extrabold">룡쌤의 플레이북 (Ryong's Playbook) 안내</h3>
+        </div>
+        <button id="btn-close-info" type="button" class="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <p><strong>초등 3D 학교스포츠클럽 전술 코치보드 · 10탄 플라잉디스크(얼티미트)</strong>는 초등학교 체육 수업과 학교스포츠클럽 현장에서 아이들과 전술·규칙·스피릿을 직관적으로 소통할 수 있도록 제작된 무료 교육용 웹 앱입니다.</p>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 space-y-1">
+          <div><strong>저작자 표시:</strong> 룡쌤의 플레이북 (Ryong's Playbook)</div>
+          <div><strong>라이선스:</strong> CC BY-NC-SA 4.0 (출처 표시 · 비상업적 이용 · 동일조건변경허락)</div>
+          <div class="flex items-center justify-between pt-1">
+            <span><strong>문의:</strong> <code class="bg-white px-1.5 py-0.5 rounded border border-emerald-200">RYONG_CONTACT_EMAIL</code></span>
+            <button id="btn-copy-email" type="button" class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-[11px] hover:bg-emerald-700">복사</button>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500">※ 본 앱의 모든 화면 캡처에는 저작권 보호를 위한 자동 워터마크가 포함됩니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-xl border border-white/15"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & HELPERS (1 3D unit = 2 meters -> 75m x 37m = 37.5 x 18.5)
+    // =========================================================================
+    const FIELD_L = 37.5; // x: -18.75 to +18.75 (Goal lines at ±12.5, End zones 6.25 each = 12.5m)
+    const FIELD_W = 18.5; // z: -9.25 to +9.25
+    const GOAL_X = 12.5;
+    const BRICK_X = 6.25;
+    const STORAGE_KEY = 'ryong_ultimate_custom_tactics_v1';
+
+    const PLAYER_IDS = ['b1','b2','b3','b4','b5','b6','b7','r1','r2','r3','r4','r5','r6','r7'];
+    const PLAYER_META = {
+      b1: { team: 'blue', label: 'H1' }, b2: { team: 'blue', label: 'H2' }, b3: { team: 'blue', label: 'H3' },
+      b4: { team: 'blue', label: 'C1' }, b5: { team: 'blue', label: 'C2' }, b6: { team: 'blue', label: 'C3' }, b7: { team: 'blue', label: 'C4' },
+      r1: { team: 'red',  label: 'H1' }, r2: { team: 'red',  label: 'H2' }, r3: { team: 'red',  label: 'H3' },
+      r4: { team: 'red',  label: 'C1' }, r5: { team: 'red',  label: 'C2' }, r6: { team: 'red',  label: 'C3' }, r7: { team: 'red',  label: 'C4' }
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    // =========================================================================
+    // 2. 20 GROUNDED 7v7 ULTIMATE TACTICS (10 ATTACK + 10 DEFENSE)
+    //    Disc handoffs strictly aligned to thrower & receiver (<= 0.45 units)
+    // =========================================================================
+    const BASE_TACTICS = [
+      // -------------------- ATTACK (10) --------------------
+      {
+        id: 'ul_atk_1', category: 'attack',
+        title: '1. 버티컬 스택(Vertical Stack) 정석 컷',
+        formation: '버티컬 스택 · 중앙 정렬',
+        duration: 5.2,
+        question: '커터 4명이 경기장 중앙에 세로로 한 줄(버티컬 스택)로 서면 어떤 공간이 열릴까요?',
+        hint: '중앙에 모여 서면 양쪽 사이드라인(오픈사이드/브레이크사이드)에 텅 빈 넓은 패스 통로가 생깁니다.',
+        tips: [
+          '스택의 맨 뒤 커터(C4)부터 한 명씩 차례로 오픈사이드(오른쪽)로 뛰어나와 언더 컷을 받습니다.',
+          '패스를 받지 못한 선수는 즉시 스택으로 돌아가 다음 동료의 길을 비워줍니다.',
+          '디스크를 잡은 선수는 바로 멈춰 축발을 고정하고 10초 안에 다음 커터에게 연결합니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '버티컬 스택 정렬', text: '커터 4명(C1~C4)이 중앙에 세로로 줄을 서서 양쪽 사이드라인 공간을 넓게 비워줍니다.' },
+          { t: 1.2, phase: '언더 컷 전진 패스', text: '맨 뒤의 C4가 오른쪽 빈 공간으로 빠르게 뛰어나오자 H1이 포핸드 패스를 연결합니다.' },
+          { t: 2.6, phase: '연속 엔드존 컷', text: 'C4가 디스크를 잡자마자 C3가 엔드존 안쪽 빈 공간으로 전력 질주합니다.' },
+          { t: 3.8, phase: '엔드존 1점 득점!', text: 'C4의 정확한 전진 패스를 C3가 상대 엔드존 안에서 안전하게 캐치해 1점을 얻습니다!' }
+        ],
+        players: {
+          b1: [[0, -4.0, 0.0], [5.2, -3.5, 0.0]],
+          b2: [[0, -6.5, -5.0], [5.2, -2.0, -4.5]],
+          b3: [[0, -6.5, 5.0], [5.2, -2.0, 4.5]],
+          b4: [[0, 1.5, 0.0], [5.2, 2.5, 1.2]],
+          b5: [[0, 4.2, 0.0], [5.2, 5.0, -1.0]],
+          b6: [[0, 6.8, 0.0], [2.4, 8.2, 1.5], [4.0, 15.0, 4.2], [5.2, 15.5, 4.2]],
+          b7: [[0, 9.5, 0.0], [1.8, 6.5, 5.5], [5.2, 6.5, 5.5]],
+          r1: [[0, -2.8, -0.6], [5.2, -2.4, -0.6]],
+          r2: [[0, -5.2, -4.4], [5.2, -1.2, -4.0]],
+          r3: [[0, -5.2, 4.4], [5.2, -1.2, 4.0]],
+          r4: [[0, 2.2, 1.4], [5.2, 3.2, 2.0]],
+          r5: [[0, 4.8, 1.4], [5.2, 5.8, 0.4]],
+          r6: [[0, 7.4, 1.4], [2.4, 9.0, 2.2], [4.0, 13.8, 3.2], [5.2, 14.4, 3.4]],
+          r7: [[0, 10.0, 1.4], [1.8, 7.8, 4.6], [5.2, 7.8, 4.6]]
+        },
+        disc: [
+          { t0: 0.0, t1: 1.0, mode: 'hold', carrier: 'b1' },
+          { t0: 1.0, t1: 1.9, mode: 'pass', from: [-4.0, 0.0], to: [6.5, 5.5], peak: 2.3 },
+          { t0: 1.9, t1: 2.9, mode: 'hold', carrier: 'b7' },
+          { t0: 2.9, t1: 4.1, mode: 'pass', from: [6.5, 5.5], to: [15.0, 4.2], peak: 2.8 },
+          { t0: 4.1, t1: 5.2, mode: 'hold', carrier: 'b6' }
+        ]
+      },
+      {
+        id: 'ul_atk_2', category: 'attack',
+        title: '2. 호라이즌탈 스택(Horizontal Stack) 4레인 공략',
+        formation: '호라이즌탈 스택 · 3-4 가로 대형',
+        duration: 5.0,
+        question: '커터 4명이 가로로 나란히 서는 호라이즌탈 스택에서 서로 동선이 겹치지 않게 하려면 어떻게 움직여야 할까요?',
+        hint: '안쪽 커터가 들어오면(인 컷) 옆 커터는 깊게 빠지는(딥 컷) 방식으로 4개 레인을 나눠 써야 합니다.',
+        tips: [
+          '핸들러 3명(H1·H2·H3)이 뒤에서 넓게 패스를 돌리며 앞쪽 커터 4명의 타이밍을 맞춥니다.',
+          'C2가 짧게 들어오고(언더), C3가 동시에 엔드존 깊숙이 빠져 수비수 시선을 분산시킵니다.',
+          '공간을 넓게 쓰기 때문에 초등부에서 패스 실수가 적고 모두가 참여하기 좋은 대형입니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '가로 3-4 대형', text: '핸들러 3명과 커터 4명이 가로로 넓게 퍼져 4개의 전진 레인을 확보합니다.' },
+          { t: 1.1, phase: '스윙 패스 전환', text: '중앙의 H1이 왼쪽 핸들러 H3에게 스윙 패스하며 수비 전체를 흔듭니다.' },
+          { t: 2.2, phase: '인-아웃 교차 컷', text: 'C2가 짧게 뛰어들어 패스를 받고, 동시에 C1이 엔드존 좌측 코너로 질주합니다.' },
+          { t: 3.5, phase: '엔드존 코너 득점', text: 'C2가 빈 코너로 부드럽게 띄워준 디스크를 C1이 잡아 1점을 올립니다!' }
+        ],
+        players: {
+          b1: [[0, -4.5, 0.0], [5.0, -3.0, 0.0]],
+          b2: [[0, -4.5, 6.2], [5.0, -2.5, 6.0]],
+          b3: [[0, -4.5, -6.2], [5.0, -3.5, -6.2]],
+          b4: [[0, 4.5, -6.6], [2.4, 8.8, -6.6], [3.9, 15.2, -6.2], [5.0, 15.6, -6.2]],
+          b5: [[0, 5.0, -2.2], [2.1, 2.5, -3.6], [5.0, 2.8, -3.6]],
+          b6: [[0, 5.0, 2.2], [2.4, 10.5, 2.4], [5.0, 11.2, 2.6]],
+          b7: [[0, 4.5, 6.6], [5.0, 7.0, 6.4]],
+          r1: [[0, -3.2, 0.4], [5.0, -2.0, 0.4]],
+          r2: [[0, -3.2, 5.6], [5.0, -1.6, 5.4]],
+          r3: [[0, -3.2, -5.6], [5.0, -2.4, -5.4]],
+          r4: [[0, 5.6, -5.6], [2.4, 9.6, -5.4], [5.0, 13.8, -5.2]],
+          r5: [[0, 6.0, -1.6], [2.1, 3.8, -3.0], [5.0, 4.0, -3.0]],
+          r6: [[0, 6.0, 1.8], [5.0, 10.6, 2.0]],
+          r7: [[0, 5.6, 5.6], [5.0, 7.6, 5.6]]
+        },
+        disc: [
+          { t0: 0.0, t1: 0.8, mode: 'hold', carrier: 'b1' },
+          { t0: 0.8, t1: 1.5, mode: 'pass', from: [-4.5, 0.0], to: [-4.2, -6.2], peak: 1.9 },
+          { t0: 1.5, t1: 1.9, mode: 'hold', carrier: 'b3' },
+          { t0: 1.9, t1: 2.6, mode: 'pass', from: [-4.1, -6.2], to: [2.5, -3.6], peak: 2.0 },
+          { t0: 2.6, t1: 3.1, mode: 'hold', carrier: 'b5' },
+          { t0: 3.1, t1: 4.1, mode: 'pass', from: [2.6, -3.6], to: [15.2, -6.2], peak: 3.5 },
+          { t0: 4.1, t1: 5.0, mode: 'hold', carrier: 'b4' }
+        ]
+      },
+      {
+        id: 'ul_atk_3', category: 'attack',
+        title: '3. 덤프 앤 스윙(Dump & Swing) 스톨 리셋',
+        formation: '핸들러 리셋 · 반대편 전환',
+        duration: 5.0,
+        question: '마커가 스톨 카운트 6~7초까지 세며 앞을 막았을 때 무리하게 던지지 않고 뒤로 패스(덤프)하는 이유는?',
+        hint: '뒤쪽 핸들러에게 안전하게 덤프 패스를 주면 스톨 카운트가 다시 0초로 초기화되고 반대쪽 넓은 공간이 열립니다!',
+        tips: [
+          '스톨 카운트 5초가 넘어가면 전방 패스에 집착하지 말고 즉시 덤프 핸들러(H2)를 바라봅니다.',
+          '덤프 패스를 받은 H2는 지체 없이 반대편 H3에게 스윙 패스해 수비 대형을 완전히 무너뜨립니다.',
+          '턴오버를 줄이고 공격권을 지키는 얼티미트 최고의 생존 전술입니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '스톨 6초 위기', text: '사이드라인에 몰린 H1이 마커 압박으로 전방 패스가 막히자 덤프(H2)를 찾습니다.' },
+          { t: 1.2, phase: '안전한 덤프 리셋', text: 'H2가 살짝 뒤로 빠져주며 패스를 받아 스톨 카운트를 0초로 초기화합니다!' },
+          { t: 2.3, phase: '반대편 스윙 전환', text: 'H2가 수비가 비어 있는 반대편 핸들러 H3에게 빠르게 스윙 패스를 보냅니다.' },
+          { t: 3.5, phase: '오픈 공간 전진 패스', text: 'H3가 완전히 열린 왼쪽 레인으로 뛰어드는 C1에게 전진 패스를 성공시킵니다!' }
+        ],
+        players: {
+          b1: [[0, -1.0, 7.6], [5.0, -1.0, 7.6]],
+          b2: [[0, -3.6, 4.2], [1.4, -4.6, 3.0], [5.0, -4.4, 2.8]],
+          b3: [[0, -4.8, -3.2], [2.4, -3.4, -6.2], [5.0, -3.0, -6.2]],
+          b4: [[0, 3.0, -4.0], [3.8, 9.6, -6.0], [5.0, 10.6, -6.0]],
+          b5: [[0, 5.5, 1.0], [5.0, 6.2, 0.4]],
+          b6: [[0, 8.2, 2.5], [5.0, 9.0, 2.2]],
+          b7: [[0, 11.0, -1.2], [5.0, 12.0, -1.4]],
+          r1: [[0, 0.2, 7.0], [5.0, 0.2, 7.0]],
+          r2: [[0, -2.5, 3.4], [1.4, -3.4, 2.6], [5.0, -3.4, 2.4]],
+          r3: [[0, -3.6, -2.4], [2.6, -2.2, -4.8], [5.0, -2.0, -5.0]],
+          r4: [[0, 4.0, -3.0], [3.8, 8.4, -4.4], [5.0, 9.6, -4.6]],
+          r5: [[0, 6.4, 1.4], [5.0, 6.8, 1.0]],
+          r6: [[0, 9.0, 2.8], [5.0, 9.6, 2.4]],
+          r7: [[0, 11.6, -0.6], [5.0, 12.2, -0.8]]
+        },
+        disc: [
+          { t0: 0.0, t1: 0.9, mode: 'hold', carrier: 'b1' },
+          { t0: 0.9, t1: 1.6, mode: 'pass', from: [-1.0, 7.6], to: [-4.6, 3.0], peak: 1.8 },
+          { t0: 1.6, t1: 2.1, mode: 'hold', carrier: 'b2' },
+          { t0: 2.1, t1: 2.9, mode: 'pass', from: [-4.5, 2.9], to: [-3.3, -6.2], peak: 2.2 },
+          { t0: 2.9, t1: 3.3, mode: 'hold', carrier: 'b3' },
+          { t0: 3.3, t1: 4.2, mode: 'pass', from: [-3.2, -6.2], to: [10.0, -6.0], peak: 2.6 },
+          { t0: 4.2, t1: 5.0, mode: 'hold', carrier: 'b4' }
+        ]
+      },
+      {
+        id: 'ul_atk_4', category: 'attack',
+        title: '4. 핸들러 기브 앤 고 (Give & Go)',
+        formation: '짧은 패스 연속 전진',
+        duration: 4.8,
+        question: '디스크를 던진 직후 제자리에 서 있지 않고 앞으로 뛰어 나가야(고) 하는 이유는 무엇일까요?',
+        hint: '나를 막던 마커는 내가 던지는 순간 시선이 디스크로 쏠리므로, 바로 앞 공간으로 뛰어나가면 쉽게 따돌릴 수 있습니다.',
+        tips: [
+          'H1이 가까운 H2에게 짧고 빠르게 패스한 뒤 마커 옆을 스쳐 전방으로 폭발적으로 뜁니다.',
+          'H2는 공을 잡자마자 지체 없이(원터치 리듬) 앞 공간으로 리드 패스를 찔러줍니다.',
+          '바람이 강해 긴 패스가 어려울 때 초등부에서 가장 안전하게 전진하는 전술입니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '짧은 옆 패스(Give)', text: 'H1이 오른쪽 핸들러 H2에게 짧고 안정적인 패스를 건넵니다.' },
+          { t: 1.2, phase: '전방 폭발 침투(Go)', text: '패스 직후 H1이 마커를 따돌리고 앞쪽 오픈 공간으로 전력 질주합니다.' },
+          { t: 2.3, phase: '원터치 리턴 패스', text: 'H2가 달려 나가는 H1의 진행 방향 앞쪽으로 부드럽게 리드 패스합니다.' },
+          { t: 3.5, phase: '엔드존 연결 마무리', text: '전진한 H1이 골라인을 넘어선 C2에게 패스해 깔끔하게 1점을 득점합니다!' }
+        ],
+        players: {
+          b1: [[0, 1.0, 0.0], [1.2, 1.5, 0.4], [2.4, 7.2, 2.2], [4.8, 7.4, 2.2]],
+          b2: [[0, 2.2, 4.6], [4.8, 2.6, 4.6]],
+          b3: [[0, -1.5, -5.2], [4.8, 1.0, -5.0]],
+          b4: [[0, 8.0, -3.5], [4.8, 9.0, -4.0]],
+          b5: [[0, 10.2, 0.5], [3.8, 14.8, 1.8], [4.8, 15.2, 1.8]],
+          b6: [[0, 11.4, -2.0], [4.8, 12.2, -3.2]],
+          b7: [[0, 12.0, 5.2], [4.8, 13.5, 5.8]],
+          r1: [[0, 2.2, -0.4], [2.4, 5.6, 1.4], [4.8, 6.4, 1.6]],
+          r2: [[0, 3.4, 4.0], [4.8, 3.8, 4.0]],
+          r3: [[0, -0.2, -4.6], [4.8, 2.0, -4.4]],
+          r4: [[0, 9.0, -2.8], [4.8, 9.8, -3.2]],
+          r5: [[0, 11.2, 1.0], [3.8, 13.6, 1.0], [4.8, 14.2, 1.2]],
+          r6: [[0, 12.2, -1.4], [4.8, 13.0, -2.4]],
+          r7: [[0, 12.6, 4.4], [4.8, 14.0, 5.0]]
+        },
+        disc: [
+          { t0: 0.0, t1: 0.7, mode: 'hold', carrier: 'b1' },
+          { t0: 0.7, t1: 1.4, mode: 'pass', from: [1.0, 0.0], to: [2.3, 4.6], peak: 1.7 },
+          { t0: 1.4, t1: 1.9, mode: 'hold', carrier: 'b2' },
+          { t0: 1.9, t1: 2.6, mode: 'pass', from: [2.4, 4.6], to: [7.2, 2.2], peak: 1.9 },
+          { t0: 2.6, t1: 3.1, mode: 'hold', carrier: 'b1' },
+          { t0: 3.1, t1: 4.0, mode: 'pass', from: [7.3, 2.2], to: [14.9, 1.8], peak: 2.4 },
+          { t0: 4.0, t1: 4.8, mode: 'hold', carrier: 'b5' }
+        ]
+      },
+      {
+        id: 'ul_atk_5', category: 'attack',
+        title: '5. 딥 컷 & 롱 헉 (Deep Cut & Huck)',
+        formation: '장거리 1방 득점 · 딥 어택',
+        duration: 5.2,
+        question: '장거리 패스(롱 헉)를 던질 때 동료의 현재 위치가 아니라 훨씬 앞쪽 빈 공간으로 던져야 하는 이유는?',
+        hint: '디스크는 공중에서 천천히 활공(글라이딩)하므로, 커터가 끝까지 달려가며 잡을 수 있는 앞쪽 엔드존 공간에 띄워줘야 합니다.',
+        tips: [
+          '발이 빠른 딥 커터(C4)가 먼저 짧게 나오는 페이크를 준 뒤 엔드존을 향해 전력 질주합니다.',
+          '핸들러(H1)는 피벗으로 시야를 확보한 뒤, 디스크가 엔드존 안으로 떨어지도록 높은 아크로 던집니다.',
+          '커터는 디스크가 떨어질 때까지 시선을 떼지 않고 두 손(악어 입 캐치)으로 안전하게 잡습니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '언더 페이크 출발', text: '딥 커터 C4가 짧게 받는 척 앞으로 한두 걸음 나오며 수비수를 유인합니다.' },
+          { t: 1.1, phase: '엔드존 전력 질주(딥 컷)', text: '수비수가 따라 나오자 C4가 방향을 확 틀어 상대 엔드존 깊숙이 질주합니다.' },
+          { t: 1.9, phase: '장거리 롱 헉(Huck)!', text: 'H1이 수비수 머리 너머 엔드존 빈 공간으로 시원한 장거리 롱 헉을 띄웁니다.' },
+          { t: 3.8, phase: '엔드존 환상 캐치 득점!', text: 'C4가 끝까지 달려가 활공하는 디스크를 엔드존 안에서 완벽하게 잡아냅니다!' }
+        ],
+        players: {
+          b1: [[0, -6.0, -1.0], [5.2, -5.8, -1.0]],
+          b2: [[0, -8.0, 4.5], [5.2, -6.0, 4.5]],
+          b3: [[0, -8.2, -5.8], [5.2, -6.2, -5.5]],
+          b4: [[0, 0.0, -3.5], [5.2, 2.0, -4.5]],
+          b5: [[0, 2.0, 3.8], [5.2, 4.0, 4.8]],
+          b6: [[0, 4.5, -1.5], [5.2, 6.0, -2.5]],
+          b7: [[0, 5.0, 1.0], [1.0, 3.2, 1.5], [3.8, 15.8, 0.6], [5.2, 16.4, 0.6]],
+          r1: [[0, -4.8, -0.6], [5.2, -4.6, -0.6]],
+          r2: [[0, -6.8, 4.0], [5.2, -5.0, 4.0]],
+          r3: [[0, -7.0, -5.0], [5.2, -5.2, -4.8]],
+          r4: [[0, 1.0, -2.8], [5.2, 2.8, -3.8]],
+          r5: [[0, 3.0, 3.2], [5.2, 4.8, 4.2]],
+          r6: [[0, 5.5, -1.0], [5.2, 6.8, -2.0]],
+          r7: [[0, 6.2, 1.4], [1.1, 4.8, 1.8], [3.8, 13.8, 1.2], [5.2, 15.0, 1.0]]
+        },
+        disc: [
+          { t0: 0.0, t1: 1.8, mode: 'hold', carrier: 'b1' },
+          { t0: 1.8, t1: 3.9, mode: 'pass', from: [-5.9, -1.0], to: [15.9, 0.6], peak: 5.4 },
+          { t0: 3.9, t1: 5.2, mode: 'hold', carrier: 'b7' }
+        ]
+      },
+      {
+        id: 'ul_atk_6', category: 'attack',
+        title: '6. 인-아웃 페이크 컷 (7자 컷)',
+        formation: '개인 돌파 · 무게중심 속이기',
+        duration: 4.8,
+        question: '수비수가 내 옆에 바짝 붙어 따라올 때 어떻게 방향을 바꿔야 빈 공간을 만들 수 있을까요?',
+        hint: '한쪽으로 2~3걸음 강하게 뛰어 수비수의 무게중심을 쏠리게 만든 뒤, 정반대 방향으로 예각(7자)으로 꺾어 나옵니다.',
+        tips: [
+          '직선으로만 뛰면 수비수가 쉽게 따라오므로 항상 가짜 움직임(페이크)을 먼저 넣습니다.',
+          '바깥 발을 강하게 디디며 방향을 전환하는 순간 핸들러와 눈빛을 맞춥니다.',
+          '초등학생이 1대1 수비를 이겨내는 가장 실전적인 커터 기술입니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '안쪽 페이크 출발', text: '커터 C1이 오른쪽 깊은 공간으로 뛰는 척 강하게 페이크를 걸어 수비수를 끌어당깁니다.' },
+          { t: 1.3, phase: '7자 예각 방향 전환', text: '수비수 무게중심이 쏠린 순간 C1이 반대편 빈 공간으로 날카롭게 방향을 꺾습니다.' },
+          { t: 2.3, phase: '빈 공간 백핸드 패스', text: 'H1이 완벽하게 열린 C1을 향해 정확한 백핸드 패스를 보냅니다.' },
+          { t: 3.5, phase: '연속 엔드존 연결', text: '공을 잡은 C1이 골라인 안쪽의 C3에게 연결해 손쉽게 득점합니다!' }
+        ],
+        players: {
+          b1: [[0, -1.0, 0.5], [4.8, -0.8, 0.5]],
+          b2: [[0, -3.5, 5.2], [4.8, -2.0, 5.0]],
+          b3: [[0, -3.5, -5.2], [4.8, -2.0, -5.0]],
+          b4: [[0, 4.5, 1.0], [1.3, 8.2, 4.6], [2.5, 6.2, -3.2], [4.8, 6.4, -3.2]],
+          b5: [[0, 8.0, 0.2], [4.8, 9.2, 2.5]],
+          b6: [[0, 10.5, -1.2], [3.6, 14.8, -2.8], [4.8, 15.2, -2.8]],
+          b7: [[0, 11.5, 4.5], [4.8, 12.8, 5.2]],
+          r1: [[0, 0.2, 0.0], [4.8, 0.4, 0.0]],
+          r2: [[0, -2.2, 4.6], [4.8, -1.0, 4.4]],
+          r3: [[0, -2.2, -4.6], [4.8, -1.0, -4.4]],
+          r4: [[0, 5.5, 1.6], [1.5, 8.8, 4.2], [2.8, 7.6, -1.4], [4.8, 7.6, -2.2]],
+          r5: [[0, 9.0, 0.8], [4.8, 10.0, 2.0]],
+          r6: [[0, 11.5, -0.6], [3.8, 13.8, -2.0], [4.8, 14.2, -2.2]],
+          r7: [[0, 12.2, 3.8], [4.8, 13.4, 4.6]]
+        },
+        disc: [
+          { t0: 0.0, t1: 1.8, mode: 'hold', carrier: 'b1' },
+          { t0: 1.8, t1: 2.6, mode: 'pass', from: [-0.9, 0.5], to: [6.2, -3.2], peak: 2.1 },
+          { t0: 2.6, t1: 3.1, mode: 'hold', carrier: 'b4' },
+          { t0: 3.1, t1: 4.0, mode: 'pass', from: [6.3, -3.2], to: [14.9, -2.8], peak: 2.5 },
+          { t0: 4.0, t1: 4.8, mode: 'hold', carrier: 'b6' }
+        ]
+      },
+      {
+        id: 'ul_atk_7', category: 'attack',
+        title: '7. 엔드존 아이솔레이션 (결승 1점 작전)',
+        formation: '엔드존 앞 · 1대1 공간 창출',
+        duration: 4.8,
+        question: '상대 골라인 코앞까지 전진했을 때 나머지 4명의 커터가 뒤로 빠져 엔드존을 비워주는 이유는?',
+        hint: '엔드존 안에 사람이 몰려 있으면 수비수도 함께 몰려 패스할 틈이 사라집니다. 1명만 남겨 1대1 찬스를 만듭니다.',
+        tips: [
+          '골라인 근처에서는 C2~C4가 엔드존 뒤쪽으로 빠져 1명의 에이스 커터(C1)에게 넓은 공간을 열어줍니다.',
+          'C1은 골라인 앞에서 수비수를 좌우로 흔든 뒤 오픈사이드 코너로 1m만 빠져나와도 득점입니다.',
+          '골라인을 두 발(또는 첫 착지 발)이 완전히 넘은 상태에서 잡아야 득점으로 인정됩니다!'
+        ],
+        steps: [
+          { t: 0.0, phase: '엔드존 공간 비우기', text: 'H1이 골라인 앞 4m까지 전진하자 동료들이 뒤로 빠져 C1의 1대1 공간을 만듭니다.' },
+          { t: 1.3, phase: '골라인 앞 흔들기', text: 'C1이 왼쪽으로 가는 척 페인트를 준 뒤 오른쪽 엔드존 코너로 날카롭게 빠져나옵니다.' },
+          { t: 2.4, phase: '낮고 빠른 포핸드 패스', text: 'H1이 마커 옆으로 길게 피벗해 엔드존 코너로 정확한 포핸드 패스를 넣습니다.' },
+          { t: 3.5, phase: '결승 1점 득점!', text: 'C1이 두 발을 엔드존 안에 안전하게 디디며 결승 1점을 완성합니다!' }
+        ],
+        players: {
+          b1: [[0, 10.2, 0.0], [4.8, 10.2, 0.0]],
+          b2: [[0, 8.0, 5.2], [4.8, 8.4, 5.4]],
+          b3: [[0, 8.0, -5.2], [4.8, 8.4, -5.4]],
+          b4: [[0, 13.6, -0.5], [1.2, 14.2, -3.2], [2.8, 15.0, 4.6], [4.8, 15.2, 4.6]],
+          b5: [[0, 16.5, -5.0], [4.8, 17.0, -5.6]],
+          b6: [[0, 16.8, -1.5], [4.8, 17.2, -2.5]],
+          b7: [[0, 16.5, 2.0], [4.8, 17.2, 1.0]],
+          r1: [[0, 11.2, -0.5], [4.8, 11.2, -0.5]],
+          r2: [[0, 9.2, 4.6], [4.8, 9.4, 4.8]],
+          r3: [[0, 9.2, -4.6], [4.8, 9.4, -4.8]],
+          r4: [[0, 14.2, -0.2], [1.3, 14.6, -2.6], [2.9, 15.2, 2.8], [4.8, 15.2, 3.6]],
+          r5: [[0, 16.0, -4.4], [4.8, 16.6, -5.0]],
+          r6: [[0, 16.2, -1.2], [4.8, 16.6, -2.0]],
+          r7: [[0, 16.0, 1.8], [4.8, 16.6, 1.0]]
+        },
+        disc: [
+          { t0: 0.0, t1: 2.3, mode: 'hold', carrier: 'b1' },
+          { t0: 2.3, t1: 3.2, mode: 'pass', from: [10.2, 0.0], to: [15.1, 4.6], peak: 1.9 },
+          { t0: 3.2, t1: 4.8, mode: 'hold', carrier: 'b4' }
+        ]
+      },
+      {
+        id: 'ul_atk_8', category: 'attack',
+        title: '8. 컵 지역방어 깨기 (포퍼 & 스윙)',
+        formation: '존 오펜스 · 컵 틈새 공략',
+        duration: 5.0,
+        question: '상대가 3인 컵(Cup) 지역방어로 앞을 벽처럼 막았을 때 가장 효과적으로 뚫는 방법은 무엇일까요?',
+        hint: '높고 긴 패스 대신 핸들러끼리 빠르게 좌우 스윙 패스를 주고받다가 컵 3명 사이의 틈으로 들어온 포퍼(C1)에게 찔러 넣습니다!',
+        tips: [
+          '3인 컵은 디스크를 따라 뛰어다니느라 체력 소모가 크므로 핸들러 3명이 좌우로 빠르게 공을 돌립니다.',
+          '컵 뒤쪽 중앙 공간에 서 있는 포퍼(C1)에게 짧은 관통 패스를 넣는 순간 컵 수비가 무너집니다.',
+          '컵을 뚫고 나면 앞쪽에 넓은 공간이 열리므로 바로 엔드존으로 연결할 수 있습니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '3인 컵 대치', text: '상대 3명이 컵 형태로 앞을 막자 H1이 왼쪽 핸들러 H3에게 빠르게 스윙 패스합니다.' },
+          { t: 1.3, phase: '컵 이동 & 틈새 발생', text: '3인 컵이 H3 쪽으로 달려가는 사이 중앙 포퍼(C1) 앞쪽에 틈새가 열립니다.' },
+          { t: 2.4, phase: '포퍼 관통 패스', text: 'H3가 컵 수비수 사이 틈으로 침투한 C1에게 낮고 정확한 패스를 찔러 넣습니다.' },
+          { t: 3.6, phase: '윙 전진 연결', text: '컵을 뚫은 C1이 오른쪽 빈 공간의 C3에게 연결하며 단숨에 전진합니다!' }
+        ],
+        players: {
+          b1: [[0, -3.5, 0.0], [5.0, -3.2, 0.4]],
+          b2: [[0, -4.5, 5.8], [5.0, -4.0, 5.8]],
+          b3: [[0, -4.5, -5.8], [5.0, -4.0, -5.8]],
+          b4: [[0, 1.8, -0.8], [2.4, 2.2, -2.6], [5.0, 2.4, -2.6]],
+          b5: [[0, 3.8, 3.2], [5.0, 4.8, 3.2]],
+          b6: [[0, 8.2, 5.5], [3.8, 12.6, 5.0], [5.0, 13.4, 5.0]],
+          b7: [[0, 11.2, -2.0], [5.0, 12.0, -2.2]],
+          r1: [[0, -2.2, 0.0], [1.6, -2.8, -4.6], [5.0, -2.6, -4.6]],
+          r2: [[0, -1.5, -2.2], [1.6, -1.8, -6.2], [5.0, -1.6, -6.2]],
+          r3: [[0, -1.5, 2.2], [1.6, -1.6, -2.8], [5.0, -1.4, -2.6]],
+          r4: [[0, 2.6, 0.0], [2.4, 3.2, -1.2], [5.0, 3.6, -1.6]],
+          r5: [[0, 5.6, -4.2], [5.0, 6.2, -4.0]],
+          r6: [[0, 6.2, 4.2], [5.0, 9.6, 4.2]],
+          r7: [[0, 12.2, 0.0], [5.0, 13.0, 0.4]]
+        },
+        disc: [
+          { t0: 0.0, t1: 0.8, mode: 'hold', carrier: 'b1' },
+          { t0: 0.8, t1: 1.5, mode: 'pass', from: [-3.5, 0.0], to: [-4.4, -5.8], peak: 1.9 },
+          { t0: 1.5, t1: 2.1, mode: 'hold', carrier: 'b3' },
+          { t0: 2.1, t1: 2.8, mode: 'pass', from: [-4.3, -5.8], to: [2.2, -2.6], peak: 1.7 },
+          { t0: 2.8, t1: 3.3, mode: 'hold', carrier: 'b4' },
+          { t0: 3.3, t1: 4.3, mode: 'pass', from: [2.3, -2.6], to: [13.0, 5.0], peak: 2.8 },
+          { t0: 4.3, t1: 5.0, mode: 'hold', carrier: 'b6' }
+        ]
+      },
+      {
+        id: 'ul_atk_9', category: 'attack',
+        title: '9. 해머(Hammer) 오버헤드 엔드존 득점',
+        formation: '오버헤드 패스 · 수비 벽 넘기',
+        duration: 4.8,
+        question: '상대 수비가 낮고 촘촘하게 앞을 막고 있을 때 수비수 머리 위로 뒤집어 띄워 보내는 특수 패스는?',
+        hint: '디스크를 뒤집어(업사이드 다운) 머리 위에서 던지는 "해머(Hammer)" 패스입니다!',
+        tips: [
+          '수비 벽이 정면 패스 길을 완전히 막고 있을 때 반대쪽 엔드존 코너로 해머를 띄웁니다.',
+          '해머는 포물선이 높아 바람의 영향을 받으므로, 바람이 약한 날이나 짧은 엔드존 공략에 사용합니다.',
+          '받는 선수는 위에서 수직으로 떨어지는 디스크를 두 손으로 안정감 있게 잡아냅니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '오른쪽 사이드 압박', text: 'H1이 오른쪽 사이드라인에서 3명의 수비 벽에 가로막혀 정면 패스가 어렵습니다.' },
+          { t: 1.2, phase: '반대편 코너 침투', text: '수비 시선이 오른쪽에 쏠린 사이 C1이 왼쪽 엔드존 빈 코너로 몰래 파고듭니다.' },
+          { t: 2.0, phase: '해머(Hammer) 발사!', text: 'H1이 머리 위로 디스크를 뒤집어 수비 벽을 훌쩍 넘는 해머 패스를 띄웁니다!' },
+          { t: 3.6, phase: '반대 코너 완벽 득점!', text: '수비수 머리 위로 날아온 디스크를 C1이 엔드존에서 캐치하며 1점을 올립니다!' }
+        ],
+        players: {
+          b1: [[0, 6.2, 6.4], [4.8, 6.2, 6.4]],
+          b2: [[0, 3.0, 4.0], [4.8, 3.5, 4.0]],
+          b3: [[0, 4.5, -2.5], [4.8, 5.0, -2.5]],
+          b4: [[0, 10.2, -3.5], [2.4, 14.2, -5.8], [3.6, 15.6, -6.4], [4.8, 15.8, -6.4]],
+          b5: [[0, 10.8, 3.2], [4.8, 11.4, 3.8]],
+          b6: [[0, 13.5, 1.8], [4.8, 14.2, 2.2]],
+          b7: [[0, 15.0, 5.0], [4.8, 15.6, 5.2]],
+          r1: [[0, 7.2, 5.8], [4.8, 7.2, 5.8]],
+          r2: [[0, 8.2, 4.2], [4.8, 8.2, 4.2]],
+          r3: [[0, 8.4, 7.2], [4.8, 8.4, 7.2]],
+          r4: [[0, 11.4, -2.0], [3.6, 14.0, -4.0], [4.8, 14.8, -5.0]],
+          r5: [[0, 11.8, 2.6], [4.8, 12.2, 3.2]],
+          r6: [[0, 14.0, 1.2], [4.8, 14.6, 1.6]],
+          r7: [[0, 15.4, 4.2], [4.8, 16.0, 4.6]]
+        },
+        disc: [
+          { t0: 0.0, t1: 1.9, mode: 'hold', carrier: 'b1' },
+          { t0: 1.9, t1: 3.7, mode: 'pass', from: [6.2, 6.4], to: [15.6, -6.4], peak: 5.5 },
+          { t0: 3.7, t1: 4.8, mode: 'hold', carrier: 'b4' }
+        ]
+      },
+      {
+        id: 'ul_atk_10', category: 'attack',
+        title: '10. 브릭 마크(12.5m) 셋플레이 전개',
+        formation: '브릭 재개 · 중앙 즉시 공략',
+        duration: 5.0,
+        question: '상대의 첫 시작 패스(풀·Pull)가 사이드라인 밖으로 나가면 우리 팀은 어디에서 공격을 시작할 수 있을까요?',
+        hint: '한 손을 머리 위로 들고 "브릭(Brick)!"을 외친 뒤, 골라인 앞 12.5m 중앙의 브릭 마크에서 유리하게 시작합니다.',
+        tips: [
+          '브릭 마크는 경기장 정중앙에 있어 좌우 양쪽 공간을 모두 쓸 수 있는 최고의 공격 시작점입니다.',
+          'H1이 브릭 마크에 서는 즉시 커터들이 좌우로 엇갈려 뛰며 첫 패스부터 수비를 흔듭니다.',
+          '전국학교스포츠클럽 규정상 브릭 마크는 골라인 앞 12.5m(엔드존 길이와 동일) 지점입니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '브릭 마크 시작', text: '상대 풀(Pull)이 아웃되자 H1이 골라인 앞 12.5m 중앙 브릭 마크에서 공격을 시작합니다.' },
+          { t: 1.2, phase: '좌우 교차 컷', text: '중앙에서 C1은 오른쪽으로, C2는 왼쪽으로 엇갈려 뛰며 수비 시선을 가릅니다.' },
+          { t: 2.3, phase: '오른쪽 윙 전진', text: 'H1이 오른쪽으로 빠져나온 C1에게 정확하게 포핸드 패스를 연결합니다.' },
+          { t: 3.6, phase: '중앙 깊숙한 전진', text: 'C1이 곧바로 중앙 깊은 곳으로 침투한 C3에게 연결해 단 2번 만에 하프라인을 돌파합니다!' }
+        ],
+        players: {
+          b1: [[0, -6.25, 0.0], [5.0, -5.8, 0.0]],
+          b2: [[0, -8.5, 4.8], [5.0, -6.5, 4.8]],
+          b3: [[0, -8.5, -4.8], [5.0, -6.5, -4.8]],
+          b4: [[0, -1.0, -1.0], [2.2, 2.6, 5.2], [5.0, 2.8, 5.2]],
+          b5: [[0, -1.0, 1.0], [2.2, 2.4, -5.2], [5.0, 3.0, -5.2]],
+          b6: [[0, 3.5, 0.0], [3.8, 10.6, 0.8], [5.0, 11.4, 0.8]],
+          b7: [[0, 7.0, -1.0], [5.0, 11.0, -3.5]],
+          r1: [[0, -5.0, -0.5], [5.0, -4.6, -0.5]],
+          r2: [[0, -7.2, 4.2], [5.0, -5.5, 4.2]],
+          r3: [[0, -7.2, -4.2], [5.0, -5.5, -4.2]],
+          r4: [[0, 0.0, -0.5], [2.2, 3.4, 4.0], [5.0, 3.6, 4.2]],
+          r5: [[0, 0.0, 0.5], [2.2, 3.4, -4.2], [5.0, 4.0, -4.4]],
+          r6: [[0, 4.5, 0.5], [3.8, 9.6, 0.2], [5.0, 10.6, 0.4]],
+          r7: [[0, 8.0, -0.6], [5.0, 11.4, -2.8]]
+        },
+        disc: [
+          { t0: 0.0, t1: 1.3, mode: 'hold', carrier: 'b1' },
+          { t0: 1.3, t1: 2.3, mode: 'pass', from: [-6.2, 0.0], to: [2.6, 5.2], peak: 2.2 },
+          { t0: 2.3, t1: 2.9, mode: 'hold', carrier: 'b4' },
+          { t0: 2.9, t1: 4.0, mode: 'pass', from: [2.7, 5.2], to: [10.8, 0.8], peak: 2.7 },
+          { t0: 4.0, t1: 5.0, mode: 'hold', carrier: 'b6' }
+        ]
+      },
+
+      // -------------------- DEFENSE (10) --------------------
+      {
+        id: 'ul_def_1', category: 'defense',
+        title: '1. 포스 포핸드(Force Forehand) 맨투맨',
+        formation: '1대1 맨투맨 · 한쪽 길 봉쇄',
+        duration: 4.8,
+        question: '마커가 상대 스로어의 정면이 아니라 한쪽(백핸드 쪽)을 비스듬히 막고 서는 이유는 무엇일까요?',
+        hint: '혼자서 양쪽을 다 막으려다 둘 다 뚫리지 않고, 팀 전체가 약속한 한쪽(포핸드 쪽)으로만 던지게 유도해 뒤쪽 동료들이 쉽게 막도록 하기 위해서입니다!',
+        tips: [
+          '마커(블루H1)는 디스크 1개 폭(약 30cm) 이상 거리를 두고 상대의 백핸드 쪽을 완전히 차단합니다.',
+          '나머지 6명의 수비수는 모두 약속된 오픈사이드(오른쪽) 쪽에 한 발 앞서 서서 패스를 견제합니다.',
+          '던지는 선수 3m 안에는 마커 1명만 접근해야 합니다(2명이 붙으면 더블팀 위반!).'
+        ],
+        steps: [
+          { t: 0.0, phase: '포스 포핸드 정렬', text: '블루H1이 레드H1의 왼쪽(백핸드)을 막아 오른쪽(포핸드)으로만 던지도록 유도합니다.' },
+          { t: 1.4, phase: '예측된 오픈사이드 압박', text: '블루 커터들이 오른쪽 패스 길을 미리 선점해 레드 커터의 움직임을 봉쇄합니다.' },
+          { t: 2.6, phase: '유도된 패스 가로채기(D!)', text: '어쩔 수 없이 오른쪽으로 던진 포핸드 패스를 미리 기다린 블루C1이 쳐냅니다(D)!' },
+          { t: 3.8, phase: '턴오버 공격 전환', text: '수비 성공으로 즉시 블루팀 공격권으로 전환됩니다!' }
+        ],
+        players: {
+          b1: [[0, 3.0, -0.8], [4.8, 3.0, -0.8]],
+          b2: [[0, 5.2, 4.0], [4.8, 5.2, 4.0]],
+          b3: [[0, 5.2, -4.6], [4.8, 5.2, -4.6]],
+          b4: [[0, -3.5, 2.2], [2.8, -5.0, 5.2], [4.8, -5.0, 5.2]],
+          b5: [[0, -6.5, 1.2], [4.8, -6.8, 1.4]],
+          b6: [[0, -9.2, 1.2], [4.8, -9.5, 1.4]],
+          b7: [[0, -11.5, 1.2], [4.8, -11.8, 1.4]],
+          r1: [[0, 4.0, 0.0], [4.8, 4.0, 0.0]],
+          r2: [[0, 6.2, 4.8], [4.8, 6.2, 4.8]],
+          r3: [[0, 6.2, -5.2], [4.8, 6.2, -5.2]],
+          r4: [[0, -4.5, 0.5], [2.8, -6.0, 5.6], [4.8, -6.0, 5.6]],
+          r5: [[0, -7.2, 0.0], [4.8, -7.4, 0.2]],
+          r6: [[0, -9.8, 0.0], [4.8, -10.0, 0.2]],
+          r7: [[0, -12.0, 0.0], [4.8, -12.2, 0.2]]
+        },
+        disc: [
+          { t0: 0.0, t1: 1.9, mode: 'hold', carrier: 'r1' },
+          { t0: 1.9, t1: 2.9, mode: 'pass', from: [4.0, 0.0], to: [-5.0, 5.2], peak: 2.2 },
+          { t0: 2.9, t1: 4.8, mode: 'hold', carrier: 'b4' }
+        ]
+      },
+      {
+        id: 'ul_def_2', category: 'defense',
+        title: '2. 포스 백핸드(Force Backhand) 전환 수비',
+        formation: '맨투맨 · 포핸드 에이스 봉쇄',
+        duration: 4.8,
+        question: '상대 에이스 핸들러가 포핸드 롱패스를 유난히 잘 던질 때 수비 방향을 어떻게 바꾸면 좋을까요?',
+        hint: '마커가 상대의 포핸드 쪽을 아예 막아 서서(포스 백핸드) 덜 익숙한 백핸드 쪽으로만 던지게 만듭니다!',
+        tips: [
+          '수비 시작 전 "이번 포인트는 포스 백핸드!"라고 팀 전체가 방향을 통일합니다.',
+          '마커는 무릎을 굽히고 팔을 옆으로 넓게 벌려 포핸드 스윙 공간을 차단합니다.',
+          '바람 방향에 따라 바람을 거스르는 쪽으로 유도하면 상대 실수가 더욱 늘어납니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '포스 백핸드 선언', text: '블루H1이 레드H1의 오른쪽(포핸드)을 막아 왼쪽(백핸드)으로만 던지게 유도합니다.' },
+          { t: 1.4, phase: '왼쪽 패스 길목 차단', text: '블루 커터들이 일제히 왼쪽(음수 Z) 방향에 서서 백핸드 패스를 기다립니다.' },
+          { t: 2.6, phase: '불안정한 패스 차단', text: '레드H1이 왼쪽으로 띄운 백핸드 패스를 블루C2가 높게 뛰어올라 가로챕니다!' },
+          { t: 3.8, phase: '턴오버 성공', text: '상대 에이스의 주무기를 봉쇄하고 블루팀이 공격권을 가져옵니다!' }
+        ],
+        players: {
+          b1: [[0, 3.0, 0.8], [4.8, 3.0, 0.8]],
+          b2: [[0, 5.2, 4.6], [4.8, 5.2, 4.6]],
+          b3: [[0, 5.2, -4.0], [4.8, 5.2, -4.0]],
+          b4: [[0, -3.5, -1.6], [4.8, -3.8, -1.8]],
+          b5: [[0, -6.2, -2.0], [2.8, -5.6, -5.4], [4.8, -5.6, -5.4]],
+          b6: [[0, -9.2, -1.4], [4.8, -9.4, -1.4]],
+          b7: [[0, -11.5, -1.2], [4.8, -11.8, -1.2]],
+          r1: [[0, 4.0, 0.0], [4.8, 4.0, 0.0]],
+          r2: [[0, 6.2, 5.2], [4.8, 6.2, 5.2]],
+          r3: [[0, 6.2, -4.8], [4.8, 6.2, -4.8]],
+          r4: [[0, -4.4, -0.4], [4.8, -4.6, -0.4]],
+          r5: [[0, -7.2, -0.4], [2.8, -6.6, -6.0], [4.8, -6.6, -6.0]],
+          r6: [[0, -9.8, 0.0], [4.8, -10.0, 0.0]],
+          r7: [[0, -12.0, 0.0], [4.8, -12.2, 0.0]]
+        },
+        disc: [
+          { t0: 0.0, t1: 1.9, mode: 'hold', carrier: 'r1' },
+          { t0: 1.9, t1: 2.9, mode: 'pass', from: [4.0, 0.0], to: [-5.6, -5.4], peak: 2.4 },
+          { t0: 2.9, t1: 4.8, mode: 'hold', carrier: 'b5' }
+        ]
+      },
+      {
+        id: 'ul_def_3', category: 'defense',
+        title: '3. 3-3-1 컵 지역방어 (Cup Zone)',
+        formation: '3인 컵 · 3미들 · 1딥',
+        duration: 5.0,
+        question: '3인 컵 지역방어에서 앞선 3명 중 2명 이상이 상대 스로어 3m 안으로 동시에 들어가면 왜 안 될까요?',
+        hint: '스로어 반경 3m 안에는 마커 1명만 들어갈 수 있습니다! 나머지 2명은 반드시 3m 바깥에서 벽을 세워야 더블팀 반칙을 피합니다.',
+        tips: [
+          '앞선 3명(H1·H2·H3)이 반원(컵) 모양으로 서서 롱패스와 전진 패스 시야를 완전히 가립니다.',
+          '중간 3명(C1·C2·C3)은 좌·중·우 날개 공간을 지키고, 맨 뒤 1명(C4)은 딥 롱패스를 전담합니다.',
+          '바람이 불거나 상대가 짧은 패스에 약할 때 초등부에서 가장 강력한 팀 수비 전술입니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '3-3-1 컵 형성', text: '블루 앞선 3명(H1·H2·H3)이 3m 거리를 지키며 반원 컵 벽을 세웁니다.' },
+          { t: 1.4, phase: '스윙 따라 컵 동시 이동', text: '레드H1이 옆으로 패스하자 블루 3인 컵이 끈으로 묶인 듯 일제히 이동해 막습니다.' },
+          { t: 2.7, phase: '무리한 하이 패스 유도', text: '앞이 꽉 막힌 레드H2가 어쩔 수 없이 높은 패스를 띄웁니다.' },
+          { t: 3.7, phase: '미들 수비수 가로채기(D!)', text: '중간을 지키던 블루C2가 뜬 디스크를 여유 있게 잡아내며 턴오버를 만듭니다!' }
+        ],
+        players: {
+          b1: [[0, 2.8, 0.0], [1.6, 3.4, 4.4], [5.0, 3.4, 4.4]],
+          b2: [[0, 1.4, 2.4], [1.6, 2.0, 6.2], [5.0, 2.0, 6.2]],
+          b3: [[0, 1.4, -2.4], [1.6, 2.0, 2.4], [5.0, 2.0, 2.4]],
+          b4: [[0, -3.2, -5.2], [5.0, -3.0, -4.0]],
+          b5: [[0, -3.5, 0.0], [3.6, -4.2, 2.8], [5.0, -4.2, 2.8]],
+          b6: [[0, -3.2, 5.2], [5.0, -3.0, 6.0]],
+          b7: [[0, -10.5, 0.0], [5.0, -10.5, 0.6]],
+          r1: [[0, 4.2, 0.0], [5.0, 4.2, 0.0]],
+          r2: [[0, 4.8, 5.6], [5.0, 4.8, 5.6]],
+          r3: [[0, 4.8, -5.6], [5.0, 4.8, -5.6]],
+          r4: [[0, -2.0, -3.5], [5.0, -2.0, -3.5]],
+          r5: [[0, -5.2, 2.6], [5.0, -5.4, 3.0]],
+          r6: [[0, -6.5, 6.4], [5.0, -6.8, 6.4]],
+          r7: [[0, -11.0, -1.0], [5.0, -11.2, -1.0]]
+        },
+        disc: [
+          { t0: 0.0, t1: 0.8, mode: 'hold', carrier: 'r1' },
+          { t0: 0.8, t1: 1.5, mode: 'pass', from: [4.2, 0.0], to: [4.8, 5.6], peak: 1.9 },
+          { t0: 1.5, t1: 2.6, mode: 'hold', carrier: 'r2' },
+          { t0: 2.6, t1: 3.7, mode: 'pass', from: [4.8, 5.6], to: [-4.2, 2.8], peak: 3.4 },
+          { t0: 3.7, t1: 5.0, mode: 'hold', carrier: 'b5' }
+        ]
+      },
+      {
+        id: 'ul_def_4', category: 'defense',
+        title: '4. 10초 스톨 아웃 유도 (덤프 디나이)',
+        formation: '전원 압박 · 스톨 10초 완성',
+        duration: 4.8,
+        question: '마커가 스톨 카운트를 셀 때 상대가 뒤로 안전하게 리셋(덤프)하지 못하게 하려면 누가 도와야 할까요?',
+        hint: '뒤쪽 핸들러(덤프)를 맡은 수비수(블루H2)가 바짝 앞선 차단(디나이)을 해줘야 10초 스톨 아웃을 완성할 수 있습니다!',
+        tips: [
+          '마커(블루H1)는 3m 이내에서 또박또박 1초 간격으로 "스톨링 1, 2, 3... 10!"을 외칩니다.',
+          '스톨 5초가 지나면 블루H2가 레드 덤프 핸들러의 앞을 막아 안전한 탈출구를 봉쇄합니다.',
+          '10초의 "열(10)" 첫 음절까지 디스크가 손을 떠나지 않으면 즉시 스톨 아웃 턴오버입니다!'
+        ],
+        steps: [
+          { t: 0.0, phase: '스톨 카운트 시작', text: '블루H1이 레드H1 앞에서 "스톨링 1, 2, 3..."을 세며 전방 패스를 강하게 견제합니다.' },
+          { t: 1.5, phase: '덤프 디나이(탈출구 봉쇄)', text: '스톨 6초! 블루H2·H3가 뒤쪽 덤프 핸들러에게 바짝 붙어 리셋 패스 길을 차단합니다.' },
+          { t: 3.0, phase: '전원 맨투맨 밀착', text: '커터 수비수 4명도 모두 앞선 차단을 유지해 레드H1이 던질 곳이 완전히 사라집니다.' },
+          { t: 4.0, phase: '스톨 10초! 턴오버 성공', text: '"스톨링 10!" 외침과 함께 스톨 아웃이 선언되어 블루팀이 공격권을 가져옵니다!' }
+        ],
+        players: {
+          b1: [[0, 3.0, 0.2], [4.8, 3.0, 0.2]],
+          b2: [[0, 5.4, 3.8], [1.5, 5.2, 4.4], [4.8, 5.2, 4.4]],
+          b3: [[0, 5.4, -3.8], [1.5, 5.2, -4.4], [4.8, 5.2, -4.4]],
+          b4: [[0, -2.5, 1.4], [4.8, -2.5, 1.4]],
+          b5: [[0, -5.5, -1.6], [4.8, -5.5, -1.6]],
+          b6: [[0, -8.5, 2.2], [4.8, -8.5, 2.2]],
+          b7: [[0, -11.2, -1.4], [4.8, -11.2, -1.4]],
+          r1: [[0, 4.0, 0.0], [4.8, 4.0, 0.0]],
+          r2: [[0, 6.2, 5.0], [4.8, 6.2, 5.0]],
+          r3: [[0, 6.2, -5.0], [4.8, 6.2, -5.0]],
+          r4: [[0, -3.2, 2.0], [4.8, -3.2, 2.0]],
+          r5: [[0, -6.2, -2.2], [4.8, -6.2, -2.2]],
+          r6: [[0, -9.2, 2.8], [4.8, -9.2, 2.8]],
+          r7: [[0, -11.8, -2.0], [4.8, -11.8, -2.0]]
+        },
+        disc: [
+          { t0: 0.0, t1: 4.8, mode: 'hold', carrier: 'r1' }
+        ]
+      },
+      {
+        id: 'ul_def_5', category: 'defense',
+        title: '5. 사이드라인 트랩 (라인을 8번째 수비수로!)',
+        formation: '사이드라인 봉쇄 · 노 더블팀',
+        duration: 4.8,
+        question: '상대 스로어를 사이드라인 끝으로 몰아넣으면 왜 수비에 유리할까요?',
+        hint: '사이드라인 밖은 아웃오브바운즈이므로, 마커가 안쪽(중앙)만 막아주면 상대는 던질 각도가 절반 이하로 좁아집니다!',
+        tips: [
+          '얼티미트에서는 사이드라인을 "8번째 수비수"라고 부를 만큼 강력한 수비 무기입니다.',
+          '마커는 중앙 쪽을 철저히 막고, 사이드라인 쪽으로만 좁게 던지도록 유도합니다.',
+          '블루C1은 사이드라인을 타고 전진하려는 좁은 패스 길목을 기다렸다가 가로챕니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '사이드라인 고립', text: '레드H1이 오른쪽 사이드라인 끝에서 디스크를 잡자 블루H1이 중앙 쪽을 완벽히 막습니다.' },
+          { t: 1.5, phase: '좁은 라인 패스 유도', text: '중앙 전환이 막힌 레드H1이 어쩔 수 없이 사이드라인을 따라 앞쪽으로 던지려 합니다.' },
+          { t: 2.6, phase: '라인 앞선 가로채기', text: '블루C1이 사이드라인 좁은 틈으로 날아오는 패스를 미리 읽고 차단(D!)합니다.' },
+          { t: 3.7, phase: '턴오버 완료', text: '더블팀 반칙 없이 사이드라인을 활용해 완벽한 수비에 성공했습니다!' }
+        ],
+        players: {
+          b1: [[0, 2.8, 7.2], [4.8, 2.8, 7.2]],
+          b2: [[0, 4.8, 3.2], [4.8, 4.8, 3.2]],
+          b3: [[0, 3.8, -3.5], [4.8, 3.8, -3.5]],
+          b4: [[0, -2.8, 7.4], [2.8, -4.6, 8.0], [4.8, -4.6, 8.0]],
+          b5: [[0, -5.8, 2.0], [4.8, -5.8, 2.0]],
+          b6: [[0, -8.5, -2.5], [4.8, -8.5, -2.5]],
+          b7: [[0, -11.4, 1.5], [4.8, -11.4, 1.5]],
+          r1: [[0, 3.6, 8.4], [4.8, 3.6, 8.4]],
+          r2: [[0, 5.8, 3.8], [4.8, 5.8, 3.8]],
+          r3: [[0, 4.8, -4.2], [4.8, 4.8, -4.2]],
+          r4: [[0, -3.8, 8.2], [2.8, -5.6, 8.4], [4.8, -5.6, 8.4]],
+          r5: [[0, -6.6, 2.6], [4.8, -6.6, 2.6]],
+          r6: [[0, -9.2, -2.8], [4.8, -9.2, -2.8]],
+          r7: [[0, -12.0, 2.0], [4.8, -12.0, 2.0]]
+        },
+        disc: [
+          { t0: 0.0, t1: 1.9, mode: 'hold', carrier: 'r1' },
+          { t0: 1.9, t1: 2.9, mode: 'pass', from: [3.6, 8.4], to: [-4.6, 8.0], peak: 1.9 },
+          { t0: 2.9, t1: 4.8, mode: 'hold', carrier: 'b4' }
+        ]
+      },
+      {
+        id: 'ul_def_6', category: 'defense',
+        title: '6. 언더 컷 차단 (Under Deny)',
+        formation: '맨투맨 · 전진 패스 봉쇄',
+        duration: 4.8,
+        question: '상대 커터가 핸들러 쪽으로 짧게 뛰어 나오는(언더 컷) 패스를 막으려면 수비수는 어디에 서야 할까요?',
+        hint: '상대 커터와 디스크 사이(앞쪽 안쪽)에 서서 짧은 전진 패스 길목을 먼저 차단해야 합니다!',
+        tips: [
+          '커터 뒤에 멀찍이 서 있으면 매번 쉬운 10m 전진 패스를 허용하게 됩니다.',
+          '앞선(언더)을 먼저 막고, 상대가 뒤로 깊게 뛰면 돌아서서 딥 수비로 전환합니다.',
+          '노 컨택트 규칙을 지켜 상대 진로를 몸으로 밀지 않고 한 발 앞서 달려가 가로챕니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '언더 포지션 선점', text: '블루C1이 레드C1보다 핸들러 쪽(앞선)에 자리 잡아 짧은 패스 길을 미리 차단합니다.' },
+          { t: 1.4, phase: '커터 돌진 대응', text: '레드C1이 공을 받으려 앞쪽으로 뛰어나오자 블루C1이 접촉 없이 나란히 달려 나갑니다.' },
+          { t: 2.5, phase: '앞선 완벽 인터셉트!', text: '레드H1이 던진 짧은 패스를 앞선 위치의 블루C1이 먼저 손을 뻗어 잡아냅니다!' },
+          { t: 3.7, phase: '즉시 공격 전환', text: '언더 컷을 완벽히 끊어내고 블루팀이 유리한 위치에서 공격을 시작합니다!' }
+        ],
+        players: {
+          b1: [[0, 3.0, -0.4], [4.8, 3.0, -0.4]],
+          b2: [[0, 5.2, 4.4], [4.8, 5.2, 4.4]],
+          b3: [[0, 5.2, -4.4], [4.8, 5.2, -4.4]],
+          b4: [[0, -2.5, 1.5], [2.6, -0.4, 4.2], [4.8, -0.4, 4.2]],
+          b5: [[0, -6.0, -1.0], [4.8, -6.2, -1.0]],
+          b6: [[0, -9.0, 2.0], [4.8, -9.2, 2.0]],
+          b7: [[0, -11.5, -1.5], [4.8, -11.8, -1.5]],
+          r1: [[0, 4.0, 0.0], [4.8, 4.0, 0.0]],
+          r2: [[0, 6.2, 5.0], [4.8, 6.2, 5.0]],
+          r3: [[0, 6.2, -5.0], [4.8, 6.2, -5.0]],
+          r4: [[0, -4.2, 1.5], [2.6, -1.6, 4.6], [4.8, -1.6, 4.6]],
+          r5: [[0, -7.2, -1.2], [4.8, -7.4, -1.2]],
+          r6: [[0, -10.0, 2.4], [4.8, -10.2, 2.4]],
+          r7: [[0, -12.4, -1.8], [4.8, -12.6, -1.8]]
+        },
+        disc: [
+          { t0: 0.0, t1: 1.8, mode: 'hold', carrier: 'r1' },
+          { t0: 1.8, t1: 2.7, mode: 'pass', from: [4.0, 0.0], to: [-0.4, 4.2], peak: 1.8 },
+          { t0: 2.7, t1: 4.8, mode: 'hold', carrier: 'b4' }
+        ]
+      },
+      {
+        id: 'ul_def_7', category: 'defense',
+        title: '7. 딥 컷 방어 & 공중 인터셉트 (Deep D!)',
+        formation: '딥 헬프 · 엔드존 수호',
+        duration: 5.0,
+        question: '상대가 우리 엔드존을 향해 장거리 롱 헉을 띄웠을 때 수비수는 공을 어떻게 처리하는 것이 가장 안전할까요?',
+        hint: '무리하게 한 손으로 잡으려다 놓치기보다, 디스크를 아래로 쳐내거나(스매시 D) 두 손으로 확실히 잡아야 턴오버가 됩니다!',
+        tips: [
+          '가장 뒤쪽 수비수(블루C4)는 상대 딥 커터의 뒤쪽 공간을 절대 내주지 않도록 시야를 넓게 봅니다.',
+          '롱 헉이 뜨면 "업(Up)!"을 크게 외쳐 팀원 모두에게 공중 디스크를 알립니다.',
+          '상대와 부딪히지 않고 가장 높은 지점에서 디스크를 낚아채면 팀 사기가 확 올라갑니다!'
+        ],
+        steps: [
+          { t: 0.0, phase: '딥 컷 감지 ("업!")', text: '레드C4가 엔드존으로 전력 질주하고 레드H1이 장거리 롱 헉을 띄우자 "업!"을 외칩니다.' },
+          { t: 1.5, phase: '딥 수비 전력 백코트', text: '블루C4가 레드C4보다 한 발 앞선 안쪽 위치를 지키며 엔드존으로 함께 질주합니다.' },
+          { t: 3.1, phase: '엔드존 공중 인터셉트!', text: '블루C4가 떨어지는 디스크를 가장 높은 지점에서 깔끔하게 가로채기(D!)에 성공합니다!' },
+          { t: 4.2, phase: '엔드존 실점 저지', text: '결정적인 실점 위기를 막아내고 블루팀의 반격이 시작됩니다!' }
+        ],
+        players: {
+          b1: [[0, 4.5, -0.5], [5.0, 4.2, -0.5]],
+          b2: [[0, 6.5, 4.5], [5.0, 6.0, 4.5]],
+          b3: [[0, 6.5, -4.5], [5.0, 6.0, -4.5]],
+          b4: [[0, -1.0, 3.0], [5.0, -2.0, 3.2]],
+          b5: [[0, -3.5, -3.2], [5.0, -4.5, -3.2]],
+          b6: [[0, -6.0, 1.5], [5.0, -7.0, 1.5]],
+          b7: [[0, -6.5, -0.5], [3.5, -15.4, 0.2], [5.0, -15.8, 0.2]],
+          r1: [[0, 5.5, 0.0], [5.0, 5.5, 0.0]],
+          r2: [[0, 7.5, 5.0], [5.0, 7.5, 5.0]],
+          r3: [[0, 7.5, -5.0], [5.0, 7.5, -5.0]],
+          r4: [[0, -1.8, 3.6], [5.0, -2.6, 3.6]],
+          r5: [[0, -4.2, -3.8], [5.0, -5.0, -3.8]],
+          r6: [[0, -6.8, 2.0], [5.0, -7.6, 2.0]],
+          r7: [[0, -5.5, -0.2], [3.5, -14.2, 0.8], [5.0, -14.8, 0.8]]
+        },
+        disc: [
+          { t0: 0.0, t1: 1.4, mode: 'hold', carrier: 'r1' },
+          { t0: 1.4, t1: 3.6, mode: 'pass', from: [5.5, 0.0], to: [-15.5, 0.2], peak: 5.4 },
+          { t0: 3.6, t1: 5.0, mode: 'hold', carrier: 'b7' }
+        ]
+      },
+      {
+        id: 'ul_def_8', category: 'defense',
+        title: '8. 포칭(Poaching) 패스 길목 기습 가로채기',
+        formation: '지능형 도움 수비 · 레인 스틸',
+        duration: 4.8,
+        question: '내 마크 상대가 디스크에서 아주 멀리 떨어져 있을 때 잠시 거리를 두고 중앙 패스 길목을 노리는 수비 기술은?',
+        hint: '잠시 내 상대를 느슨하게 두고 결정적인 중앙 패스 레인에 숨어 있다가 가로채는 "포칭(Poaching)"입니다!',
+        tips: [
+          '블루C2는 자기 마크가 반대쪽 끝에서 쉬고 있는 틈을 타 중앙 패스 길목에 슬쩍 자리 잡습니다.',
+          '상대 핸들러가 빈 공간인 줄 알고 던지는 순간 뛰어나와 깔끔하게 인터셉트합니다.',
+          '포칭을 할 때는 동료에게 "스위치!" 또는 "포치!"라고 알려 빈 구멍이 생기지 않게 합니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '포칭 위치 잠복', text: '블루C2가 자기 마크와 거리를 두고 중앙 패스 길목 근처에서 기회를 노립니다.' },
+          { t: 1.4, phase: '중앙 컷 유도', text: '레드C1이 중앙이 빈 줄 알고 빠르게 뛰어들며 레드H1에게 패스를 요청합니다.' },
+          { t: 2.5, phase: '기습 포칭 인터셉트!', text: '패스가 출발하자마자 블루C2가 중앙으로 뛰어들어 디스크를 완벽하게 낚아챕니다!' },
+          { t: 3.8, phase: '역습 전개 준비', text: '예상치 못한 포칭 수비로 단숨에 공격권을 빼앗아 옵니다!' }
+        ],
+        players: {
+          b1: [[0, 3.0, -0.4], [4.8, 3.0, -0.4]],
+          b2: [[0, 5.2, 4.4], [4.8, 5.2, 4.4]],
+          b3: [[0, 5.2, -4.4], [4.8, 5.2, -4.4]],
+          b4: [[0, -4.0, 4.2], [2.6, -3.4, 2.2], [4.8, -3.4, 2.2]],
+          b5: [[0, -2.0, -2.6], [2.6, -2.4, 0.8], [4.8, -2.4, 0.8]],
+          b6: [[0, -8.8, 2.0], [4.8, -8.8, 2.0]],
+          b7: [[0, -11.4, -1.8], [4.8, -11.4, -1.8]],
+          r1: [[0, 4.0, 0.0], [4.8, 4.0, 0.0]],
+          r2: [[0, 6.2, 5.0], [4.8, 6.2, 5.0]],
+          r3: [[0, 6.2, -5.0], [4.8, 6.2, -5.0]],
+          r4: [[0, -4.8, 5.0], [2.6, -3.6, 1.4], [4.8, -3.6, 1.4]],
+          r5: [[0, -3.6, -6.6], [4.8, -3.8, -6.6]],
+          r6: [[0, -9.6, 2.4], [4.8, -9.6, 2.4]],
+          r7: [[0, -12.2, -2.2], [4.8, -12.2, -2.2]]
+        },
+        disc: [
+          { t0: 0.0, t1: 1.8, mode: 'hold', carrier: 'r1' },
+          { t0: 1.8, t1: 2.7, mode: 'pass', from: [4.0, 0.0], to: [-2.4, 0.8], peak: 1.9 },
+          { t0: 2.7, t1: 4.8, mode: 'hold', carrier: 'b5' }
+        ]
+      },
+      {
+        id: 'ul_def_9', category: 'defense',
+        title: '9. 엔드존 골라인 수비 (실점 저지)',
+        formation: '골라인 앞선 차단 · 마지막 보루',
+        duration: 4.8,
+        question: '상대가 우리 골라인 바로 앞까지 왔을 때 엔드존 안의 수비수들은 어느 쪽을 더 집중해서 막아야 할까요?',
+        hint: '엔드존 뒤쪽 공간은 좁기 때문에, 커터가 골라인을 넘어 앞쪽으로 들어오는 패스 길을 최우선으로 차단해야 합니다!',
+        tips: [
+          '골라인 수비에서는 상대 커터가 엔드존 안으로 첫 발을 딛는 순간을 끝까지 따라붙습니다.',
+          '마커는 절대 돌파 패스(브레이크 패스)를 내주지 않도록 중심을 낮추고 팔을 펼칩니다.',
+          '엔드존 안에서 디스크를 쳐내면 즉시 우리 팀이 골라인에서 반격을 시작할 수 있습니다!'
+        ],
+        steps: [
+          { t: 0.0, phase: '골라인 위기 대치', text: '레드H1이 우리 골라인 앞 4m에서 결승 패스를 노리자 블루 수비진이 엔드존을 사수합니다.' },
+          { t: 1.4, phase: '코너 침투 밀착 추적', text: '레드C1이 엔드존 코너로 컷인하자 블루C1이 접촉 없이 안쪽을 선점해 따라갑니다.' },
+          { t: 2.6, phase: '골라인 결사 차단(D!)', text: '레드H1이 띄운 엔드존 패스를 블루C1이 골라인 위에서 멋지게 가로챕니다!' },
+          { t: 3.8, phase: '실점 완벽 방어!', text: '절체절명의 실점 위기를 막아내며 블루팀이 공격권을 되찾아옵니다!' }
+        ],
+        players: {
+          b1: [[0, -11.0, 0.5], [4.8, -11.0, 0.5]],
+          b2: [[0, -9.2, -4.6], [4.8, -9.2, -4.6]],
+          b3: [[0, -9.2, 4.6], [4.8, -9.2, 4.6]],
+          b4: [[0, -13.6, 0.4], [2.6, -14.8, -4.4], [4.8, -14.8, -4.4]],
+          b5: [[0, -15.5, 4.2], [4.8, -15.8, 4.4]],
+          b6: [[0, -16.2, 1.0], [4.8, -16.4, 1.2]],
+          b7: [[0, -16.0, -2.5], [4.8, -16.4, -2.2]],
+          r1: [[0, -10.0, 0.0], [4.8, -10.0, 0.0]],
+          r2: [[0, -8.2, -5.2], [4.8, -8.2, -5.2]],
+          r3: [[0, -8.2, 5.2], [4.8, -8.2, 5.2]],
+          r4: [[0, -14.2, 0.2], [2.6, -15.6, -5.0], [4.8, -15.6, -5.0]],
+          r5: [[0, -16.2, 4.8], [4.8, -16.4, 5.0]],
+          r6: [[0, -16.8, 1.4], [4.8, -17.0, 1.6]],
+          r7: [[0, -16.6, -3.0], [4.8, -17.0, -2.8]]
+        },
+        disc: [
+          { t0: 0.0, t1: 1.8, mode: 'hold', carrier: 'r1' },
+          { t0: 1.8, t1: 2.8, mode: 'pass', from: [-10.0, 0.0], to: [-14.8, -4.4], peak: 2.1 },
+          { t0: 2.8, t1: 4.8, mode: 'hold', carrier: 'b4' }
+        ]
+      },
+      {
+        id: 'ul_def_10', category: 'defense',
+        title: '10. 풀(Pull) & 7인 전면 압박 수비',
+        formation: '경기 시작 풀 · 즉시 맨투맨',
+        duration: 5.2,
+        question: '득점 후 경기 시작(풀·Pull) 디스크를 던질 때 높고 길게 띄워 보내야 우리 수비에 유리한 이유는?',
+        hint: '디스크가 공중에 오래 떠 있는 동안(체공 시간) 우리 수비수 7명 전원이 상대 진영까지 달려가 마크를 붙을 수 있기 때문입니다!',
+        tips: [
+          '수비 팀 7명은 모두 우리 골라인 위에 서 있다가, 풀(Pull)이 손을 떠나는 순간 일제히 전력 질주합니다.',
+          '풀 디스크가 사이드라인 밖으로 나가면 상대에게 브릭(12.5m 전진)을 주므로 코트 안쪽 깊숙이 넣습니다.',
+          '상대가 디스크를 잡는 즉시 마커가 붙어 스톨 카운트를 시작하면 첫 패스부터 강하게 압박할 수 있습니다.'
+        ],
+        steps: [
+          { t: 0.0, phase: '골라인 풀(Pull) 준비', text: '블루 7명이 골라인에 정렬하고, 블루H1이 상대 엔드존 깊숙이 풀(Pull)을 띄웁니다.' },
+          { t: 1.4, phase: '7인 일제히 전력 질주', text: '디스크가 높이 떠 있는 동안 블루 7명 전원이 자기 마크를 향해 전력으로 달려갑니다.' },
+          { t: 2.9, phase: '첫 터치 즉시 압박', text: '레드H1이 자기 골라인 앞에서 풀을 잡자마자 블루H1이 도착해 스톨 카운트를 시작합니다.' },
+          { t: 4.1, phase: '전면 맨투맨 완성', text: '나머지 6명도 모두 자기 짝을 밀착 마크하며 상대를 엔드존 앞에 꽁꽁 묶어둡니다!' }
+        ],
+        players: {
+          b1: [[0, -12.5, 0.0], [0.4, -12.5, 0.0], [3.2, 10.6, 0.0], [5.2, 10.8, 0.0]],
+          b2: [[0, -12.5, 5.2], [3.6, 9.2, 4.6], [5.2, 9.6, 4.6]],
+          b3: [[0, -12.5, -5.2], [3.6, 9.2, -4.6], [5.2, 9.6, -4.6]],
+          b4: [[0, -12.5, 2.4], [3.6, 4.5, 1.8], [5.2, 4.8, 1.8]],
+          b5: [[0, -12.5, -2.4], [3.6, 2.0, -1.8], [5.2, 2.2, -1.8]],
+          b6: [[0, -12.5, 7.2], [3.6, -1.5, 3.6], [5.2, -1.2, 3.6]],
+          b7: [[0, -12.5, -7.2], [3.6, -4.0, -3.6], [5.2, -3.8, -3.6]],
+          r1: [[0, 12.5, 0.0], [2.9, 12.0, 0.0], [5.2, 12.0, 0.0]],
+          r2: [[0, 12.5, 5.4], [3.6, 10.6, 5.2], [5.2, 10.6, 5.2]],
+          r3: [[0, 12.5, -5.4], [3.6, 10.6, -5.2], [5.2, 10.6, -5.2]],
+          r4: [[0, 12.5, 2.6], [3.6, 5.6, 2.2], [5.2, 5.6, 2.2]],
+          r5: [[0, 12.5, -2.6], [3.6, 3.2, -2.2], [5.2, 3.2, -2.2]],
+          r6: [[0, 12.5, 7.2], [3.6, -0.4, 4.0], [5.2, -0.4, 4.0]],
+          r7: [[0, 12.5, -7.2], [3.6, -2.8, -4.0], [5.2, -2.8, -4.0]]
+        },
+        disc: [
+          { t0: 0.0, t1: 0.4, mode: 'hold', carrier: 'b1' },
+          { t0: 0.4, t1: 2.9, mode: 'pass', from: [-12.5, 0.0], to: [12.0, 0.0], peak: 6.2 },
+          { t0: 2.9, t1: 5.2, mode: 'hold', carrier: 'r1' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. CUSTOM TACTICS (localStorage + 3D AUTO-ANIMATION COMPILER)
+    // =========================================================================
+    let customTactics = [];
+    function loadCustomTactics() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) customTactics = parsed;
+        }
+      } catch (e) { customTactics = []; }
+    }
+    function saveCustomTactics() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(customTactics)); } catch (e) {}
+    }
+
+    function compileCustomTactic(cfg) {
+      const starter = cfg.starter || 'b1';
+      const peakH = parseFloat(cfg.height) || 3.2;
+      const isDef = cfg.category === 'defense';
+      const dir = isDef ? -1 : 1;
+
+      const p = {
+        b1: [[0, -dir*4.0, 0.0]],
+        b2: [[0, -dir*6.0, 5.2]],
+        b3: [[0, -dir*6.0, -5.2]],
+        b4: [[0, dir*2.0, 0.0]],
+        b5: [[0, dir*5.0, 0.0]],
+        b6: [[0, dir*8.0, 0.0]],
+        b7: [[0, dir*10.5, 0.0]],
+        r1: [[0, -dir*2.8, -0.5]],
+        r2: [[0, -dir*4.8, 4.6]],
+        r3: [[0, -dir*4.8, -4.6]],
+        r4: [[0, dir*2.8, 1.2]],
+        r5: [[0, dir*5.8, 1.2]],
+        r6: [[0, dir*8.8, 1.2]],
+        r7: [[0, dir*11.2, 1.2]]
+      };
+
+      let midPlayer = starter === 'b4' ? 'b5' : 'b4';
+      let finisher = starter === 'b7' ? 'b6' : 'b7';
+      let midPos = [dir*4.5, 4.8];
+      let endPos = [dir*15.2, 4.2];
+      let disc = [];
+      let steps = [];
+
+      if (cfg.stage1 === 'vstack') {
+        p[starter] = [[0, -dir*4.0, 0.0], [5.0, -dir*3.6, 0.0]];
+        p[midPlayer] = [[0, dir*6.0, 0.0], [1.9, dir*5.0, 5.2], [5.0, dir*5.0, 5.2]];
+        midPos = [dir*5.0, 5.2];
+        disc.push({ t0: 0.0, t1: 1.0, mode: 'hold', carrier: starter });
+        disc.push({ t0: 1.0, t1: 2.0, mode: 'pass', from: [-dir*4.0, 0.0], to: midPos, peak: Math.min(peakH, 2.8) });
+        steps.push({ t: 0.0, phase: '1단계 버티컬 스택 컷', text: `${PLAYER_META[starter].label}가 중앙 스택에서 빠져나온 ${PLAYER_META[midPlayer].label}에게 전진 패스를 연결합니다.` });
+      } else if (cfg.stage1 === 'hstack') {
+        p[starter] = [[0, -dir*4.5, 0.0], [5.0, -dir*4.0, 0.0]];
+        p[midPlayer] = [[0, dir*4.5, -3.8], [1.9, dir*3.2, -5.0], [5.0, dir*3.2, -5.0]];
+        midPos = [dir*3.2, -5.0];
+        disc.push({ t0: 0.0, t1: 1.0, mode: 'hold', carrier: starter });
+        disc.push({ t0: 1.0, t1: 2.0, mode: 'pass', from: [-dir*4.5, 0.0], to: midPos, peak: Math.min(peakH, 2.6) });
+        steps.push({ t: 0.0, phase: '1단계 호라이즌탈 전개', text: `4개 레인으로 넓게 퍼진 상태에서 ${PLAYER_META[midPlayer].label}가 왼쪽 언더 컷으로 패스를 받습니다.` });
+      } else if (cfg.stage1 === 'dumpswing') {
+        p[starter] = [[0, -dir*1.0, 6.8], [5.0, -dir*1.0, 6.8]];
+        p[midPlayer] = [[0, -dir*4.0, 2.4], [1.8, -dir*3.6, -4.8], [5.0, -dir*3.6, -4.8]];
+        midPos = [-dir*3.6, -4.8];
+        disc.push({ t0: 0.0, t1: 0.9, mode: 'hold', carrier: starter });
+        disc.push({ t0: 0.9, t1: 2.0, mode: 'pass', from: [-dir*1.0, 6.8], to: midPos, peak: 2.4 });
+        steps.push({ t: 0.0, phase: '1단계 덤프 & 스윙', text: `${PLAYER_META[starter].label}가 스톨을 초기화하며 반대편 ${PLAYER_META[midPlayer].label}에게 스윙 전환합니다.` });
+      } else if (cfg.stage1 === 'givego') {
+        p[starter] = [[0, -dir*1.0, 0.0], [1.4, dir*2.0, 1.5], [2.4, dir*6.8, 2.4], [5.0, dir*6.8, 2.4]];
+        p[midPlayer] = [[0, dir*1.0, 4.4], [5.0, dir*1.4, 4.4]];
+        midPos = [dir*6.8, 2.4];
+        disc.push({ t0: 0.0, t1: 0.7, mode: 'hold', carrier: starter });
+        disc.push({ t0: 0.7, t1: 1.4, mode: 'pass', from: [-dir*1.0, 0.0], to: [dir*1.1, 4.4], peak: 1.7 });
+        disc.push({ t0: 1.4, t1: 1.8, mode: 'hold', carrier: midPlayer });
+        disc.push({ t0: 1.8, t1: 2.6, mode: 'pass', from: [dir*1.2, 4.4], to: midPos, peak: 1.9 });
+        midPlayer = starter;
+        steps.push({ t: 0.0, phase: '1단계 기브 앤 고', text: `${PLAYER_META[starter].label}가 짧은 패스 직후 앞으로 폭발 침투해 리턴 패스를 받습니다.` });
+      } else if (cfg.stage1 === 'huck') {
+        midPlayer = starter;
+        midPos = [-dir*5.0, 0.0];
+        p[starter] = [[0, -dir*5.0, 0.0], [5.0, -dir*5.0, 0.0]];
+        disc.push({ t0: 0.0, t1: 1.9, mode: 'hold', carrier: starter });
+        steps.push({ t: 0.0, phase: '1단계 롱 헉 준비', text: `${PLAYER_META[starter].label}가 피벗으로 시야를 확보하며 엔드존 딥 커터를 노립니다.` });
+      } else {
+        // cupsteal
+        midPlayer = starter;
+        midPos = [-dir*2.0, 1.5];
+        p[starter] = [[0, -dir*3.5, 2.4], [1.9, -dir*2.0, 1.5], [5.0, -dir*2.0, 1.5]];
+        p.r1 = [[0, dir*4.0, 0.0], [5.0, dir*4.0, 0.0]];
+        disc.push({ t0: 0.0, t1: 0.9, mode: 'hold', carrier: 'r1' });
+        disc.push({ t0: 0.9, t1: 2.0, mode: 'pass', from: [dir*4.0, 0.0], to: midPos, peak: 2.4 });
+        steps.push({ t: 0.0, phase: '1단계 컵 지역방어 가로채기', text: `${PLAYER_META[starter].label}가 상대의 뜬 패스를 깔끔하게 인터셉트(D!)합니다.` });
+      }
+
+      // Stage 2: Finish
+      if (cfg.stage2 === 'corner') endPos = [dir*15.4, 5.6];
+      else if (cfg.stage2 === 'center') endPos = [dir*15.8, 0.0];
+      else if (cfg.stage2 === 'short') endPos = [dir*13.8, -2.5];
+      else if (cfg.stage2 === 'hammer') endPos = [dir*15.2, -5.8];
+      else endPos = [dir*8.5, -3.5]; // counter
+
+      p[finisher] = [[0, dir*8.0, endPos[1] * 0.4], [2.4, dir*11.0, endPos[1] * 0.7], [3.9, endPos[0], endPos[1]], [5.0, endPos[0], endPos[1]]];
+      PLAYER_IDS.forEach(id => {
+        if (p[id].length === 1) p[id].push([5.0, p[id][0][1], p[id][0][2]]);
+      });
+
+      const stage2Labels = {
+        corner: '엔드존 코너 1점 득점',
+        center: '엔드존 중앙 다이빙 캐치 득점',
+        short: '골라인 앞 짧은 패스 득점',
+        hammer: '해머(오버헤드) 엔드존 득점',
+        counter: '수비 인터셉트(D!) & 역습 전진'
+      };
+      const launchT = cfg.stage1 === 'huck' ? 1.9 : 2.8;
+      if (cfg.stage1 !== 'huck') disc.push({ t0: 2.0, t1: launchT, mode: 'hold', carrier: midPlayer });
+      disc.push({ t0: launchT, t1: 4.0, mode: 'pass', from: midPos, to: endPos, peak: cfg.stage2 === 'hammer' ? Math.max(peakH, 5.2) : peakH });
+      disc.push({ t0: 4.0, t1: 5.0, mode: 'hold', carrier: finisher });
+
+      steps.push({ t: launchT, phase: '2단계 ' + stage2Labels[cfg.stage2], text: `${PLAYER_META[midPlayer].label}의 패스를 ${PLAYER_META[finisher].label}가 잡아 ${stage2Labels[cfg.stage2]}을 완성합니다!` });
+
+      const tipsArr = (cfg.tip || '').split('\n').map(s => s.trim()).filter(Boolean);
+      return {
+        id: 'custom_' + Date.now(),
+        isCustom: true,
+        category: cfg.category || 'attack',
+        title: cfg.title.trim(),
+        formation: (cfg.formation || '').trim() || '나만의 7대7 얼티미트',
+        duration: 5.0,
+        question: (cfg.question || '').trim() || '이 작전에서 패스 타이밍과 빈 공간 컷이 왜 중요할까요?',
+        hint: '디스크를 잡자마자 축발을 고정하고, 동료가 뛰어 들어가는 앞쪽 공간으로 리드 패스를 보내 보세요!',
+        tips: tipsArr.length ? tipsArr : [
+          '스로어와 커터가 눈빛을 맞추며 10초 스톨 안에 빠르게 전개합니다.',
+          '나머지 동료들은 동선이 겹치지 않게 공간을 넓게 비워줍니다.',
+          '엔드존 안에서 두 발로 안전하게 캐치해 1점을 마무리합니다.'
+        ],
+        steps,
+        players: p,
+        disc
+      };
+    }
+
+    // =========================================================================
+    // 4. 8-QUESTION INTERACTIVE SVG QUIZ DATA
+    // =========================================================================
+    const QUIZ_DATA = [
+      {
+        topic: '경기장·인원',
+        question: '전국학교스포츠클럽 얼티미트 공식 경기의 한 팀 출전 인원과 경기장 규격(엔드존 포함)은?',
+        options: ['5대5 / 40m × 20m', '7대7 / 75m × 37m (엔드존 각 12.5m)', '9대9 / 100m × 50m', '6대6 / 28m × 15m'],
+        answer: 1,
+        explanation: '전국학교스포츠클럽 플라잉디스크(얼티미트) 공식 규정은 한 팀 7명(7대7), 경기장 75m × 37m(중앙 50m + 양쪽 엔드존 각 12.5m)입니다.',
+        svg: `<svg viewBox="0 0 240 160" class="w-full h-44">
+          <rect x="12" y="24" width="216" height="112" rx="8" fill="#16a34a" stroke="#fff" stroke-width="2.5"/>
+          <rect x="12" y="24" width="38" height="112" fill="#2563eb" opacity="0.72" stroke="#fff" stroke-width="2"/>
+          <rect x="190" y="24" width="38" height="112" fill="#ea580c" opacity="0.72" stroke="#fff" stroke-width="2"/>
+          <text x="31" y="84" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">12.5m</text>
+          <text x="209" y="84" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">12.5m</text>
+          <text x="120" y="76" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">75m × 37m</text>
+          <text x="120" y="96" text-anchor="middle" fill="#dcfce7" font-size="11" font-weight="800">? vs ? 공식 경기</text>
+        </svg>`
+      },
+      {
+        topic: '스톨 카운트',
+        question: '디스크를 잡은 선수는 마커(수비수)가 3m 이내에서 카운트를 셀 때 몇 초 안에 패스해야 할까요?',
+        options: ['3초', '5초', '10초 (스톨 카운트)', '24초'],
+        answer: 2,
+        explanation: '얼티미트에서는 마커가 "스톨링 1~10"을 세는 동안 10초 안에 디스크를 던져야 합니다. 10초가 지나면 스톨 아웃(턴오버)이 됩니다.',
+        svg: `<svg viewBox="0 0 240 160" class="w-full h-44">
+          <rect width="240" height="160" rx="14" fill="#0f172a"/>
+          <circle cx="90" cy="84" r="22" fill="#2563eb" stroke="#fff" stroke-width="2.5"/>
+          <text x="90" y="88" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">H1</text>
+          <circle cx="150" cy="84" r="22" fill="#ef4444" stroke="#fff" stroke-width="2.5"/>
+          <text x="150" y="88" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">마커</text>
+          <rect x="65" y="18" width="110" height="28" rx="14" fill="#059669"/>
+          <text x="120" y="36" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">STALLING 1...?</text>
+          <text x="120" y="138" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">3m 이내 1명 마커 카운트</text>
+        </svg>`
+      },
+      {
+        topic: '이동 금지 & 피벗',
+        question: '달리면서 디스크를 잡은 선수가 바로 해야 하는 올바른 동작은 무엇일까요?',
+        options: ['디스크를 들고 엔드존까지 계속 달린다', '최대한 빨리 멈춰 축발(피벗 풋)을 고정하고 패스한다', '디스크를 땅에 한 번 튕겨 드리블한다', '발로 차서 동료에게 넘긴다'],
+        answer: 1,
+        explanation: '얼티미트에서는 디스크를 들고 달릴 수 없습니다! 캐치 후 최대한 빨리 멈춰 서서 한쪽 축발(피벗 풋)을 고정한 채 패스해야 합니다.',
+        svg: `<svg viewBox="0 0 240 160" class="w-full h-44">
+          <rect width="240" height="160" rx="14" fill="#ecfdf5"/>
+          <circle cx="120" cy="96" r="34" fill="none" stroke="#059669" stroke-width="3" stroke-dasharray="5 4"/>
+          <circle cx="120" cy="96" r="12" fill="#2563eb"/>
+          <ellipse cx="148" cy="70" rx="18" ry="7" fill="#fff" stroke="#0284c7" stroke-width="2.5"/>
+          <text x="120" y="34" text-anchor="middle" fill="#065f46" font-size="13" font-weight="900">축발 고정 · 피벗(Pivot)!</text>
+          <text x="120" y="146" text-anchor="middle" fill="#047857" font-size="11" font-weight="700">들고 달리기(트래블링) 금지</text>
+        </svg>`
+      },
+      {
+        topic: '수비 반칙(더블팀)',
+        question: '디스크를 잡은 공격수(스로어) 반경 3m 이내에 수비수가 2명 이상 동시에 붙어 막으면 어떻게 될까요?',
+        options: ['훌륭한 협력 수비로 인정된다', '더블팀(Double Team) 위반으로 수비 반칙이다', '스톨 카운트가 2배 빠르게 올라간다', '공격 팀이 1점을 잃는다'],
+        answer: 1,
+        explanation: '스로어 반경 3m 이내에는 오직 1명의 마커만 접근할 수 있습니다. 2명 이상이 3m 안에 들어가면 더블팀 위반이며, 스로어가 "더블팀!"을 외칠 수 있습니다.',
+        svg: `<svg viewBox="0 0 240 160" class="w-full h-44">
+          <rect width="240" height="160" rx="14" fill="#fef2f2"/>
+          <circle cx="120" cy="84" r="48" fill="#fee2e2" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="5 3"/>
+          <circle cx="120" cy="84" r="14" fill="#2563eb" stroke="#fff" stroke-width="2"/>
+          <circle cx="100" cy="60" r="12" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+          <circle cx="144" cy="62" r="12" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+          <text x="120" y="148" text-anchor="middle" fill="#b91c1c" font-size="12" font-weight="900">3m 원 안에 수비수 2명! (X)</text>
+        </svg>`
+      },
+      {
+        topic: '턴오버 4원칙',
+        question: '다음 중 공격권이 상대 팀으로 넘어가는 턴오버(Turnover) 상황이 아닌 것은?',
+        options: ['패스한 디스크가 땅에 떨어졌을 때', '디스크가 사이드라인 밖으로 나갔을 때', '상대 수비수가 공중에서 쳐냈을 때', '우리 팀 동료가 엔드존 안에서 안전하게 잡았을 때'],
+        answer: 3,
+        explanation: '우리 팀 동료가 상대 엔드존 안에서 디스크를 안전하게 잡으면 1점 득점입니다! 드롭·아웃·인터셉트·스톨 아웃이 턴오버 4대 사유입니다.',
+        svg: `<svg viewBox="0 0 240 160" class="w-full h-44">
+          <rect width="240" height="160" rx="14" fill="#f0fdf4"/>
+          <rect x="20" y="24" width="90" height="50" rx="10" fill="#fee2e2" stroke="#ef4444"/>
+          <text x="65" y="54" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="800">드롭 · 아웃</text>
+          <rect x="130" y="24" width="90" height="50" rx="10" fill="#fee2e2" stroke="#ef4444"/>
+          <text x="175" y="54" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="800">차단 · 10초</text>
+          <rect x="52" y="92" width="136" height="44" rx="10" fill="#059669"/>
+          <text x="120" y="119" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">엔드존 캐치 = 1점!</text>
+        </svg>`
+      },
+      {
+        topic: '브릭 마크(Brick)',
+        question: '경기 시작 풀(Pull) 디스크가 사이드라인 밖으로 나갔을 때 공격 팀이 "브릭!"을 외치고 시작하는 위치는?',
+        options: ['상대 골라인 바로 앞', '우리 골라인에서 중앙 방향으로 12.5m 지점(브릭 마크)', '하프라인 정중앙', '디스크가 떨어진 경기장 밖'],
+        answer: 1,
+        explanation: '전국학교스포츠클럽 규정상 풀(Pull)이 아웃되면 골라인 중앙에서 앞쪽 12.5m(엔드존 길이와 동일)에 표시된 브릭 마크에서 공격을 시작할 수 있습니다.',
+        svg: `<svg viewBox="0 0 240 160" class="w-full h-44">
+          <rect x="16" y="24" width="208" height="112" rx="8" fill="#16a34a" stroke="#fff" stroke-width="2"/>
+          <rect x="16" y="24" width="44" height="112" fill="#1e40af" opacity="0.7" stroke="#fff" stroke-width="2"/>
+          <text x="108" y="86" text-anchor="middle" fill="#fde047" font-size="22" font-weight="900">✕</text>
+          <path d="M60 112 H108" stroke="#fde047" stroke-width="2.5"/>
+          <text x="84" y="128" text-anchor="middle" fill="#fef08a" font-size="10" font-weight="800">12.5m 브릭</text>
+        </svg>`
+      },
+      {
+        topic: '스피릿 오브 더 게임',
+        question: '얼티미트가 다른 스포츠와 가장 크게 다른 점으로, 심판 없이 선수 스스로 규칙을 지키고 판정하는 정신은?',
+        options: ['VAR 비디오 판독제', '스피릿 오브 더 게임 (Spirit of the Game · 셀프 심판제)', '오프사이드 트랩', '타임아웃 우선권'],
+        answer: 1,
+        explanation: '얼티미트는 심판이 없는 셀프 심판제 종목으로, 상대를 존중하고 정직하게 판정하는 "스피릿 오브 더 게임(SOTG)"을 가장 소중히 여깁니다.',
+        svg: `<svg viewBox="0 0 240 160" class="w-full h-44">
+          <rect width="240" height="160" rx="14" fill="#eff6ff"/>
+          <circle cx="88" cy="74" r="24" fill="#2563eb"/>
+          <circle cx="152" cy="74" r="24" fill="#ef4444"/>
+          <path d="M108 74 H132" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+          <text x="120" y="128" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="900">존중 · 정직 · 셀프 심판제</text>
+        </svg>`
+      },
+      {
+        topic: '핵심 팀 전술',
+        question: '버티컬 스택(세로 줄) 공격에서 커터들이 중앙에 줄을 서고 한 명씩 사이드라인으로 뛰어나가는 이유는?',
+        options: ['심판의 시야를 가리기 위해', '양쪽 사이드라인에 넓은 빈 공간(패스 통로)을 만들기 위해', '체력을 아끼려고 서 있기만 하려고', '디스크를 멀리 못 던져서'],
+        answer: 1,
+        explanation: '중앙에 줄을 서면 양쪽 사이드라인에 텅 빈 공간이 생겨, 한 명씩 차례로 뛰어나올 때 동선이 겹치지 않고 쉽게 패스를 받을 수 있습니다.',
+        svg: `<svg viewBox="0 0 240 160" class="w-full h-44">
+          <rect x="14" y="20" width="212" height="120" rx="8" fill="#15803d"/>
+          <circle cx="46" cy="80" r="10" fill="#3b82f6" stroke="#fff" stroke-width="2"/>
+          <circle cx="100" cy="80" r="8" fill="#60a5fa"/><circle cx="124" cy="80" r="8" fill="#60a5fa"/>
+          <circle cx="148" cy="80" r="8" fill="#60a5fa"/><circle cx="172" cy="80" r="8" fill="#fde047"/>
+          <path d="M172 72 Q155 38 110 38" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="4 3"/>
+          <text x="120" y="130" text-anchor="middle" fill="#dcfce7" font-size="11" font-weight="800">중앙 정렬 → 사이드 빈 공간 컷!</text>
+        </svg>`
+      }
+    ];
+
+    // =========================================================================
+    // 5. 12-CARD FILTERABLE OFFICIAL RULEBOOK DATA
+    // =========================================================================
+    const RULES_DATA = [
+      {
+        cat: 'field', badge: '경기장 규격', title: '1. 공식 경기장 (75m × 37m)',
+        body: '전국학교스포츠클럽 얼티미트 공식 경기장은 길이 75m, 폭 37m입니다. 중앙 플레이 구역이 50m이고, 양쪽 끝에 득점 구역인 엔드존이 각 12.5m씩 배치됩니다.',
+        tip: '학교 운동장 크기가 작을 때는 비율을 유지해 50m×25m(엔드존 8~10m) 정도로 콘을 세워 운영하면 딱 좋습니다.'
+      },
+      {
+        cat: 'field', badge: '공식 디스크', title: '2. 국제표준 175g 디스크',
+        body: '공식 경기구는 직경 27.3cm(273mm), 무게 175g의 얼티미트 표준 플라잉디스크를 사용합니다. 비행 안정성이 높아 바람 속에서도 정확한 패스가 가능합니다.',
+        tip: '초등 저학년이나 입문 단계에서는 손이 아프지 않은 부드러운 소프트 폼 디스크로 캐치 두려움을 먼저 없애 주세요.'
+      },
+      {
+        cat: 'field', badge: '브릭 마크', title: '3. 풀(Pull) & 브릭 마크(12.5m)',
+        body: '경기는 수비 팀이 골라인에서 상대 진영으로 디스크를 던지는 풀(Pull)로 시작합니다. 풀이 사이드라인 밖으로 나가면 공격 팀은 골라인 앞 12.5m 중앙 브릭 마크에서 시작할 수 있습니다.',
+        tip: '풀을 던질 때는 멀리만 보내려다 아웃되는 것보다 코트 안쪽 깊숙이 높이 띄워 수비수들이 달려갈 시간을 버는 게 핵심입니다.'
+      },
+      {
+        cat: 'game', badge: '인원 & 교체', title: '4. 7대7 경기 & 무제한 선수 교체',
+        body: '한 팀당 7명(최대 엔트리 18명, 최소 5명 출전)이 경기합니다. 득점이 이루어진 직후에는 인원수나 횟수 제한 없이 자유롭게 선수를 교체할 수 있습니다.',
+        tip: '교체는 반드시 득점 후(또는 부상 시)에만 가능합니다. 미리 "다음 득점 후 교체 조"를 정해두면 모든 아이가 고르게 뜁니다.'
+      },
+      {
+        cat: 'game', badge: '경기 시간', title: '5. 전반 10분 · 휴식 5분 · 후반 10분',
+        body: '전국학교스포츠클럽 대회 기준 전반 10분, 휴식 5분, 후반 10분으로 진행합니다. 작전타임은 전·후반 각 1회(1분)이며, 무승부 시 연장 선취 득점 팀이 승리합니다.',
+        tip: '체육 수업에서는 7분 전·후반 또는 5점 선취제로 진행하면 여러 팀이 리그전을 치르기 좋습니다.'
+      },
+      {
+        cat: 'game', badge: '득점 & 교대', title: '6. 엔드존 캐치 1점 & 진영 교대',
+        body: '상대 팀 엔드존 안에서 디스크를 떨어뜨리지 않고 완전히 잡으면 1점을 얻습니다. 득점 직후 양 팀은 공격·수비 진영을 맞바꾸고, 득점한 팀이 풀(Pull)로 수비를 시작합니다.',
+        tip: '공중에서 잡았을 때는 첫 착지 발이 골라인을 완전히 넘어 엔드존 안에 닿아야 득점으로 인정됩니다!'
+      },
+      {
+        cat: 'turnover', badge: '이동 금지', title: '7. 들고 달리기 금지 & 피벗(Pivot)',
+        body: '디스크를 잡은 선수는 들고 달릴 수 없습니다. 달리면서 잡았다면 최대한 빨리 멈춰 서서 한쪽 축발(피벗 풋)을 땅에 고정한 채 몸만 돌려 패스해야 합니다.',
+        tip: '축발이 끌리거나 발을 떼고 던지면 트래블링(Traveling) 반칙입니다. "잡고! 멈추고! 피벗!" 3박자를 연습하세요.'
+      },
+      {
+        cat: 'turnover', badge: '10초 제한', title: '8. 스톨 카운트 (10초 룰)',
+        body: '스로어 반경 3m 이내의 마커(수비수 1명)는 1초 간격으로 "스톨링 1, 2... 10"을 셀 수 있습니다. 10초 안에 디스크를 던지지 못하면 스톨 아웃으로 공격권이 넘어갑니다.',
+        tip: '스톨 6초가 넘으면 무리하게 긴 패스를 던지지 말고 뒤쪽 덤프 핸들러에게 안전하게 리셋하는 습관을 길러주세요.'
+      },
+      {
+        cat: 'turnover', badge: '공격권 전환', title: '9. 턴오버 4대 사유',
+        body: '① 디스크가 땅에 떨어짐(드롭) ② 라인 밖 아웃 ③ 수비수 인터셉트/쳐내기 ④ 10초 스톨 아웃 시 즉시 그 자리에서 수비 팀이 공격 팀으로 전환됩니다.',
+        tip: '턴오버가 되어도 휘슬이 울리지 않고 경기가 멈추지 않습니다! 바로 수비로 전환해 자기 짝을 찾는 반응 속도가 중요합니다.'
+      },
+      {
+        cat: 'spirit', badge: '수비 규칙', title: '10. 더블팀 금지 & 디스크 폭 거리',
+        body: '스로어 반경 3m 이내에는 오직 1명의 마커만 접근할 수 있으며(2명 이상 시 더블팀 위반), 마커는 스로어 몸에서 최소 디스크 1개 폭(약 27~30cm) 이상 떨어져 수비해야 합니다.',
+        tip: '손에 든 디스크를 직접 쳐서 뺏는 행위(스트립)는 반칙입니다! 반드시 공중으로 떠난 디스크만 가로챌 수 있습니다.'
+      },
+      {
+        cat: 'spirit', badge: '안전 규칙', title: '11. 노 컨택트 (신체 접촉 금지)',
+        body: '얼티미트는 비접촉 스포츠입니다. 수비수나 공격수가 의도적으로 부딪히거나 진로를 몸으로 막아 접촉이 발생하면 파울이 선언됩니다.',
+        tip: '위험한 충돌이 예상될 때는 서로 "워치(Watch)!"를 외쳐 안전을 최우선으로 지키도록 지도해 주세요.'
+      },
+      {
+        cat: 'spirit', badge: '핵심 철학', title: '12. 스피릿 오브 더 게임 (셀프 심판제)',
+        body: '얼티미트는 심판 없이 선수 스스로 규칙을 지키고 공정하게 판정합니다. 경기 후에는 양 팀이 둥글게 모여 서로의 멋진 플레이를 칭찬하는 스피릿 서클을 진행합니다.',
+        tip: '경기 승패와 별개로 "오늘 가장 정직하고 멋지게 뛴 상대 선수"를 칭찬하는 시간을 꼭 가지면 인성 교육 효과가 극대화됩니다!'
+      }
+    ];
+
+    // =========================================================================
+    // 6. THREE.JS 3D ULTIMATE GRASS FIELD ENGINE
+    // =========================================================================
+    let scene, camera, renderer;
+    let fieldGroup, discMesh, discShadow, flightLineMesh;
+    const playerMeshes = {};
+    let labelsVisible = true;
+    let currentTactic = BASE_TACTICS[0];
+    let currentCategory = 'attack';
+    let isPlaying = true;
+    let playTime = 0;
+    let playSpeed = 1.0;
+    let lastTimestamp = 0;
+
+    const camState = {
+      target: new THREE.Vector3(3.0, 0.8, 0),
+      radius: 29,
+      theta: 0.0,
+      phi: 0.86,
+      goalTarget: new THREE.Vector3(3.0, 0.8, 0),
+      goalRadius: 29,
+      goalTheta: 0.0,
+      goalPhi: 0.86
+    };
+
+    const CAM_PRESETS = {
+      broadcast: { target: [2.0, 0.8, 0], radius: 31.0, theta: 0.0, phi: 0.86 },
+      handler:   { target: [0.0, 1.0, 0], radius: 20.0, theta: -0.35, phi: 0.82 },
+      endzone:   { target: [12.5, 1.2, 0], radius: 17.5, theta: 0.45, phi: 0.86 },
+      side:      { target: [3.0, 2.2, 0], radius: 25.0, theta: 0.0, phi: 1.25 },
+      top:       { target: [0.0, 0.0, 0], radius: 35.0, theta: 0.0, phi: 0.05 }
+    };
+
+    function createTurfTexture() {
+      const c = document.createElement('canvas');
+      c.width = 2048; c.height = 1024;
+      const ctx = c.getContext('2d');
+
+      // Outer grass apron
+      ctx.fillStyle = '#14532d';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      const padX = 92, padY = 76;
+      const fw = c.width - padX * 2;
+      const fh = c.height - padY * 2;
+
+      // Striped mowed grass bands
+      const stripes = 15;
+      const sw = fw / stripes;
+      for (let i = 0; i < stripes; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#16a34a' : '#15803d';
+        ctx.fillRect(padX + i * sw, padY, sw + 1, fh);
+      }
+
+      const sx = fw / FIELD_L;
+      const sz = fh / FIELD_W;
+      const mx = (x) => padX + (x + FIELD_L / 2) * sx;
+      const mz = (z) => padY + (z + FIELD_W / 2) * sz;
+
+      // Left End Zone (Blue tint) & Right End Zone (Amber/Orange tint)
+      ctx.fillStyle = 'rgba(30, 64, 175, 0.42)';
+      ctx.fillRect(mx(-18.75), padY, 6.25 * sx, fh);
+      ctx.fillStyle = 'rgba(234, 88, 12, 0.42)';
+      ctx.fillRect(mx(12.5), padY, 6.25 * sx, fh);
+
+      // End Zone Labels
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.font = '900 44px Inter, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.translate(mx(-15.625), mz(0)); ctx.rotate(-Math.PI / 2);
+      ctx.fillText('END ZONE (12.5m)', 0, 0);
+      ctx.restore();
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.font = '900 44px Inter, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.translate(mx(15.625), mz(0)); ctx.rotate(Math.PI / 2);
+      ctx.fillText('END ZONE (12.5m)', 0, 0);
+      ctx.restore();
+
+      // Center subtle watermark
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.font = '900 54px Inter, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('RYONG ULTIMATE 7v7', mx(0), mz(0));
+
+      // Crisp White Field Lines
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(padX, padY, fw, fh);
+
+      // Goal lines (x = ±12.5)
+      [-GOAL_X, GOAL_X].forEach(gx => {
+        ctx.beginPath(); ctx.moveTo(mx(gx), padY); ctx.lineTo(mx(gx), padY + fh); ctx.stroke();
+      });
+
+      // Subtle dashed midfield reference line
+      ctx.save();
+      ctx.setLineDash([12, 12]);
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(mx(0), padY); ctx.lineTo(mx(0), padY + fh); ctx.stroke();
+      ctx.restore();
+
+      // Brick Marks (X at x = ±6.25, z = 0)
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 5;
+      [-BRICK_X, BRICK_X].forEach(bx => {
+        const cx = mx(bx), cy = mz(0), d = 16;
+        ctx.beginPath();
+        ctx.moveTo(cx - d, cy - d); ctx.lineTo(cx + d, cy + d);
+        ctx.moveTo(cx + d, cy - d); ctx.lineTo(cx - d, cy + d);
+        ctx.stroke();
+      });
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    function buildPylons() {
+      const g = new THREE.Group();
+      const coneGeo = new THREE.ConeGeometry(0.24, 0.72, 12);
+      const coneMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4 });
+      const xs = [-18.75, -12.5, 12.5, 18.75];
+      const zs = [-9.25, 9.25];
+      xs.forEach(x => {
+        zs.forEach(z => {
+          const cone = new THREE.Mesh(coneGeo, coneMat);
+          cone.position.set(x, 0.36, z);
+          cone.castShadow = true;
+          g.add(cone);
+        });
+      });
+      return g;
+    }
+
+    function createLabelSprite(text, isBlue) {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = isBlue ? 'rgba(29, 78, 216, 0.92)' : 'rgba(220, 38, 38, 0.92)';
+      ctx.beginPath();
+      ctx.roundRect(14, 10, 100, 44, 16);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 28px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 64, 33);
+      const tex = new THREE.CanvasTexture(c);
+      const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(1.3, 0.65, 1);
+      sprite.position.set(0, 2.35, 0);
+      return sprite;
+    }
+
+    function buildPlayerMesh(id) {
+      const meta = PLAYER_META[id];
+      const isBlue = meta.team === 'blue';
+      const isHandler = meta.label.startsWith('H');
+      const g = new THREE.Group();
+
+      const jerseyColor = isBlue ? (isHandler ? 0x1d4ed8 : 0x0284c7) : (isHandler ? 0xdc2626 : 0xe11d48);
+      const shortsColor = isBlue ? 0x1e293b : 0x7f1d1d;
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf5cba7, roughness: 0.6 });
+      const jerseyMat = new THREE.MeshStandardMaterial({ color: jerseyColor, roughness: 0.5 });
+      const shortsMat = new THREE.MeshStandardMaterial({ color: shortsColor, roughness: 0.7 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.32, 0.44, 24),
+        new THREE.MeshBasicMaterial({ color: isBlue ? 0x38bdf8 : 0xfb7185, side: THREE.DoubleSide })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.02;
+      g.add(ring);
+
+      const bodyPivot = new THREE.Group();
+      g.add(bodyPivot);
+
+      const makeLeg = (sx) => {
+        const hipPivot = new THREE.Group();
+        hipPivot.position.set(sx, 0.68, 0);
+        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.068, 0.33, 10), skinMat);
+        thigh.position.y = -0.165; thigh.castShadow = true;
+        hipPivot.add(thigh);
+        const kneePivot = new THREE.Group();
+        kneePivot.position.set(0, -0.33, 0);
+        const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.31, 10), skinMat);
+        calf.position.y = -0.155; calf.castShadow = true;
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.09, 0.26), shoeMat);
+        shoe.position.set(0, -0.31, 0.04);
+        kneePivot.add(calf, shoe);
+        hipPivot.add(kneePivot);
+        return { hipPivot, kneePivot };
+      };
+      const leftLeg = makeLeg(-0.13);
+      const rightLeg = makeLeg(0.13);
+      bodyPivot.add(leftLeg.hipPivot, rightLeg.hipPivot);
+
+      const torsoPivot = new THREE.Group();
+      torsoPivot.position.y = 0.68;
+      bodyPivot.add(torsoPivot);
+
+      const shorts = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.25, 14), shortsMat);
+      shorts.position.y = 0.06; shorts.castShadow = true;
+      torsoPivot.add(shorts);
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.20, 0.52, 14), jerseyMat);
+      torso.position.y = 0.42; torso.castShadow = true;
+      torsoPivot.add(torso);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.20, 16, 16), skinMat);
+      head.position.y = 0.88; head.castShadow = true;
+      torsoPivot.add(head);
+
+      const hair = new THREE.Mesh(
+        new THREE.SphereGeometry(0.208, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 })
+      );
+      hair.position.y = 0.90;
+      torsoPivot.add(hair);
+
+      const makeArm = (sx) => {
+        const ap = new THREE.Group();
+        ap.position.set(sx, 0.62, 0);
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.052, 0.50, 8), skinMat);
+        arm.position.y = -0.23; arm.castShadow = true;
+        ap.add(arm);
+        return ap;
+      };
+      const leftArm = makeArm(-0.29);
+      const rightArm = makeArm(0.29);
+      torsoPivot.add(leftArm, rightArm);
+
+      const label = createLabelSprite(meta.label, isBlue);
+      label.name = 'labelSprite';
+      g.add(label);
+
+      g.userData.rig = { bodyPivot, torsoPivot, leftLeg, rightLeg, leftArm, rightArm, isBlue };
+      return g;
+    }
+
+    function buildFlyingDisc() {
+      const g = new THREE.Group();
+      const topPlate = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.30, 0.055, 24),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.1 })
+      );
+      topPlate.castShadow = true;
+      g.add(topPlate);
+
+      const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.28, 0.032, 10, 24),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 })
+      );
+      rim.rotation.x = Math.PI / 2;
+      g.add(rim);
+
+      return g;
+    }
+
+    function initThree() {
+      const container = document.getElementById('viewport-container');
+      const canvas = document.getElementById('threeCanvas');
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0f172a);
+      scene.fog = new THREE.Fog(0x0f172a, 48, 95);
+
+      camera = new THREE.PerspectiveCamera(44, container.clientWidth / container.clientHeight, 0.1, 150);
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      // Outdoor Sunlight
+      scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+      const sun = new THREE.DirectionalLight(0xfefce8, 0.85);
+      sun.position.set(14, 28, 16);
+      sun.castShadow = true;
+      sun.shadow.mapSize.width = 1024;
+      sun.shadow.mapSize.height = 1024;
+      sun.shadow.camera.near = 2;
+      sun.shadow.camera.far = 70;
+      sun.shadow.camera.left = -24;
+      sun.shadow.camera.right = 24;
+      sun.shadow.camera.top = 15;
+      sun.shadow.camera.bottom = -15;
+      scene.add(sun);
+
+      fieldGroup = new THREE.Group();
+      const turfTex = createTurfTexture();
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(41.5, 21.8),
+        new THREE.MeshStandardMaterial({ map: turfTex, roughness: 0.75, metalness: 0.0 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      fieldGroup.add(ground);
+      fieldGroup.add(buildPylons());
+      scene.add(fieldGroup);
+
+      // 14 Players
+      PLAYER_IDS.forEach(id => {
+        const mesh = buildPlayerMesh(id);
+        playerMeshes[id] = mesh;
+        scene.add(mesh);
+      });
+
+      // Flying Disc
+      discMesh = buildFlyingDisc();
+      scene.add(discMesh);
+
+      discShadow = new THREE.Mesh(
+        new THREE.CircleGeometry(0.28, 16),
+        new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 })
+      );
+      discShadow.rotation.x = -Math.PI / 2;
+      discShadow.position.y = 0.03;
+      scene.add(discShadow);
+
+      // Active Flight Path Ribbon
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9 });
+      flightLineMesh = new THREE.Line(new THREE.BufferGeometry(), lineMat);
+      scene.add(flightLineMesh);
+
+      setupOrbitControls(canvas);
+      window.addEventListener('resize', onResize);
+      onResize();
+    }
+
+    function onResize() {
+      const container = document.getElementById('viewport-container');
+      if (!container || !renderer) return;
+      const w = container.clientWidth || 800;
+      const h = container.clientHeight || 520;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      resizeDrawCanvas();
+    }
+
+    function setupOrbitControls(canvas) {
+      let dragging = false, prevX = 0, prevY = 0;
+      canvas.addEventListener('pointerdown', (e) => {
+        if (drawTool !== 'orbit') return;
+        dragging = true; prevX = e.clientX; prevY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging || drawTool !== 'orbit') return;
+        const dx = e.clientX - prevX, dy = e.clientY - prevY;
+        prevX = e.clientX; prevY = e.clientY;
+        camState.goalTheta -= dx * 0.007;
+        camState.goalPhi = Math.max(0.05, Math.min(1.42, camState.goalPhi - dy * 0.006));
+      });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('wheel', (e) => {
+        if (drawTool !== 'orbit') return;
+        e.preventDefault();
+        camState.goalRadius = Math.max(10, Math.min(48, camState.goalRadius + e.deltaY * 0.018));
+      }, { passive: false });
+    }
+
+    function applyCameraPreset(name) {
+      const p = CAM_PRESETS[name] || CAM_PRESETS.broadcast;
+      const dir = currentTactic.category === 'defense' ? -1 : 1;
+      const tx = (name === 'top') ? 0 : p.target[0] * dir;
+      camState.goalTarget.set(tx, p.target[1], p.target[2]);
+      camState.goalRadius = p.radius;
+      camState.goalTheta = p.theta * dir;
+      camState.goalPhi = p.phi;
+      document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b.dataset.cam === name));
+    }
+
+    // =========================================================================
+    // 7. ANIMATION INTERPOLATION & RENDER LOOP
+    // =========================================================================
+    function samplePlayerPos(kfList, t) {
+      if (!kfList || !kfList.length) return [0, 0];
+      if (t <= kfList[0][0]) return [kfList[0][1], kfList[0][2]];
+      for (let i = 0; i < kfList.length - 1; i++) {
+        const a = kfList[i], b = kfList[i + 1];
+        if (t >= a[0] && t <= b[0]) {
+          const u = (b[0] === a[0]) ? 0 : (t - a[0]) / (b[0] - a[0]);
+          const s = u * u * (3 - 2 * u);
+          return [a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s];
+        }
+      }
+      const last = kfList[kfList.length - 1];
+      return [last[1], last[2]];
+    }
+
+    function updateSceneAtTime(t) {
+      const tactic = currentTactic;
+      if (!tactic) return;
+      const positions = {};
+      const segs = tactic.disc || [];
+      let activeSeg = segs[segs.length - 1];
+      let stallDisplay = 1;
+      for (const s of segs) { if (t >= s.t0 && t <= s.t1) { activeSeg = s; break; } }
+
+      const throwMap = {};
+      const catchMap = {};
+      segs.forEach(s => {
+        if (s.mode === 'pass' && s.from && s.to) {
+          const dt0 = t - s.t0;
+          if (dt0 >= -0.35 && dt0 <= 0.35) {
+            let bestId = null, bestD = Infinity;
+            PLAYER_IDS.forEach(pid => {
+              const [px, pz] = samplePlayerPos(tactic.players[pid], s.t0);
+              const d = Math.hypot(px - s.from[0], pz - s.from[1]);
+              if (d < bestD) { bestD = d; bestId = pid; }
+            });
+            if (bestId && bestD < 1.8) throwMap[bestId] = { dt: dt0, to: s.to };
+          }
+          const dt1 = t - s.t1;
+          if (dt1 >= -0.30 && dt1 <= 0.30) {
+            let bestId = null, bestD = Infinity;
+            PLAYER_IDS.forEach(pid => {
+              const [px, pz] = samplePlayerPos(tactic.players[pid], s.t1);
+              const d = Math.hypot(px - s.to[0], pz - s.to[1]);
+              if (d < bestD) { bestD = d; bestId = pid; }
+            });
+            if (bestId && bestD < 1.8) catchMap[bestId] = { dt: dt1, from: s.from };
+          }
+        }
+      });
+
+      const carrierId = (activeSeg && activeSeg.mode === 'hold') ? activeSeg.carrier : null;
+      const carrierPos = carrierId ? samplePlayerPos(tactic.players[carrierId], t) : null;
+
+      PLAYER_IDS.forEach(id => {
+        const [x, z] = samplePlayerPos(tactic.players[id], t);
+        const [xP, zP] = samplePlayerPos(tactic.players[id], Math.max(0, t - 0.06));
+        const [xN, zN] = samplePlayerPos(tactic.players[id], Math.min(tactic.duration, t + 0.06));
+        const vx = (xN - xP) / 0.12, vz = (zN - zP) / 0.12;
+        const speed = Math.hypot(vx, vz);
+        positions[id] = [x, z];
+        const mesh = playerMeshes[id];
+        if (!mesh) return;
+        mesh.position.set(x, 0, z);
+        const lbl = mesh.getObjectByName('labelSprite');
+        if (lbl) lbl.visible = labelsVisible;
+
+        const rig = mesh.userData.rig;
+        if (!rig) return;
+        let yaw = rig.isBlue ? Math.PI / 2 : -Math.PI / 2;
+        if (speed > 0.4) yaw = Math.atan2(vx, vz);
+
+        let bodyY = 0, torsoX = 0.06, torsoY = 0;
+        let lHipX = 0.05, lKneeX = 0.12, rHipX = -0.05, rKneeX = 0.12;
+        let lArmX = -0.22, lArmZ = 0.18, rArmX = -0.22, rArmZ = -0.18;
+
+        if (speed > 0.35) {
+          const ph = t * 11.5 + (id.charCodeAt(1) || 0);
+          const st = Math.sin(ph);
+          const amp = Math.min(0.68, speed * 0.12);
+          lHipX = st * amp; rHipX = -st * amp;
+          lKneeX = Math.max(0.08, -st * amp * 0.9 + 0.25);
+          rKneeX = Math.max(0.08, st * amp * 0.9 + 0.25);
+          lArmX = -st * amp * 0.85 - 0.2; rArmX = st * amp * 0.85 - 0.2;
+          bodyY = Math.abs(Math.cos(ph)) * 0.08;
+          torsoX = 0.16;
+        }
+
+        if (carrierId && carrierPos && !id.startsWith(carrierId[0]) && Math.hypot(x - carrierPos[0], z - carrierPos[1]) < 3.0) {
+          yaw = Math.atan2(carrierPos[0] - x, carrierPos[1] - z);
+          bodyY = -0.06; lKneeX = 0.30; rKneeX = 0.30;
+          lArmX = -0.35; lArmZ = 1.25; rArmX = -0.35; rArmZ = -1.25;
+        }
+
+        if (carrierId === id) {
+          rArmX = -0.85; rArmZ = -0.52; lArmX = -0.45; lArmZ = 0.30;
+          torsoY = Math.sin(t * 3.0) * 0.22;
+        }
+
+        if (throwMap[id]) {
+          const { dt, to } = throwMap[id];
+          if (to) yaw = Math.atan2(to[0] - x, to[1] - z);
+          const prog = Math.max(0, Math.min(1, (dt + 0.35) / 0.45));
+          torsoY = -0.55 * (1 - prog) + 0.48 * prog;
+          rArmX = -1.15; rArmZ = -1.15 * (1 - prog) + 0.35 * prog;
+          lArmX = -0.35; lArmZ = 0.65;
+          lKneeX = 0.28; rKneeX = 0.18;
+        } else if (catchMap[id]) {
+          const { dt, from } = catchMap[id];
+          if (from) yaw = Math.atan2(from[0] - x, from[1] - z);
+          const reachP = Math.max(0, 1 - Math.abs(dt) / 0.30);
+          lArmX = -1.35 * reachP - 0.2; rArmX = -1.35 * reachP - 0.2;
+          lArmZ = -0.15 * reachP; rArmZ = 0.15 * reachP;
+          bodyY = 0.16 * reachP;
+        }
+
+        mesh.rotation.y = yaw;
+        rig.bodyPivot.position.y = bodyY;
+        rig.torsoPivot.rotation.x = torsoX;
+        rig.torsoPivot.rotation.y = torsoY;
+        rig.leftLeg.hipPivot.rotation.x = lHipX;
+        rig.leftLeg.kneePivot.rotation.x = lKneeX;
+        rig.rightLeg.hipPivot.rotation.x = rHipX;
+        rig.rightLeg.kneePivot.rotation.x = rKneeX;
+        rig.leftArm.rotation.x = lArmX;
+        rig.leftArm.rotation.z = lArmZ;
+        rig.rightArm.rotation.x = rArmX;
+        rig.rightArm.rotation.z = rArmZ;
+      });
+
+      let dx = 0, dy = 1.25, dz = 0;
+      if (activeSeg) {
+        const u = (activeSeg.t1 === activeSeg.t0) ? 0 : Math.max(0, Math.min(1, (t - activeSeg.t0) / (activeSeg.t1 - activeSeg.t0)));
+        if (activeSeg.mode === 'hold' && activeSeg.carrier) {
+          const [px, pz] = positions[activeSeg.carrier] || [0, 0];
+          const yaw = playerMeshes[activeSeg.carrier] ? playerMeshes[activeSeg.carrier].rotation.y : Math.PI / 2;
+          dx = px + Math.sin(yaw) * 0.36 - Math.cos(yaw) * 0.34;
+          dz = pz + Math.cos(yaw) * 0.36 + Math.sin(yaw) * 0.34;
+          dy = 1.22;
+          discMesh.rotation.z = 0;
+          stallDisplay = Math.min(10, Math.max(1, Math.floor((t - activeSeg.t0) * 2.2) + 1));
+        } else if (activeSeg.mode === 'pass') {
+          const [x0, z0] = activeSeg.from;
+          const [x1, z1] = activeSeg.to;
+          const len = Math.hypot(x1 - x0, z1 - z0) || 1;
+          const ux = (x1 - x0) / len, uz = (z1 - z0) / len;
+          const sx = x0 + ux * 0.42, sz = z0 + uz * 0.42;
+          dx = sx + (x1 - sx) * u;
+          dz = sz + (z1 - sz) * u;
+          const peak = activeSeg.peak || 2.4;
+          dy = 1.24 + 4 * u * (1 - u) * Math.max(0.3, peak - 1.24);
+          discMesh.rotation.y += 0.35;
+          discMesh.rotation.z = peak >= 5.0 ? Math.PI : 0.14 * Math.sin(u * Math.PI);
+          stallDisplay = 0;
+        }
+      }
+
+      discMesh.position.set(dx, dy, dz);
+      discShadow.position.set(dx, 0.03, dz);
+      const sScale = Math.max(0.45, 1.15 - dy * 0.1);
+      discShadow.scale.set(sScale, sScale, 1);
+
+      // Update flight path preview
+      if (activeSeg && activeSeg.mode === 'pass') {
+        const pts = [];
+        const [x0, z0] = activeSeg.from;
+        const [x1, z1] = activeSeg.to;
+        const peak = activeSeg.peak || 2.4;
+        for (let i = 0; i <= 22; i++) {
+          const k = i / 22;
+          const py = 1.25 + 4 * k * (1 - k) * Math.max(0.3, peak - 1.25);
+          pts.push(new THREE.Vector3(x0 + (x1 - x0) * k, py, z0 + (z1 - z0) * k));
+        }
+        flightLineMesh.geometry.dispose();
+        flightLineMesh.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+        flightLineMesh.visible = true;
+      } else {
+        flightLineMesh.visible = false;
+      }
+
+      // Update HUD
+      document.getElementById('hud-disc-height').textContent = dy.toFixed(1) + 'm';
+      document.getElementById('hud-stall').textContent = stallDisplay === 0 ? '비행 중' : `${stallDisplay} / 10초`;
+      document.getElementById('time-current').textContent = t.toFixed(1) + 's';
+      document.getElementById('time-scrubber').value = t;
+
+      let activeStep = tactic.steps[0];
+      for (const st of tactic.steps) {
+        if (t >= st.t) activeStep = st;
+      }
+      if (activeStep) {
+        document.getElementById('hud-phase').textContent = activeStep.phase;
+        document.getElementById('hud-subtitle').textContent = activeStep.text;
+      }
+    }
+
+    function animate(ts) {
+      requestAnimationFrame(animate);
+      const dt = lastTimestamp ? Math.min(0.05, (ts - lastTimestamp) / 1000) : 0;
+      lastTimestamp = ts;
+
+      if (isPlaying) {
+        playTime += dt * playSpeed;
+        if (playTime > currentTactic.duration) playTime = 0;
+      }
+
+      camState.target.lerp(camState.goalTarget, 0.12);
+      camState.radius += (camState.goalRadius - camState.radius) * 0.12;
+      camState.theta += (camState.goalTheta - camState.theta) * 0.12;
+      camState.phi += (camState.goalPhi - camState.phi) * 0.12;
+
+      const sinPhi = Math.sin(camState.phi);
+      camera.position.set(
+        camState.target.x + camState.radius * sinPhi * Math.sin(camState.theta),
+        camState.target.y + camState.radius * Math.cos(camState.phi),
+        camState.target.z + camState.radius * sinPhi * Math.cos(camState.theta)
+      );
+      camera.lookAt(camState.target);
+
+      updateSceneAtTime(playTime);
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================================
+    // 8. 2D DRAWING OVERLAY & WATERMARK PNG CAPTURE
+    // =========================================================================
+    let drawTool = 'orbit';
+    let drawColor = '#ef4444';
+    let drawStrokes = [];
+    let currentStroke = null;
+    const drawCanvas = document.getElementById('drawCanvas');
+    const drawCtx = drawCanvas.getContext('2d');
+
+    function resizeDrawCanvas() {
+      const rect = drawCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      drawCanvas.width = rect.width;
+      drawCanvas.height = rect.height;
+      redrawOverlay();
+    }
+
+    function redrawOverlay() {
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      const all = currentStroke ? [...drawStrokes, currentStroke] : drawStrokes;
+      for (const s of all) {
+        drawCtx.save();
+        drawCtx.strokeStyle = s.color;
+        drawCtx.fillStyle = s.color;
+        drawCtx.lineWidth = 3.5;
+        drawCtx.lineCap = 'round';
+        drawCtx.lineJoin = 'round';
+
+        if (s.type === 'pen' && s.pts.length > 1) {
+          drawCtx.beginPath();
+          drawCtx.moveTo(s.pts[0].x, s.pts[0].y);
+          for (let i = 1; i < s.pts.length; i++) drawCtx.lineTo(s.pts[i].x, s.pts[i].y);
+          drawCtx.stroke();
+        } else if (s.type === 'arrow' && s.pts.length >= 2) {
+          const p0 = s.pts[0], p1 = s.pts[s.pts.length - 1];
+          drawCtx.beginPath(); drawCtx.moveTo(p0.x, p0.y); drawCtx.lineTo(p1.x, p1.y); drawCtx.stroke();
+          const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+          const head = 13;
+          drawCtx.beginPath();
+          drawCtx.moveTo(p1.x, p1.y);
+          drawCtx.lineTo(p1.x - head * Math.cos(ang - 0.45), p1.y - head * Math.sin(ang - 0.45));
+          drawCtx.lineTo(p1.x - head * Math.cos(ang + 0.45), p1.y - head * Math.sin(ang + 0.45));
+          drawCtx.closePath();
+          drawCtx.fill();
+        } else if (s.type === 'zone' && s.pts.length >= 2) {
+          const p0 = s.pts[0], p1 = s.pts[s.pts.length - 1];
+          drawCtx.globalAlpha = 0.22;
+          drawCtx.fillRect(p0.x, p0.y, p1.x - p0.x, p1.y - p0.y);
+          drawCtx.globalAlpha = 0.9;
+          drawCtx.setLineDash([6, 4]);
+          drawCtx.strokeRect(p0.x, p0.y, p1.x - p0.x, p1.y - p0.y);
+        }
+        drawCtx.restore();
+      }
+    }
+
+    drawCanvas.addEventListener('pointerdown', (e) => {
+      if (drawTool === 'orbit') return;
+      const r = drawCanvas.getBoundingClientRect();
+      const pt = { x: e.clientX - r.left, y: e.clientY - r.top };
+      currentStroke = { type: drawTool, color: drawColor, pts: [pt] };
+      drawCanvas.setPointerCapture(e.pointerId);
+      redrawOverlay();
+    });
+    drawCanvas.addEventListener('pointermove', (e) => {
+      if (!currentStroke) return;
+      const r = drawCanvas.getBoundingClientRect();
+      const pt = { x: e.clientX - r.left, y: e.clientY - r.top };
+      if (currentStroke.type === 'pen') currentStroke.pts.push(pt);
+      else currentStroke.pts[1] = pt;
+      redrawOverlay();
+    });
+    drawCanvas.addEventListener('pointerup', () => {
+      if (!currentStroke) return;
+      if (currentStroke.pts.length >= 2) drawStrokes.push(currentStroke);
+      currentStroke = null;
+      redrawOverlay();
+    });
+
+    function captureBoardPNG() {
+      renderer.render(scene, camera);
+      const threeEl = document.getElementById('threeCanvas');
+      const out = document.createElement('canvas');
+      out.width = threeEl.width;
+      out.height = threeEl.height;
+      const ctx = out.getContext('2d');
+      ctx.drawImage(threeEl, 0, 0);
+      ctx.drawImage(drawCanvas, 0, 0, out.width, out.height);
+
+      const barH = Math.max(36, Math.round(out.height * 0.065));
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+      ctx.fillRect(0, out.height - barH, out.width, barH);
+      ctx.fillStyle = '#34d399';
+      ctx.font = `800 ${Math.round(barH * 0.42)}px Inter, sans-serif`;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillText(`10탄 초등 얼티미트 · ${currentTactic.title}`, 16, out.height - barH / 2);
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'right';
+      ctx.fillText("Ryong's Playbook · 룡쌤 | CC BY-NC-SA 4.0", out.width - 16, out.height - barH / 2);
+
+      const link = document.createElement('a');
+      link.download = `ryong_ultimate_${currentTactic.id}.png`;
+      link.href = out.toDataURL('image/png');
+      link.click();
+      showToast('워터마크가 포함된 전술 보드 이미지를 저장했습니다!');
+    }
+
+    // =========================================================================
+    // 9. UI RENDERING (TACTICS, QUIZ, RULEBOOK)
+    // =========================================================================
+    function getAllTactics() { return [...BASE_TACTICS, ...customTactics]; }
+
+    function renderTacticList() {
+      const listEl = document.getElementById('tactic-list');
+      document.getElementById('cat-tab-custom').textContent = `내 작전 (${customTactics.length})`;
+
+      const items = currentCategory === 'custom'
+        ? customTactics
+        : BASE_TACTICS.filter(t => t.category === currentCategory);
+
+      if (!items.length) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+            <p class="text-xs font-bold text-slate-600 mb-2">아직 저장된 나만의 작전이 없습니다.</p>
+            <button type="button" id="btn-empty-add-custom" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700 transition">+ 첫 번째 3D 작전 만들기</button>
+          </div>`;
+        const btn = document.getElementById('btn-empty-add-custom');
+        if (btn) btn.addEventListener('click', openCustomModal);
+        return;
+      }
+
+      listEl.innerHTML = items.map(t => {
+        const isActive = t.id === currentTactic.id;
+        const badgeCls = t.category === 'attack'
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+          : 'bg-blue-100 text-blue-800 border-blue-200';
+        const badgeText = t.isCustom ? '내 작전' : (t.category === 'attack' ? '공격' : '수비');
+        return `
+          <button type="button" data-tid="${t.id}" class="tactic-item ${isActive ? 'active' : 'bg-white hover:bg-slate-50 border-slate-200'} w-full text-left p-3 rounded-xl border transition flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${badgeCls}">${badgeText}</span>
+                <span class="text-[10px] font-semibold text-slate-500 truncate">${t.formation}</span>
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">${t.title}</div>
+            </div>
+            <i data-lucide="play-circle" class="w-4 h-4 shrink-0 mt-1 ${isActive ? 'text-emerald-600' : 'text-slate-300'}"></i>
+          </button>`;
+      }).join('');
+
+      listEl.querySelectorAll('.tactic-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = getAllTactics().find(x => x.id === btn.dataset.tid);
+          if (found) selectTactic(found);
+        });
+      });
+      lucide.createIcons();
+    }
+
+    function selectTactic(tactic) {
+      currentTactic = tactic;
+      playTime = 0;
+      isPlaying = true;
+      updatePlayButtonUI();
+
+      document.getElementById('hud-title').textContent = tactic.title;
+      document.getElementById('hud-formation').textContent = tactic.formation;
+      const catEl = document.getElementById('hud-category');
+      catEl.textContent = tactic.isCustom ? '나만의 3D 작전' : (tactic.category === 'attack' ? '공격 전술' : '수비 전술');
+      catEl.className = tactic.category === 'attack'
+        ? 'px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-600 text-white shadow'
+        : 'px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-blue-600 text-white shadow';
+
+      document.getElementById('time-scrubber').max = tactic.duration;
+      document.getElementById('time-total').textContent = tactic.duration.toFixed(1) + 's';
+
+      document.getElementById('think-question').textContent = tactic.question;
+      const hintBox = document.getElementById('think-hint-box');
+      hintBox.textContent = '힌트: ' + tactic.hint;
+      hintBox.classList.add('hidden');
+      document.getElementById('btn-toggle-hint').textContent = '힌트 보기';
+
+      document.getElementById('coach-tips-list').innerHTML = tactic.tips.map(tip =>
+        `<li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span><span>${tip}</span></li>`
+      ).join('');
+
+      document.getElementById('btn-delete-custom').classList.toggle('hidden', !tactic.isCustom);
+
+      applyCameraPreset('broadcast');
+      renderTacticList();
+      updateSceneAtTime(0);
+    }
+
+    function updatePlayButtonUI() {
+      const btn = document.getElementById('btn-play');
+      btn.innerHTML = isPlaying
+        ? '<i data-lucide="pause" class="w-4 h-4"></i><span>일시정지</span>'
+        : '<i data-lucide="play" class="w-4 h-4"></i><span>재생</span>';
+      lucide.createIcons();
+    }
+
+    // Quiz Engine
+    let quizIdx = 0;
+    let quizAnswers = new Array(QUIZ_DATA.length).fill(null);
+
+    function renderQuiz() {
+      const q = QUIZ_DATA[quizIdx];
+      const answered = quizAnswers[quizIdx];
+      const correctCount = quizAnswers.filter((a, i) => a === QUIZ_DATA[i].answer).length;
+
+      document.getElementById('quiz-score-badge').textContent = `${correctCount} / ${QUIZ_DATA.length}`;
+      document.getElementById('quiz-progress-label').textContent = `문제 ${quizIdx + 1} / ${QUIZ_DATA.length}`;
+      document.getElementById('quiz-topic-badge').textContent = q.topic;
+      document.getElementById('quiz-progress-bar').style.width = `${((quizIdx + 1) / QUIZ_DATA.length) * 100}%`;
+      document.getElementById('quiz-svg-container').innerHTML = q.svg;
+      document.getElementById('quiz-question-text').textContent = `Q${quizIdx + 1}. ${q.question}`;
+
+      const optsEl = document.getElementById('quiz-options');
+      optsEl.innerHTML = q.options.map((opt, idx) => {
+        let cls = 'bg-white border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 text-slate-800';
+        if (answered !== null) {
+          if (idx === q.answer) cls = 'bg-emerald-50 border-emerald-500 text-emerald-900 ring-1 ring-emerald-500';
+          else if (idx === answered) cls = 'bg-red-50 border-red-400 text-red-900';
+          else cls = 'bg-slate-50 border-slate-200 text-slate-400';
+        }
+        return `<button type="button" data-opt="${idx}" ${answered !== null ? 'disabled' : ''} class="w-full text-left px-4 py-2.5 rounded-xl border font-bold text-xs sm:text-sm transition flex items-center gap-2.5 ${cls}">
+          <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center shrink-0">${idx + 1}</span>
+          <span>${opt}</span>
+        </button>`;
+      }).join('');
+
+      optsEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          quizAnswers[quizIdx] = parseInt(btn.dataset.opt, 10);
+          renderQuiz();
+        });
+      });
+
+      const fbEl = document.getElementById('quiz-feedback');
+      if (answered !== null) {
+        const isCorrect = answered === q.answer;
+        fbEl.className = `mt-5 p-4 rounded-2xl border text-xs sm:text-sm leading-relaxed ${isCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-amber-50 border-amber-300 text-amber-950'}`;
+        fbEl.innerHTML = `<strong>${isCorrect ? '정답입니다! 🎯' : '아쉬워요! 다시 확인해 볼까요?'}</strong> ${q.explanation}`;
+        fbEl.classList.remove('hidden');
+      } else {
+        fbEl.classList.add('hidden');
+      }
+
+      document.getElementById('btn-quiz-prev').disabled = quizIdx === 0;
+      document.getElementById('btn-quiz-next').textContent = quizIdx === QUIZ_DATA.length - 1 ? '결과 보기' : '다음 문제';
+    }
+
+    function showQuizResult() {
+      const correctCount = quizAnswers.filter((a, i) => a === QUIZ_DATA[i].answer).length;
+      document.getElementById('quiz-body').classList.add('hidden');
+      document.getElementById('quiz-result').classList.remove('hidden');
+      document.getElementById('quiz-result-title').textContent = `총 ${QUIZ_DATA.length}문제 중 ${correctCount}문제 정답!`;
+      document.getElementById('quiz-result-desc').textContent = correctCount >= 7
+        ? '훌륭합니다! 초등 7대7 얼티미트 규정과 스피릿 오브 더 게임을 완벽하게 이해하고 있어요.'
+        : '좋아요! 규칙북과 3D 전술 보드를 한 번 더 살펴보고 만점에 도전해 보세요.';
+      lucide.createIcons();
+    }
+
+    // Rulebook Renderer
+    function renderRules(filterCat = 'all') {
+      const grid = document.getElementById('rules-grid');
+      const list = filterCat === 'all' ? RULES_DATA : RULES_DATA.filter(r => r.cat === filterCat);
+      grid.innerHTML = list.map(r => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 mb-2">${r.badge}</span>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-1.5">${r.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${r.body}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs text-teal-950 leading-relaxed">
+            <strong class="text-teal-800">💡 현장 팁:</strong> ${r.tip}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 10. EVENT BINDINGS & INIT
+    // =========================================================================
+    function openCustomModal() {
+      document.getElementById('modal-custom').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function initEvents() {
+      const tabs = [
+        { btn: 'tab-board', view: 'view-board' },
+        { btn: 'tab-quiz', view: 'view-quiz' },
+        { btn: 'tab-rules', view: 'view-rules' }
+      ];
+      tabs.forEach(t => {
+        document.getElementById(t.btn).addEventListener('click', () => {
+          tabs.forEach(x => {
+            const active = x.btn === t.btn;
+            document.getElementById(x.btn).classList.toggle('active', active);
+            document.getElementById(x.btn).classList.toggle('text-slate-600', !active);
+            document.getElementById(x.view).classList.toggle('hidden', !active);
+          });
+          if (t.view === 'view-board') setTimeout(onResize, 60);
+        });
+      });
+
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyCameraPreset(btn.dataset.cam));
+      });
+
+      document.getElementById('btn-play').addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        updatePlayButtonUI();
+      });
+      document.getElementById('btn-restart').addEventListener('click', () => {
+        playTime = 0; isPlaying = true; updatePlayButtonUI(); updateSceneAtTime(0);
+      });
+      document.getElementById('time-scrubber').addEventListener('input', (e) => {
+        playTime = parseFloat(e.target.value);
+        updateSceneAtTime(playTime);
+      });
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playSpeed = parseFloat(btn.dataset.speed);
+          document.querySelectorAll('.speed-btn').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('bg-emerald-600', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('text-slate-400', !active);
+          });
+        });
+      });
+
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          drawTool = btn.dataset.tool;
+          document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b === btn));
+          drawCanvas.classList.toggle('drawing-active', drawTool !== 'orbit');
+        });
+      });
+      document.querySelectorAll('.color-dot').forEach(dot => {
+        dot.addEventListener('click', () => {
+          drawColor = dot.dataset.color;
+          document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-900'));
+          dot.classList.add('ring-2', 'ring-offset-1', 'ring-slate-900');
+        });
+      });
+      document.getElementById('btn-undo-draw').addEventListener('click', () => { drawStrokes.pop(); redrawOverlay(); });
+      document.getElementById('btn-clear-draw').addEventListener('click', () => { drawStrokes = []; redrawOverlay(); });
+
+      document.getElementById('btn-toggle-labels').addEventListener('click', (e) => {
+        labelsVisible = !labelsVisible;
+        e.currentTarget.innerHTML = `<i data-lucide="tag" class="w-3.5 h-3.5"></i><span>선수표시 ${labelsVisible ? 'ON' : 'OFF'}</span>`;
+        lucide.createIcons();
+        updateSceneAtTime(playTime);
+      });
+      document.getElementById('btn-capture').addEventListener('click', captureBoardPNG);
+
+      document.getElementById('btn-toggle-hint').addEventListener('click', (e) => {
+        const box = document.getElementById('think-hint-box');
+        const hidden = box.classList.toggle('hidden');
+        e.currentTarget.textContent = hidden ? '힌트 보기' : '힌트 숨기기';
+      });
+
+      document.querySelectorAll('.cat-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentCategory = btn.dataset.cat;
+          document.querySelectorAll('.cat-tab-btn').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('bg-emerald-600', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('text-slate-600', !active);
+          });
+          renderTacticList();
+        });
+      });
+
+      document.getElementById('btn-open-custom').addEventListener('click', openCustomModal);
+      document.getElementById('btn-close-custom').addEventListener('click', () => document.getElementById('modal-custom').classList.add('hidden'));
+      document.getElementById('btn-cancel-custom').addEventListener('click', () => document.getElementById('modal-custom').classList.add('hidden'));
+      document.getElementById('custom-tactic-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('ct-title').value.trim();
+        if (!title) return;
+        const newTactic = compileCustomTactic({
+          title,
+          category: document.getElementById('ct-cat').value,
+          starter: document.getElementById('ct-starter').value,
+          stage1: document.getElementById('ct-stage1').value,
+          stage2: document.getElementById('ct-stage2').value,
+          height: document.getElementById('ct-height').value,
+          formation: document.getElementById('ct-formation').value,
+          question: document.getElementById('ct-question').value,
+          tip: document.getElementById('ct-tip').value
+        });
+        customTactics.unshift(newTactic);
+        saveCustomTactics();
+        document.getElementById('custom-tactic-form').reset();
+        document.getElementById('modal-custom').classList.add('hidden');
+        currentCategory = 'custom';
+        document.querySelectorAll('.cat-tab-btn').forEach(b => {
+          const active = b.dataset.cat === 'custom';
+          b.classList.toggle('bg-emerald-600', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('text-slate-600', !active);
+        });
+        selectTactic(newTactic);
+        showToast('나만의 3D 얼티미트 작전이 생성되어 바로 재생됩니다!');
+      });
+
+      document.getElementById('btn-delete-custom').addEventListener('click', () => {
+        if (!currentTactic.isCustom) return;
+        customTactics = customTactics.filter(t => t.id !== currentTactic.id);
+        saveCustomTactics();
+        showToast('선택한 내 작전을 삭제했습니다.');
+        selectTactic(customTactics[0] || BASE_TACTICS[0]);
+      });
+
+      document.getElementById('btn-quiz-prev').addEventListener('click', () => {
+        if (quizIdx > 0) { quizIdx--; renderQuiz(); }
+      });
+      document.getElementById('btn-quiz-next').addEventListener('click', () => {
+        if (quizIdx < QUIZ_DATA.length - 1) { quizIdx++; renderQuiz(); }
+        else showQuizResult();
+      });
+      const resetQuiz = () => {
+        quizIdx = 0;
+        quizAnswers = new Array(QUIZ_DATA.length).fill(null);
+        document.getElementById('quiz-result').classList.add('hidden');
+        document.getElementById('quiz-body').classList.remove('hidden');
+        renderQuiz();
+      };
+      document.getElementById('btn-quiz-restart').addEventListener('click', resetQuiz);
+      document.getElementById('btn-quiz-retry').addEventListener('click', resetQuiz);
+
+      document.querySelectorAll('.rule-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.rule-filter-btn').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('bg-emerald-600', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('bg-white', !active);
+            b.classList.toggle('text-slate-600', !active);
+          });
+          renderRules(btn.dataset.ruleCat);
+        });
+      });
+
+      document.getElementById('btn-open-info').addEventListener('click', () => document.getElementById('modal-info').classList.remove('hidden'));
+      document.getElementById('btn-close-info').addEventListener('click', () => document.getElementById('modal-info').classList.add('hidden'));
+      document.getElementById('btn-copy-email').addEventListener('click', () => {
+        const text = 'RYONG_CONTACT_EMAIL';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('이메일 주소를 복사했습니다.')).catch(() => showToast('복사 완료: ' + text));
+        } else {
+          const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+          showToast('이메일 주소를 복사했습니다.');
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadCustomTactics();
+      initThree();
+      initEvents();
+      renderRules('all');
+      renderQuiz();
+      selectTactic(BASE_TACTICS[0]);
+      lucide.createIcons();
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>

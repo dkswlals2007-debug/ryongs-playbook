@@ -412,55 +412,65 @@
     </section>
   </main>
 
-  <!-- Custom Tactic Modal -->
-  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-3.5">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-          <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-600"></i> 나만의 배드민턴 복식 작전 추가
-        </h3>
-        <button onclick="closeCustomModal()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+  <!-- Custom Tactic Modal (3D Auto-Animation Builder) -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-r from-emerald-700 to-teal-700 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-5 h-5"></i> 나만의 배드민턴 복식 3D 작전 만들기
+          </h3>
+          <p class="text-xs text-emerald-100 mt-0.5">단계별 샷과 목표 구역을 고르면 3D 선수 이동·로테이션과 셔틀콕 궤적이 자동 구현됩니다.</p>
+        </div>
+        <button onclick="closeCustomModal()" class="p-1.5 rounded-lg hover:bg-white/15 text-white transition">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">분류</label>
-          <select id="custom-type" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
-            <option value="attack">공격 전술</option>
-            <option value="defense">수비 전술</option>
-          </select>
+      <div class="p-5 overflow-y-auto space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">작전 이름 *</label>
+            <input id="custom-title" type="text" placeholder="예: 우리 반 필살 대각 드롭 & 전위 푸시" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">시작 포메이션 & 분류</label>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="custom-type" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+                <option value="attack">공격 전술</option>
+                <option value="defense">수비 전술</option>
+              </select>
+              <select id="custom-pattern" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+                <option value="top_back">톱앤백 (전위·후위)</option>
+                <option value="side_side">사이드 (좌·우 수비)</option>
+              </select>
+            </div>
+          </div>
         </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">작전 설명 / 코치 팁 *</label>
+            <textarea id="custom-desc" rows="2" placeholder="예: 후위 대각 드롭 후 전위가 네트 앞에서 푸시로 마무리합니다." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">아이들과 나눌 생각 질문 (선택)</label>
+            <textarea id="custom-question" rows="2" placeholder="예: 파트너가 드롭을 쳤을 때 전위는 어디를 막아야 할까요?" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+          </div>
+        </div>
+
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">대표 샷 패턴</label>
-          <select id="custom-pattern" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
-            <option value="smash_push">후위 스매시 → 전위 푸시</option>
-            <option value="drop_rotate">드롭샷 → 전위 로테이션</option>
-            <option value="clear_def">하이클리어 → 좌우 수비</option>
-            <option value="block_counter">스매시 블록 → 전위 역습</option>
-          </select>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-extrabold text-slate-800">3D 랠리 시퀀스 (최대 5구 자동 연결)</label>
+            <button type="button" onclick="addBadmintonCustomStep()" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold hover:bg-emerald-100">+ 샷 추가</button>
+          </div>
+          <div id="custom-steps-container" class="space-y-2"></div>
         </div>
       </div>
 
-      <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">작전 이름</label>
-        <input id="custom-title" type="text" placeholder="예: 우리 반 필살 대각 드롭 작전" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">작전 설명</label>
-        <textarea id="custom-desc" rows="2" placeholder="전위와 후위(또는 좌·우) 선수가 어떻게 움직이고 공을 보낼지 적어주세요." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></textarea>
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">아이들과 나눌 생각 질문 (선택)</label>
-        <input id="custom-question" type="text" placeholder="예: 파트너가 드롭을 쳤을 때 나는 어디로 이동해야 할까요?" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
-      </div>
-
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeCustomModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">취소</button>
-        <button onclick="saveCustomTactic()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">작전 저장 & 3D 재생</button>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeCustomModal()" class="px-4 py-2 rounded-xl bg-slate-200/70 hover:bg-slate-200 text-slate-700 text-xs font-bold">취소</button>
+        <button onclick="saveCustomTactic()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow">작전 저장 & 3D 재생</button>
       </div>
     </div>
   </div>
@@ -1408,49 +1418,69 @@
       ring.position.y = 0.015;
       group.add(ring);
 
-      // Legs
+      // Articulated Legs + Court Shoes
       const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
-      [-0.1, 0.1].forEach(lx => {
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.65, 10), legMat);
-        leg.position.set(lx, 0.33, 0);
-        leg.castShadow = true;
-        group.add(leg);
-      });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
+      const legGeo = new THREE.CylinderGeometry(0.065, 0.055, 0.62, 10);
+      const shoeGeo = new THREE.BoxGeometry(0.12, 0.08, 0.22);
+
+      const legLPivot = new THREE.Group();
+      legLPivot.position.set(-0.10, 0.64, 0);
+      const legL = new THREE.Mesh(legGeo, legMat); legL.position.y = -0.31; legL.castShadow = true;
+      const shoeL = new THREE.Mesh(shoeGeo, shoeMat); shoeL.position.set(0, -0.60, 0.04);
+      legLPivot.add(legL, shoeL);
+      group.add(legLPivot);
+
+      const legRPivot = new THREE.Group();
+      legRPivot.position.set(0.10, 0.64, 0);
+      const legR = new THREE.Mesh(legGeo, legMat); legR.position.y = -0.31; legR.castShadow = true;
+      const shoeR = new THREE.Mesh(shoeGeo, shoeMat); shoeR.position.set(0, -0.60, 0.04);
+      legRPivot.add(legR, shoeR);
+      group.add(legRPivot);
+
+      // Upper body group (for lunge, smash coil, and ready crouch)
+      const upper = new THREE.Group();
+      upper.position.y = 0.64;
 
       // Torso (jersey)
       const torso = new THREE.Mesh(
         new THREE.CylinderGeometry(0.18, 0.15, 0.56, 14),
         new THREE.MeshStandardMaterial({ color: teamColor, roughness: 0.55 })
       );
-      torso.position.y = 0.92;
+      torso.position.y = 0.28;
       torso.castShadow = true;
-      group.add(torso);
+      upper.add(torso);
 
       // Head
-      const head = new THREE.Mesh(
-        new THREE.SphereGeometry(0.15, 16, 16),
-        new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 })
-      );
-      head.position.y = 1.36;
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 });
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 16), skinMat);
+      head.position.y = 0.72;
       head.castShadow = true;
-      group.add(head);
+      upper.add(head);
 
       // Hair cap
       const hair = new THREE.Mesh(
         new THREE.SphereGeometry(0.156, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
         new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 })
       );
-      hair.position.y = 1.37;
-      group.add(hair);
+      hair.position.y = 0.73;
+      upper.add(hair);
+
+      // Left balance arm pivot
+      const leftArmPivot = new THREE.Group();
+      leftArmPivot.position.set(-0.22, 0.48, 0.02);
+      const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.42, 8), skinMat);
+      leftArm.position.set(0, -0.18, 0.06);
+      leftArm.rotation.x = 0.25;
+      leftArm.castShadow = true;
+      leftArmPivot.add(leftArm);
+      upper.add(leftArmPivot);
 
       // Right arm + Badminton Racket pivot
       const armPivot = new THREE.Group();
-      armPivot.position.set(0.22, 1.12, 0.05);
+      armPivot.position.set(0.22, 0.48, 0.05);
 
-      const arm = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.045, 0.04, 0.42, 8),
-        new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.6 })
-      );
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.42, 8), skinMat);
       arm.position.set(0, -0.15, 0.12);
       arm.rotation.x = Math.PI * 0.32;
       armPivot.add(arm);
@@ -1474,7 +1504,8 @@
       racketHead.rotation.x = -Math.PI * 0.25;
       armPivot.add(racketHead);
 
-      group.add(armPivot);
+      upper.add(armPivot);
+      group.add(upper);
       scene.add(group);
 
       // HTML floating label
@@ -1483,7 +1514,7 @@
       labelEl.textContent = labelText;
       document.getElementById('labels-layer').appendChild(labelEl);
 
-      return { group, armPivot, labelEl, swingBoost: 0 };
+      return { group, upper, armPivot, leftArmPivot, legLPivot, legRPivot, labelEl, swingBoost: 0, prevX: 0, prevZ: 0 };
     }
 
     function buildPlayers() {
@@ -1595,26 +1626,68 @@
       const tac = currentTactic;
       const shuttleInfo = evalShuttle(tac.segments, t);
 
-      // Move all 4 players along timed keyframes
+      // Move all 4 players along timed keyframes with realistic badminton footwork & swings
+      const shotText = shuttleInfo.shot || '';
+      const isOverheadShot = /스매시|클리어|드롭|푸시|공격|드라이브/.test(shotText);
+      const isLowShot = /헤어핀|서브|언더|리프트|수비|네트/.test(shotText);
+
       ['b1', 'b2', 'r1', 'r2'].forEach(key => {
         const [px, pz] = evalKeyframes(tac.keyframes[key], t);
         const p = players[key];
-        p.group.position.set(px, 0, pz);
+        const moveStep = Math.hypot(px - p.prevX, pz - p.prevZ);
+        p.prevX = px;
+        p.prevZ = pz;
 
         // Face toward the opponent / shuttlecock
         const lookX = key.startsWith('b') ? Math.max(px + 1.5, shuttleInfo.pos.x) : Math.min(px - 1.5, shuttleInfo.pos.x);
         const angle = Math.atan2(lookX - px, shuttleInfo.pos.z - pz);
         p.group.rotation.y = angle;
 
+        // Reset ready stance
+        let jumpY = 0;
+        p.upper.position.y = 0.62;
+        p.upper.rotation.set(0.14, 0, 0);
+        p.armPivot.rotation.set(-0.35, 0, -0.10);
+        p.leftArmPivot.rotation.set(-0.45, 0, 0.28);
+        p.legLPivot.rotation.set(-0.08, 0, 0.10);
+        p.legRPivot.rotation.set(0.08, 0, -0.10);
+
+        // Footwork stride while moving across the court
+        if (moveStep > 0.008) {
+          const stride = Math.sin(t * 15) * 0.55;
+          p.legLPivot.rotation.x = stride;
+          p.legRPivot.rotation.x = -stride;
+          p.leftArmPivot.rotation.x = -0.35 - stride * 0.5;
+          p.upper.position.y = 0.60 + Math.abs(Math.cos(t * 15)) * 0.04;
+        }
+
         // Racket swing when shuttlecock launches near this player
-        let swing = 0;
-        if (shuttleInfo.u < 0.25 && t >= shuttleInfo.active.startT) {
+        if (shuttleInfo.u < 0.30 && t >= shuttleInfo.active.startT) {
           const dist = Math.hypot(px - shuttleInfo.active.from[0], pz - shuttleInfo.active.from[2]);
-          if (dist < 1.35) {
-            swing = Math.sin((shuttleInfo.u / 0.25) * Math.PI) * 1.15;
+          if (dist < 1.55) {
+            const su = shuttleInfo.u / 0.30;
+            const whip = Math.sin(su * Math.PI);
+            if (isOverheadShot && !isLowShot) {
+              // Overhead smash / clear / drop: jump + torso coil + high whip swing
+              jumpY = whip * (/스매시/.test(shotText) ? 0.38 : 0.18);
+              p.upper.rotation.x = -0.12 + su * 0.38;
+              p.upper.rotation.y = 0.35 - su * 0.65;
+              p.armPivot.rotation.set(-2.35 + whip * 2.15, 0, -0.15);
+              p.leftArmPivot.rotation.set(-1.1 + su * 0.8, 0, 0.35);
+              p.legLPivot.rotation.x = 0.28;
+              p.legRPivot.rotation.x = 0.38;
+            } else {
+              // Hairpin / underhand lift / service: deep forward lunge + racket reach sweep
+              p.upper.position.y = 0.50;
+              p.upper.rotation.x = 0.36;
+              p.armPivot.rotation.set(-0.05 - whip * 1.15, 0, -0.05);
+              p.leftArmPivot.rotation.set(0.45, 0, 0.42);
+              p.legRPivot.rotation.x = -0.58;
+              p.legLPivot.rotation.x = 0.48;
+            }
           }
         }
-        p.armPivot.rotation.x = -0.35 - swing;
+        p.group.position.set(px, jumpY, pz);
       });
 
       // Update Blue formation connector line & dynamic formation badge
@@ -1902,17 +1975,24 @@
         const isAtk = t.type === 'attack';
         const badgeCls = isAtk ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700';
         const activeCls = t.id === currentTactic.id ? 'active' : 'border-slate-200 bg-white hover:border-emerald-300';
+        const delBtn = t.isCustom
+          ? `<button type="button" onclick="event.stopPropagation(); deleteCustomTactic('${t.id}')" class="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="나만의 작전 삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`
+          : '';
         return `
-          <button onclick="selectTactic('${t.id}')" class="tactic-card w-full text-left p-3 rounded-xl border ${activeCls}">
+          <div onclick="selectTactic('${t.id}')" role="button" tabindex="0" class="tactic-card w-full text-left p-3 rounded-xl border cursor-pointer ${activeCls}">
             <div class="flex items-center justify-between gap-2 mb-1">
               <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${badgeCls}">${t.badge}</span>
-              <span class="text-[10px] font-semibold text-slate-400">${t.duration.toFixed(1)}초</span>
+              <div class="flex items-center gap-1">
+                <span class="text-[10px] font-semibold text-slate-400">${t.duration.toFixed(1)}초</span>
+                ${delBtn}
+              </div>
             </div>
             <div class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">${t.title}</div>
             <p class="text-[11px] text-slate-600 mt-1 line-clamp-2 leading-relaxed">${t.desc}</p>
-          </button>
+          </div>
         `;
       }).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
     function filterTactics(type) {
@@ -1923,6 +2003,7 @@
           ? 'filter-btn py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white'
           : 'filter-btn py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white';
       });
+      loadCustomTactics();
       renderTacticList();
     }
 
@@ -1978,57 +2059,228 @@
       document.getElementById('think-hint').classList.toggle('hidden');
     }
 
-    // Custom Tactic Modal
-    function openCustomModal() { document.getElementById('custom-modal').classList.remove('hidden'); }
+    // Custom Tactic Modal (Full 3D Auto-Animation Builder + localStorage)
+    const BD_CUSTOM_STORAGE_KEY = 'ryong_badminton_custom_tactics_v1';
+    const BD_ZONES = {
+      red_front_left:  { label: '상대 좌전위 (네트 앞)', x: 1.5, z: -1.8 },
+      red_front_right: { label: '상대 우전위 (네트 앞)', x: 1.5, z:  1.8 },
+      red_mid_center:  { label: '상대 중앙 (사이 공간)', x: 3.6, z:  0.0 },
+      red_back_left:   { label: '상대 좌후위 (구석)',   x: 5.7, z: -2.2 },
+      red_back_right:  { label: '상대 우후위 (구석)',   x: 5.7, z:  2.2 },
+      blue_front_left: { label: '우리 좌전위 (네트 앞)', x: -1.4, z: -1.5 },
+      blue_front_right:{ label: '우리 우전위 (네트 앞)', x: -1.4, z:  1.5 },
+      blue_back_left:  { label: '우리 좌후위',           x: -5.2, z: -1.8 },
+      blue_back_right: { label: '우리 우후위',           x: -5.2, z:  1.8 }
+    };
+    const BD_SHOT_PROFILES = {
+      '숏서브':     { startY: 1.05, endY: 1.25, arc: 0.55, dur: 1.05 },
+      '플릭서브':   { startY: 1.08, endY: 2.35, arc: 1.85, dur: 1.15 },
+      '스매시':     { startY: 2.55, endY: 0.85, arc: 0.22, dur: 0.72 },
+      '드롭샷':     { startY: 2.45, endY: 0.65, arc: 0.65, dur: 0.95 },
+      '하이클리어': { startY: 2.40, endY: 2.40, arc: 2.75, dur: 1.35 },
+      '드라이브':   { startY: 1.65, endY: 1.55, arc: 0.28, dur: 0.70 },
+      '헤어핀':     { startY: 1.10, endY: 0.95, arc: 0.58, dur: 0.85 },
+      '전위 푸시':  { startY: 1.85, endY: 0.25, arc: 0.30, dur: 0.68 },
+      '언더클리어': { startY: 0.85, endY: 2.45, arc: 2.50, dur: 1.25 }
+    };
+    let bdCustomSteps = [];
+
+    function loadCustomTactics() {
+      try {
+        const raw = localStorage.getItem(BD_CUSTOM_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (Array.isArray(saved)) {
+          saved.reverse().forEach(tac => {
+            if (!TACTICS.some(x => x.id === tac.id)) TACTICS.unshift(tac);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function persistCustomTactics() {
+      try {
+        const onlyCustom = TACTICS.filter(t => t.isCustom);
+        localStorage.setItem(BD_CUSTOM_STORAGE_KEY, JSON.stringify(onlyCustom));
+      } catch (e) {}
+    }
+
+    function openCustomModal() {
+      bdCustomSteps = [
+        { actor: 'b2', shot: '드롭샷',    target: 'red_front_left',  note: '후위 블루2가 상대 좌전위로 예리한 드롭샷을 떨어뜨립니다.' },
+        { actor: 'r2', shot: '헤어핀',    target: 'blue_front_left', note: '상대가 급히 네트 앞으로 짧게 받아 넘깁니다.' },
+        { actor: 'b1', shot: '전위 푸시', target: 'red_mid_center',  note: '기다리던 전위 블루1이 중앙 빈 공간으로 강하게 푸시 마무리!' }
+      ];
+      renderBadmintonCustomSteps();
+      document.getElementById('custom-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
     function closeCustomModal() { document.getElementById('custom-modal').classList.add('hidden'); }
+
+    function addBadmintonCustomStep() {
+      if (bdCustomSteps.length >= 5) { showToast('최대 5구까지 추가할 수 있습니다.'); return; }
+      bdCustomSteps.push({ actor: 'b2', shot: '스매시', target: 'red_mid_center', note: '빈 공간으로 강하게 마무리합니다!' });
+      renderBadmintonCustomSteps();
+    }
+    function removeBadmintonCustomStep(idx) {
+      if (bdCustomSteps.length <= 1) return;
+      bdCustomSteps.splice(idx, 1);
+      renderBadmintonCustomSteps();
+    }
+
+    function renderBadmintonCustomSteps() {
+      const actors = [
+        ['b1', '블루1 (전위/좌)'], ['b2', '블루2 (후위/우)'],
+        ['r1', '레드1 (전위/우)'], ['r2', '레드2 (후위/좌)']
+      ];
+      const shots = Object.keys(BD_SHOT_PROFILES);
+      const zones = Object.entries(BD_ZONES);
+      const box = document.getElementById('custom-steps-container');
+      box.innerHTML = bdCustomSteps.map((st, idx) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-emerald-700">${idx + 1}구 샷 동작</span>
+            ${bdCustomSteps.length > 1 ? `<button type="button" onclick="removeBadmintonCustomStep(${idx})" class="text-[11px] font-bold text-rose-500 hover:underline">삭제</button>` : ''}
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <select onchange="bdCustomSteps[${idx}].actor=this.value" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+              ${actors.map(([k, v]) => `<option value="${k}" ${st.actor===k?'selected':''}>${v}</option>`).join('')}
+            </select>
+            <select onchange="bdCustomSteps[${idx}].shot=this.value" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+              ${shots.map(s => `<option value="${s}" ${st.shot===s?'selected':''}>${s}</option>`).join('')}
+            </select>
+            <select onchange="bdCustomSteps[${idx}].target=this.value" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+              ${zones.map(([k, v]) => `<option value="${k}" ${st.target===k?'selected':''}>${v.label}</option>`).join('')}
+            </select>
+          </div>
+          <input type="text" value="${st.note.replace(/"/g, '&quot;')}" oninput="bdCustomSteps[${idx}].note=this.value" placeholder="3D 화면 자막 설명" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+        </div>
+      `).join('');
+    }
+
     function saveCustomTactic() {
       const type = document.getElementById('custom-type').value;
       const pattern = document.getElementById('custom-pattern').value;
       const title = document.getElementById('custom-title').value.trim();
-      const desc = document.getElementById('custom-desc').value.trim();
-      const question = document.getElementById('custom-question').value.trim() || '이 작전에서 두 선수가 가장 신경 써야 할 호흡은 무엇일까요?';
+      const desc = document.getElementById('custom-desc').value.trim() || '우리 반 맞춤 배드민턴 복식 3D 작전입니다.';
+      const question = document.getElementById('custom-question').value.trim() || '이 작전에서 두 선수가 가장 신경 써야 할 로테이션 호흡은 무엇일까요?';
 
-      if (!title || !desc) {
-        showToast('작전 이름과 설명을 모두 입력해 주세요.');
+      if (!title) {
+        showToast('작전 이름을 입력해 주세요.');
         return;
       }
 
-      const templateMap = {
-        smash_push: 'bd_atk_1',
-        drop_rotate: 'bd_atk_5',
-        clear_def: 'bd_def_1',
-        block_counter: 'bd_def_5'
+      const startPos = pattern === 'side_side'
+        ? { b1: [-3.8, -1.6], b2: [-3.8, 1.6], r1: [3.6, 1.5], r2: [3.6, -1.5] }
+        : { b1: [-1.7, 0.2],  b2: [-4.8, 0.8], r1: [3.6, 1.5], r2: [3.8, -1.5] };
+
+      const keyframes = {
+        b1: [[0.0, startPos.b1[0], startPos.b1[1]]],
+        b2: [[0.0, startPos.b2[0], startPos.b2[1]]],
+        r1: [[0.0, startPos.r1[0], startPos.r1[1]]],
+        r2: [[0.0, startPos.r2[0], startPos.r2[1]]]
       };
-      const base = TACTICS.find(t => t.id === templateMap[pattern]) || TACTICS[0];
+      const curPos = {
+        b1: [...startPos.b1], b2: [...startPos.b2],
+        r1: [...startPos.r1], r2: [...startPos.r2]
+      };
+
+      const segments = [];
+      const steps = [];
+      let curT = 0.25;
+
+      bdCustomSteps.forEach((st, idx) => {
+        const prof = BD_SHOT_PROFILES[st.shot] || BD_SHOT_PROFILES['드롭샷'];
+        const tgt = BD_ZONES[st.target] || BD_ZONES.red_mid_center;
+        const startT = +curT.toFixed(2);
+        const endT = +(curT + prof.dur).toFixed(2);
+
+        // Move actor to strike position (or keep previous landing spot if continuing rally)
+        let fromX = curPos[st.actor][0];
+        let fromZ = curPos[st.actor][1];
+        if (idx > 0 && segments.length) {
+          const prevTo = segments[segments.length - 1].to;
+          const sameSide = (st.actor.startsWith('b') && prevTo[0] < 0) || (st.actor.startsWith('r') && prevTo[0] > 0);
+          if (sameSide) {
+            fromX = prevTo[0];
+            fromZ = prevTo[2];
+            curPos[st.actor] = [fromX, fromZ];
+            keyframes[st.actor].push([startT, fromX, fromZ]);
+          }
+        } else if (st.shot === '숏서브' || st.shot === '플릭서브') {
+          fromX = st.actor.startsWith('b') ? -2.1 : 2.1;
+          fromZ = 0.5;
+          curPos[st.actor] = [fromX, fromZ];
+          keyframes[st.actor].push([startT, fromX, fromZ]);
+        }
+
+        segments.push({
+          startT,
+          endT,
+          from: [fromX, prof.startY, fromZ],
+          to: [tgt.x, prof.endY, tgt.z],
+          arc: prof.arc,
+          shot: st.shot
+        });
+        steps.push({ t: idx === 0 ? 0.0 : startT, text: `[${idx + 1}구 · ${st.shot}] ${st.note}` });
+
+        // Move nearest defender on target side toward shuttle landing
+        const isTargetRed = tgt.x > 0;
+        const defIds = isTargetRed ? ['r1', 'r2'] : ['b1', 'b2'];
+        const d0 = Math.hypot(curPos[defIds[0]][0] - tgt.x, curPos[defIds[0]][1] - tgt.z);
+        const d1 = Math.hypot(curPos[defIds[1]][0] - tgt.x, curPos[defIds[1]][1] - tgt.z);
+        const mover = d0 <= d1 ? defIds[0] : defIds[1];
+        const moveX = tgt.x * 0.92;
+        const moveZ = tgt.z * 0.92;
+        curPos[mover] = [moveX, moveZ];
+        keyframes[mover].push([endT, moveX, moveZ]);
+
+        curT = endT;
+      });
+
+      const duration = +(curT + 0.65).toFixed(2);
+      Object.keys(keyframes).forEach(k => {
+        const last = keyframes[k][keyframes[k].length - 1];
+        if (last[0] < duration) keyframes[k].push([duration, last[1], last[2]]);
+      });
+
       const newTactic = {
         id: 'custom_' + Date.now(),
+        isCustom: true,
         type,
-        badge: type === 'attack' ? '나만의 공격' : '나만의 수비',
-        title,
+        badge: type === 'attack' ? '★ 나만의 공격' : '★ 나만의 수비',
+        title: `★ ${title}`,
         desc,
-        formation: base.formation,
+        formation: pattern === 'side_side' ? '사이드 바이 사이드 (좌·우 수비)' : '톱 앤 백 (전위 · 후위 공격)',
         question,
-        hint: '시뮬레이션을 0.5x 속도로 보며 전위·후위 또는 좌·우 위치 변화를 확인해 보세요!',
+        hint: '시뮬레이션을 0.5x 슬로모션으로 보며 전위·후위 로테이션과 셔틀콕 높이를 확인해 보세요!',
         tip: desc,
-        tags: ['나만의 작전', type === 'attack' ? '공격' : '수비'],
-        duration: base.duration,
-        steps: [
-          { t: 0.0, text: `[나만의 작전] ${title} — 시작 대형 준비` },
-          { t: base.duration * 0.45, text: desc },
-          { t: base.duration * 0.78, text: '파트너와 위치를 맞추며 마무리합니다!' }
-        ],
-        keyframes: JSON.parse(JSON.stringify(base.keyframes)),
-        segments: JSON.parse(JSON.stringify(base.segments))
+        tags: ['나만의 3D 작전', type === 'attack' ? '공격' : '수비', ...bdCustomSteps.slice(0, 2).map(s => s.shot)],
+        duration,
+        steps,
+        keyframes,
+        segments
       };
 
       TACTICS.unshift(newTactic);
+      persistCustomTactics();
       closeCustomModal();
       document.getElementById('custom-title').value = '';
       document.getElementById('custom-desc').value = '';
       document.getElementById('custom-question').value = '';
       filterTactics('all');
       selectTactic(newTactic.id);
-      showToast('나만의 배드민턴 복식 작전이 추가되었습니다!');
+      showToast('나만의 3D 배드민턴 작전이 저장되어 자동 재생됩니다!');
+    }
+
+    function deleteCustomTactic(id) {
+      const idx = TACTICS.findIndex(t => t.id === id && t.isCustom);
+      if (idx === -1) return;
+      TACTICS.splice(idx, 1);
+      persistCustomTactics();
+      renderTacticList();
+      if (currentTactic.id === id) selectTactic(TACTICS[0].id);
+      showToast('나만의 작전을 삭제했습니다.');
     }
 
     // Quiz (Interactive Stepper + Dynamic SVG Court Diagram)

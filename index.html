@@ -3,15 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>룡쌤의 플레이북 (Ryong's Playbook) · 초등 3D 학교스포츠클럽 전술 코치보드</title>
+  <title>룡쌤의 플레이북 (Ryong's Playbook) · 초등 3D 학교스포츠클럽 12종목 통합 포털</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      font-family: 'Inter', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
+      margin: 0;
     }
     .sport-card {
       transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
@@ -32,8 +36,11 @@
           <i data-lucide="trophy" class="w-5 h-5 text-white"></i>
         </div>
         <div>
-          <div class="text-sm sm:text-base font-extrabold tracking-tight leading-none">룡쌤의 플레이북</div>
-          <div class="text-[11px] text-slate-400 font-semibold mt-0.5">Ryong's Playbook · 초등 3D 체육 작전판</div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm sm:text-base font-extrabold tracking-tight leading-none">룡쌤의 플레이북</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">12종목 에디션</span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-semibold mt-0.5">Ryong's Playbook · 초등 3D 학교스포츠클럽 전술 코치보드</div>
         </div>
       </div>
 
@@ -46,39 +53,39 @@
   </header>
 
   <!-- Hero Section -->
-  <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white py-10 sm:py-14 px-4">
-    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+  <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 text-white py-10 sm:py-12 px-4">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
       <div class="lg:col-span-8 space-y-4">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          설치 없이 무료 · 태블릿 & 전자칠판 최적화
+          설치 없이 무료 · 태블릿 & 전자칠판 최적화 · GitHub Pages 바로 배포
         </div>
         <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
           아이들과 <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-emerald-300">생각하며 게임하는</span><br />
-          초등 3D 학교스포츠클럽 전술 코치보드
+          초등 3D 학교스포츠클럽 12종목 전술 보드
         </h1>
         <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
-          공의 높이·선수 동선·로테이션을 3D 시점으로 돌려 보고, 화면 위에 펜과 화살표로 직접 작전을 그려 보세요. 초등부 공식 규칙북과 생각하는 전술 퀴즈까지 한곳에 담았습니다.
+          피구·킨볼·배드민턴·9인제 배구·티볼·풋살·플로어볼·넷볼·5대5 정식 농구·플라잉디스크 얼티미트·8인제 축구·족구까지! 초등부 공식 규정에 맞춘 3D 전술 애니메이션, 나만의 3D 작전 자동 구현, 판서·워터마크 캡처, 퀴즈·규칙북을 한곳에 담았습니다.
         </p>
         <div class="flex flex-wrap gap-2 pt-1 text-xs font-bold">
           <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15">3D 5가지 시점 전환</span>
           <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15">0.5x 슬로모션 재생</span>
-          <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15">2D 판서 · PNG 캡처</span>
-          <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15">나만의 작전 추가</span>
+          <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15">2D 판서 · 워터마크 캡처</span>
+          <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15">나만의 3D 작전 자동 구현</span>
         </div>
       </div>
 
       <div class="lg:col-span-4 grid grid-cols-2 gap-3">
         <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center">
-          <div class="text-2xl sm:text-3xl font-black text-sky-300">5종목</div>
+          <div class="text-2xl sm:text-3xl font-black text-sky-300">12종목</div>
           <div class="text-xs text-slate-300 mt-1 font-semibold">초등 인기 스포츠클럽</div>
         </div>
         <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center">
-          <div class="text-2xl sm:text-3xl font-black text-emerald-300">90+</div>
+          <div class="text-2xl sm:text-3xl font-black text-emerald-300">230+</div>
           <div class="text-xs text-slate-300 mt-1 font-semibold">공격·수비 3D 전술</div>
         </div>
         <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center">
-          <div class="text-2xl sm:text-3xl font-black text-amber-300">40문항</div>
+          <div class="text-2xl sm:text-3xl font-black text-amber-300">96문항</div>
           <div class="text-xs text-slate-300 mt-1 font-semibold">생각하는 전술 퀴즈</div>
         </div>
         <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center">
@@ -91,15 +98,23 @@
 
   <!-- Main Sports Grid -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 sm:py-10 space-y-8">
-    <div class="flex flex-wrap items-end justify-between gap-3">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
       <div>
-        <h2 class="text-xl sm:text-2xl font-black text-slate-900">종목을 선택해 바로 시작하세요</h2>
-        <p class="text-xs sm:text-sm text-slate-500 mt-1">카드를 누르면 별도 로그인이나 앱 설치 없이 즉시 3D 작전판이 열립니다.</p>
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900">12개 종목을 선택해 바로 시작하세요</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">카드를 누르면 별도 로그인이나 앱 설치 없이 즉시 해당 종목의 3D 작전판이 열립니다.</p>
       </div>
-      <div class="flex items-center gap-1.5 bg-slate-200/70 p-1 rounded-xl text-xs font-bold">
-        <button type="button" data-cat="all" onclick="filterSports('all')" class="cat-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white">전체 (5)</button>
-        <button type="button" data-cat="indoor" onclick="filterSports('indoor')" class="cat-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-white">실내 (4)</button>
-        <button type="button" data-cat="outdoor" onclick="filterSports('outdoor')" class="cat-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-white">야외 (1)</button>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="searchInput" type="text" oninput="renderSports()" placeholder="종목·규정 검색 (예: 족구, 농구)" class="pl-9 pr-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 w-48 sm:w-56" />
+        </div>
+        <div class="flex items-center gap-1 bg-slate-200/70 p-1 rounded-xl text-xs font-bold flex-wrap">
+          <button type="button" data-cat="all" onclick="filterSports('all')" class="cat-btn px-2.5 py-1.5 rounded-lg bg-slate-900 text-white">전체 (12)</button>
+          <button type="button" data-cat="invasion" onclick="filterSports('invasion')" class="cat-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-white">침입·영역형 (6)</button>
+          <button type="button" data-cat="net" onclick="filterSports('net')" class="cat-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-white">네트형 (3)</button>
+          <button type="button" data-cat="field" onclick="filterSports('field')" class="cat-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-white">필드·표적형 (3)</button>
+        </div>
       </div>
     </div>
 
@@ -111,7 +126,7 @@
         <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
         </span>
-        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">체육 수업 & 스포츠클럽 활용 3단계</h3>
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">체육 수업 & 학교스포츠클럽 활용 3단계</h3>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
         <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
@@ -119,222 +134,243 @@
           <p class="text-slate-600 leading-relaxed">수업 전 전자칠판이나 태블릿에서 <strong>0.5x 슬로모션</strong>과 <strong>측면·탑뷰</strong> 시점으로 공의 높이와 이동 타이밍을 함께 봅니다.</p>
         </div>
         <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
-          <div class="text-emerald-600 font-black mb-1">STEP 2 · 생각 질문 & 직접 판서</div>
-          <p class="text-slate-600 leading-relaxed">하단의 <strong>'아이와 함께 생각해보기'</strong> 질문을 던지고, 학생들이 직접 펜·화살표로 다음 움직임을 그려 보게 합니다.</p>
+          <div class="text-emerald-600 font-black mb-1">STEP 2 · 모둠 토의 & 나만의 작전</div>
+          <p class="text-slate-600 leading-relaxed"><strong>아이와 함께 생각해보기</strong> 질문으로 모둠 작전을 세우고, <strong>+ 나만의 작전</strong>이나 <strong>2D 판서</strong>로 우리 반만의 3D 전술을 완성합니다.</p>
         </div>
         <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
-          <div class="text-amber-600 font-black mb-1">STEP 3 · 나만의 작전 & 실전 적용</div>
-          <p class="text-slate-600 leading-relaxed">모둠별로 <strong>'나만의 작전'</strong>을 만들어 화면을 PNG 캡처한 뒤, 코트에서 직접 적용하고 피드백을 나눕니다.</p>
+          <div class="text-amber-600 font-black mb-1">STEP 3 · 캡처 공유 & 규칙 복습</div>
+          <p class="text-slate-600 leading-relaxed"><strong>워터마크 PNG 캡처</strong>로 작전판을 학급 게시판에 공유하고, <strong>생각하는 퀴즈·규칙북</strong>으로 경기 전 핵심 규정을 정리합니다.</p>
         </div>
       </div>
     </section>
   </main>
 
   <!-- Footer -->
-  <footer class="w-full bg-slate-900 text-slate-300 border-t border-slate-800 px-4 py-4 text-xs">
-    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2 flex-wrap">
-        <span class="font-extrabold text-white">© 2027 룡쌤의 플레이북 (Ryong's Playbook)</span>
-        <span class="text-slate-500">·</span>
-        <span>초등 3D 학교스포츠클럽 전술 코치보드 시리즈 v1.0</span>
-      </div>
-      <div class="flex items-center gap-2.5 flex-wrap">
-        <span class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-200 font-semibold">CC BY-NC-SA 4.0 · 비영리 학교 수업 무료</span>
-        <button type="button" onclick="openLicenseModal()" class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-2">제작자 · 라이선스 안내</button>
-      </div>
-    </div>
+  <footer class="border-t border-slate-200 bg-white py-4 px-4 text-center text-xs text-slate-500">
+    <strong>룡쌤의 플레이북 (Ryong's Playbook)</strong> · 초등 3D 학교스포츠클럽 12종목 전술 코치보드 · CC BY-NC-SA 4.0 (교육·비영리 자유 활용)
   </footer>
 
-  <!-- Creator & License Modal -->
-  <div id="licenseModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeLicenseModal()">
-    <div class="bg-white text-slate-900 rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3.5">
-      <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+  <!-- Sport Spec Preview Modal -->
+  <div id="specModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+      <div id="specModalHeader" class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <span class="inline-block px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-extrabold tracking-wide mb-1">RYONG'S PLAYBOOK</span>
-          <h3 class="text-base font-extrabold text-slate-900">룡쌤의 플레이북 (Ryong's Playbook)</h3>
+          <span id="specBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white/15 text-emerald-300"></span>
+          <h3 id="specTitle" class="text-base sm:text-lg font-extrabold mt-1"></h3>
         </div>
-        <button type="button" onclick="closeLicenseModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="닫기">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <button type="button" onclick="closeSpecModal()" class="p-1.5 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-
-      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-        초등 체육 수업과 학교스포츠클럽 현장에서 학생들이 <strong>'생각하면서 게임하는 즐거움'</strong>을 익힐 수 있도록 기획·제작된 무료 3D 교육자료 시리즈입니다.
-      </p>
-
-      <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2 text-xs text-slate-700 leading-relaxed">
-        <div class="font-extrabold text-slate-900">이용 허락 조건 (CC BY-NC-SA 4.0)</div>
-        <ul class="list-disc pl-4 space-y-1">
-          <li><strong>자유로운 활용</strong>: 출처(<strong>룡쌤의 플레이북 · Ryong's Playbook</strong>)를 표기한 학교 수업, 학교스포츠클럽 지도, 비영리 교육 연구 활용은 무료로 가능합니다.</li>
-          <li><strong>금지 사항</strong>: 제작자 표기 및 캡처 워터마크 삭제, 무단 재배포, 상업적 이용(유료 강의·판매·출판 등)은 금지합니다.</li>
-        </ul>
+      <div class="p-5 space-y-3 text-sm text-slate-700">
+        <p id="specDesc" class="leading-relaxed"></p>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+          <div><strong>공식 초등 규정:</strong> <span id="specRule"></span></div>
+          <div><strong>포함 기능:</strong> <span id="specFeatures"></span></div>
+          <div><strong>연결 파일:</strong> <code id="specFile" class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 font-mono"></code></div>
+        </div>
       </div>
-
-      <div class="bg-sky-50/80 rounded-xl p-3 border border-sky-200 text-xs text-sky-950">
-        <div class="font-extrabold">문의 · 수업 나눔</div>
-        <div id="portalContactText" class="text-[11px] text-sky-800 mt-0.5">인스타그램 DM 또는 코드 하단 PORTAL_CONTACT_INFO에 계정을 연결해 두실 수 있습니다.</div>
-      </div>
-
-      <div class="flex justify-end pt-1">
-        <button type="button" onclick="closeLicenseModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">확인</button>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeSpecModal()" class="px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200">닫기</button>
+        <a id="specOpenLink" href="#" class="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold flex items-center gap-1.5">
+          <span>3D 작전판 열기</span><i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
       </div>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-xl border border-white/15"></div>
+  <!-- License / Creator Modal -->
+  <div id="licenseModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="award" class="w-5 h-5 text-emerald-400"></i>
+          <h3 class="text-base font-extrabold">룡쌤의 플레이북 · 제작자 및 라이선스</h3>
+        </div>
+        <button type="button" onclick="closeLicenseModal()" class="p-1 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-sm text-slate-700 leading-relaxed">
+        <p><strong>룡쌤의 플레이북 (Ryong's Playbook)</strong>은 초등학생들이 규칙을 쉽고 재미있게 익히고, 스스로 전술을 고민하며 즐기는 체육 수업을 만들기 위해 제작된 무료 3D 학교스포츠클럽 플랫폼입니다.</p>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+          <div><strong>수록 종목:</strong> 초등 학교스포츠클럽 인기 12종목 완비</div>
+          <div><strong>라이선스:</strong> CC BY-NC-SA 4.0 (출처 표기·비영리·동일조건 변경허락)</div>
+          <div><strong>문의:</strong> <span id="contactEmail" class="font-mono text-teal-700"></span></div>
+        </div>
+        <p class="text-xs text-slate-500">학교 수업, 스포츠클럽, 교사 연수 등 비영리 교육 목적이라면 누구나 자유롭게 링크 공유 및 배포하실 수 있습니다.</p>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button type="button" onclick="closeLicenseModal()" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">닫기</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    // 인스타그램 아이디나 전용 이메일을 아래 따옴표에 적으면 안내 팝업에 자동 표시됩니다. (예: 'Instagram @ryongs.playbook')
-    const PORTAL_CONTACT_INFO = '';
+    const RYONG_CONTACT_EMAIL = 'ryong.playbook@example.edu';
 
     const SPORTS = [
       {
-        id: 'dodgeball',
-        cat: 'indoor',
-        badge: '1탄 · 실내 인기',
-        title: '초등 3D 피구',
-        subtitle: '12대12 · 내야 9m×9m · 외야 연계',
-        desc: '초등 학교스포츠클럽 공식 피구 규칙을 반영해 패스 페이크, 외야 협공, V자 수비와 점프 회피 동작을 3D로 익힙니다.',
-        file: 'dodgeball_tactical_board.html',
-        gradient: 'from-sky-600 to-blue-700',
-        pillBg: 'bg-sky-100 text-sky-800',
-        icon: 'target',
-        tags: ['12대12', '내야·외야 연계', '생각 퀴즈 8']
+        num: '1탄', id: 'dodgeball', name: '초등 3D 피구', file: 'dodgeball_tactical_board.html',
+        cat: 'field', venue: '실내·외', players: '12인제', accent: 'from-rose-600 to-orange-500', badge: 'bg-rose-50 text-rose-700 border-rose-200',
+        rule: '대한피구연맹 초등부 · 18m×9m 코트 · 내야 11+외야 1 · 5초 룰',
+        desc: '실사 시점 패스·크로스 어택·외야 협공·점프 회피 등 초등 피구 핵심 공격·수비 전술과 나만의 3D 작전판.',
+        features: '3D 5시점 · 공격/수비 전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
       },
       {
-        id: 'kinball',
-        cat: 'indoor',
-        badge: '2탄 · 3팀 뉴스포츠',
-        title: '초등 3D 킨볼',
-        subtitle: '3팀 동시(12명) · 1.22m 대형 공',
-        desc: '핑크·그레이·블랙 3팀이 동시에 뛰는 킨볼의 옴니킨 콜, 리드팀 지목, 4명 접촉, 공 밑 통과 히트 등 공격 10·수비 10을 구현했습니다.',
-        file: 'kinball_3d_board.html',
-        gradient: 'from-pink-600 to-rose-600',
-        pillBg: 'bg-pink-100 text-pink-800',
-        icon: 'circle-dot',
-        tags: ['공격 10 · 수비 10', '옴니킨 콜', '18m×18m']
+        num: '2탄', id: 'kinball', name: '초등 3D 킨볼', file: 'kinball_3d_board.html',
+        cat: 'field', venue: '실내', players: '3팀 12인제', accent: 'from-pink-600 to-sky-600', badge: 'bg-pink-50 text-pink-700 border-pink-200',
+        rule: '한국킨볼협회 · 18~20m 정사각형 · 1.22m 대형공 · 옴니킨 콜 10초',
+        desc: '핑크·그레이·블랙 3팀이 동시에 펼치는 옴니킨 콜, 삼각 지지 히트, 사각형 리시브 대형과 협동 수비 전술.',
+        features: '3팀 12명 3D 구현 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
       },
       {
-        id: 'badminton',
-        cat: 'indoor',
-        badge: '3탄 · 로테이션 완성',
-        title: '초등 3D 배드민턴 복식',
-        subtitle: '2대2 복식 · 네트 1.55m · 21점제',
-        desc: '공격 톱앤백(전후)과 수비 사이드바이사이드(좌우) 전환, 드롭 후 전위 로테이션, 1.15m 서브 규정까지 20개 전술로 배웁니다.',
-        file: 'badminton_3d_board.html',
-        gradient: 'from-emerald-600 to-teal-600',
-        pillBg: 'bg-emerald-100 text-emerald-800',
-        icon: 'feather',
-        tags: ['공격 10 · 수비 10', '전후/좌우 점선', '상황도 퀴즈']
+        num: '3탄', id: 'badminton', name: '초등 3D 배드민턴 복식', file: 'badminton_3d_board.html',
+        cat: 'net', venue: '실내', players: '2대2 복식', accent: 'from-emerald-600 to-teal-500', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        rule: '대한배드민턴협회 · 13.4m×6.1m 복식코트 · 네트 1.55m · 21점 랠리',
+        desc: '톱앤백(공격)과 사이드바이사이드(수비) 복식 로테이션, 하이클리어·드롭·헤어핀·스매시 3D 셔틀콕 궤적.',
+        features: '3D 셔틀콕 궤적 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
       },
       {
-        id: 'volleyball',
-        cat: 'indoor',
-        badge: '4탄 · 초등 9인제',
-        title: '초등 3D 9인제 배구',
-        subtitle: '9대9 · 네트 1.90m · 4회 네트 보너스',
-        desc: '초등 9인제 배구 교본·지도서를 바탕으로 서브 리시브 대형, 2단 토스, 페인트·오픈 공격 등 공격 10·수비 10 전술을 담았습니다.',
-        file: 'volleyball_3d_board.html',
-        gradient: 'from-indigo-600 to-violet-600',
-        pillBg: 'bg-indigo-100 text-indigo-800',
-        icon: 'volleyball',
-        tags: ['공격 10 · 수비 10', '9인제 특화', '네트 1.90m']
+        num: '4탄', id: 'volleyball', name: '초등 3D 9인제 배구', file: 'volleyball_3d_board.html',
+        cat: 'net', venue: '실내', players: '9대9', accent: 'from-blue-600 to-indigo-600', badge: 'bg-blue-50 text-blue-700 border-blue-200',
+        rule: '학교스포츠클럽 초등부 9인제 · 16m×8m · 네트 190cm · 4호공',
+        desc: '전위·중위·후위 3열 9인제 포메이션, 3단 연결·오픈 공격·속공·서브 리시브 커버를 한눈에 익히는 3D 보드.',
+        features: '9대9 3D 코트 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
       },
       {
-        id: 'teeball',
-        cat: 'outdoor',
-        badge: '5탄 · 야외 구장',
-        title: '초등 3D 티볼',
-        subtitle: '10대10 · 1루 더블베이스 · 전원타격제',
-        desc: '배팅티 타격, 1루 안전 더블베이스, 외야 중계 플레이, 번트·진루타 수비 등 야외 다이아몬드 구장의 20개 전술을 3D로 시뮬레이션합니다.',
-        file: 'teeball_3d_board.html',
-        gradient: 'from-amber-600 to-orange-600',
-        pillBg: 'bg-amber-100 text-amber-800',
-        icon: 'flag',
-        tags: ['공격 10 · 수비 10', '더블베이스', '전원타격제']
+        num: '5탄', id: 'teeball', name: '초등 3D 티볼', file: 'teeball_3d_board.html',
+        cat: 'field', venue: '야외', players: '10인제', accent: 'from-amber-600 to-emerald-600', badge: 'bg-amber-50 text-amber-700 border-amber-200',
+        rule: '한국티볼연맹 · 누간 18m · 배팅티 타격 · 전원 타격제 · 10명 수비',
+        desc: '배팅티 타격 방향별 주루 판단, 내·외야 중계 플레이, 태그업·더블플레이 등 초등 티볼 필수 상황 전술.',
+        features: '3D 다이아몬드 구장 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
+      },
+      {
+        num: '6탄', id: 'futsal', name: '초등 3D 풋살', file: 'futsal_3d_board.html',
+        cat: 'invasion', venue: '실내·외', players: '5대5', accent: 'from-cyan-600 to-blue-700', badge: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+        rule: '한국풋살연맹 초등부 · 30m×16m · 골대 3×2m · 3호 저탄성공 · 4초 룰',
+        desc: '다이아몬드(1-2-1) & 박스(2-2) 포메이션, 피보 연계·킥인 세트피스·전방 압박과 나만의 3D 풋살 작전.',
+        features: '5대5 3D 풋살장 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
+      },
+      {
+        num: '7탄', id: 'floorball', name: '초등 3D 플로어볼', file: 'floorball_3d_board.html',
+        cat: 'invasion', venue: '실내', players: '6대6', accent: 'from-violet-600 to-indigo-600', badge: 'bg-violet-50 text-violet-700 border-violet-200',
+        rule: '대한플로어볼협회 · 30m×16m 링크(링크보드) · 골대 뒤 공간 활용',
+        desc: '링크보드 벽패스·골대 뒤(그레츠키 존) 연계·2-1-2 공격 & 박스 수비, 하이 스틱·골키퍼 존 규정 마스터.',
+        features: '3D 링크보드 구장 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
+      },
+      {
+        num: '8탄', id: 'netball', name: '초등 3D 넷볼', file: 'netball_3d_board.html',
+        cat: 'invasion', venue: '실내', players: '7대7', accent: 'from-fuchsia-600 to-rose-600', badge: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200',
+        rule: '대한넷볼협회 · 30.5m×15.25m 3등분 코트 · 7포지션 구역 제한 · 3초 룰',
+        desc: 'GS·GA·WA·C·WD·GD·GK 7개 포지션의 활동 구역 시각화, 센터 패스 세트플레이, 풋워크·3피트(90cm) 수비.',
+        features: '7포지션 구역 3D · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
+      },
+      {
+        num: '9탄', id: 'basketball', name: '초등 3D 정식 농구 (5대5)', file: 'basketball_3d_board.html',
+        cat: 'invasion', venue: '실내', players: '5대5', accent: 'from-orange-600 to-amber-600', badge: 'bg-orange-50 text-orange-700 border-orange-200',
+        rule: '대한민국농구협회 초등부 · 28m×15m · 305cm 링 · 5호공 · 7분 4쿼터',
+        desc: '픽앤롤·기브앤고·패스트브레이크·2-3 지역방어·풀코트 프레스 등 정식 5대5 초등 농구 전술 완벽 구현.',
+        features: '3D 농구 코트 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
+      },
+      {
+        num: '10탄', id: 'ultimate', name: '초등 3D 플라잉디스크 (얼티미트)', file: 'ultimate_3d_board.html',
+        cat: 'invasion', venue: '야외', players: '7대7', accent: 'from-sky-600 to-teal-600', badge: 'bg-sky-50 text-sky-700 border-sky-200',
+        rule: '학교스포츠클럽 얼티미트 · 75m×37m · 엔드존 12.5m · 175g 디스크 · 스톨 10초',
+        desc: '버티컬·호리즌탈 스택, 덤프앤스윙, 컵 존 디펜스, 브릭 마크와 스포츠맨십(SOTG)을 담은 3D 얼티미트 보드.',
+        features: '3D 디스크 비행 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
+      },
+      {
+        num: '11탄', id: 'soccer8', name: '초등 3D 8인제 축구', file: 'soccer8_3d_board.html',
+        cat: 'invasion', venue: '야외', players: '8대8', accent: 'from-green-600 to-emerald-700', badge: 'bg-green-50 text-green-700 border-green-200',
+        rule: '대한축구협회(KFA) 초등 8인제 · 64m×48m · 골대 5.7×2.15m · 4호공 · 오프사이드',
+        desc: '3-3-1 후방 빌드업(GK 골킥)·측면 오버래핑·오프사이드 라인 깨기·측면 압박 트랩까지 KFA 초등 8인제 완결판.',
+        features: '8대8 3D 천연잔디 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
+      },
+      {
+        num: '12탄', id: 'jokgu', name: '초등 3D 족구', file: 'jokgu_3d_board.html',
+        cat: 'net', venue: '실내·외', players: '4대4', accent: 'from-teal-600 to-emerald-600', badge: 'bg-teal-50 text-teal-700 border-teal-200',
+        rule: '대한민국족구협회(KJA) 초등부 · 13m×5.5m · 네트 90cm · 3바운드 3터치 · 15점제',
+        desc: 'A속공 안축 찍기·발등 드라이브·연타 드롭 페인트·이마 헤딩·자유지역 추격 세이브 등 초등 족구 20전술.',
+        features: '4대4 3D 족구장 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
       }
     ];
 
-    let currentCat = 'all';
+    let activeCat = 'all';
+
+    function filterSports(cat) {
+      activeCat = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const active = btn.dataset.cat === cat;
+        btn.className = active
+          ? 'cat-btn px-2.5 py-1.5 rounded-lg bg-slate-900 text-white'
+          : 'cat-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-white';
+      });
+      renderSports();
+    }
 
     function renderSports() {
-      const grid = document.getElementById('sportsGrid');
-      const items = SPORTS.filter(s => currentCat === 'all' || s.cat === currentCat);
-      grid.innerHTML = items.map(s => `
-        <article class="sport-card bg-white rounded-3xl border border-slate-200 overflow-hidden flex flex-col justify-between shadow-sm">
-          <div>
-            <div class="bg-gradient-to-r ${s.gradient} p-5 text-white relative overflow-hidden">
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur text-[11px] font-extrabold border border-white/25">${s.badge}</span>
-                <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
-                  <i data-lucide="${s.icon}" class="w-5 h-5 text-white"></i>
-                </span>
-              </div>
-              <h3 class="text-xl font-black tracking-tight">${s.title}</h3>
-              <p class="text-xs text-white/85 font-semibold mt-0.5">${s.subtitle}</p>
-            </div>
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const filtered = SPORTS.filter(s => {
+        if (activeCat !== 'all' && s.cat !== activeCat) return false;
+        if (q && !(s.name + ' ' + s.rule + ' ' + s.desc + ' ' + s.num).toLowerCase().includes(q)) return false;
+        return true;
+      });
 
+      const grid = document.getElementById('sportsGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300 text-sm font-bold text-slate-500">검색 조건에 맞는 종목이 없습니다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(s => `
+        <article class="sport-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="h-2 bg-gradient-to-r ${s.accent}"></div>
             <div class="p-5 space-y-3">
-              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${s.desc}</p>
-              <div class="flex flex-wrap gap-1.5">
-                ${s.tags.map(t => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${s.pillBg}">#${t}</span>`).join('')}
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${s.badge}">${s.num} · ${s.players}</span>
+                <span class="text-[11px] font-bold text-slate-400">${s.venue}</span>
               </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">${s.name}</h3>
+                <p class="text-[11px] font-bold text-teal-700 mt-1">${s.rule}</p>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">${s.desc}</p>
             </div>
           </div>
 
-          <div class="px-5 pb-5">
-            <button type="button" onclick="openSport('${s.file}', '${s.title}')" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition">
-              3D 작전판 열기 <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button type="button" onclick="openSpecModal('${s.id}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition">
+              규정 요약
             </button>
+            <a href="./${s.file}" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-teal-600 text-white text-xs font-extrabold flex items-center gap-1.5 transition shadow-sm">
+              <span>3D 보드 실행</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </a>
           </div>
         </article>
       `).join('');
       lucide.createIcons();
     }
 
-    function filterSports(cat) {
-      currentCat = cat;
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        const active = btn.dataset.cat === cat;
-        btn.className = active
-          ? 'cat-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white'
-          : 'cat-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-white';
-      });
-      renderSports();
-    }
-
-    function openSport(file, title) {
-      const proto = window.location.protocol;
-      if (proto === 'http:' || proto === 'https:' || proto === 'file:') {
-        window.location.href = './' + file;
-      } else {
-        showToast(`GitHub Pages에 함께 올리면 [${title}] (${file}) 화면으로 바로 이동합니다!`);
-      }
-    }
-
-    function openLicenseModal() {
-      const modal = document.getElementById('licenseModal');
-      if (PORTAL_CONTACT_INFO) {
-        document.getElementById('portalContactText').textContent = PORTAL_CONTACT_INFO;
-      }
-      modal.classList.remove('hidden');
+    function openSpecModal(id) {
+      const s = SPORTS.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('specBadge').textContent = `${s.num} · ${s.players} · ${s.venue}`;
+      document.getElementById('specTitle').textContent = s.name;
+      document.getElementById('specDesc').textContent = s.desc;
+      document.getElementById('specRule').textContent = s.rule;
+      document.getElementById('specFeatures').textContent = s.features;
+      document.getElementById('specFile').textContent = s.file;
+      document.getElementById('specOpenLink').href = './' + s.file;
+      document.getElementById('specModal').classList.remove('hidden');
       lucide.createIcons();
     }
-    function closeLicenseModal() {
-      document.getElementById('licenseModal').classList.add('hidden');
-    }
+    function closeSpecModal() { document.getElementById('specModal').classList.add('hidden'); }
+    function openLicenseModal() { document.getElementById('licenseModal').classList.remove('hidden'); }
+    function closeLicenseModal() { document.getElementById('licenseModal').classList.add('hidden'); }
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 3000);
-    }
-
-    window.addEventListener('load', () => {
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('contactEmail').textContent = RYONG_CONTACT_EMAIL;
       renderSports();
+      lucide.createIcons();
     });
   </script>
 </body>
