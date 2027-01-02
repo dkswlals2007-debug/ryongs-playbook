@@ -105,23 +105,6 @@
   <!-- TAB 1: 3D INTERACTIVE GYMNASIUM TACTICAL BOARD                        -->
   <!-- ===================================================================== -->
   <section id="tab-board" class="flex-1 flex flex-col">
-    <!-- Tactic Selector Strip + Custom Tactic Creator Button -->
-    <div class="px-3 py-2 bg-slate-900/90 border-b border-slate-800">
-      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] font-bold text-sky-400 mr-1 flex items-center gap-1">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-            전술:
-          </span>
-          <div id="tacticButtons" class="flex flex-wrap items-center gap-1.5"></div>
-        </div>
-        <button id="openAddTacticBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition shrink-0">
-          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-          <span>나만의 작전 추가</span>
-        </button>
-      </div>
-    </div>
-
     <!-- Camera Presets & 3D Pen Drawing Toolbar -->
     <div class="px-3 py-2 bg-slate-900/60 border-b border-slate-800">
       <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
@@ -179,126 +162,176 @@
       </div>
     </div>
 
-    <!-- Main 3D Court Viewport -->
-    <main class="flex-1 flex flex-col items-center justify-center px-2 sm:px-4 py-2.5 gap-2">
-      <!-- Live 3D Telemetry HUD: Thrower, Ball Height, Pass Count, 5-Second Rule -->
-      <div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-2 items-center">
-        <!-- Coach Callout -->
-        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 flex items-center gap-2.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0 animate-pulse"></span>
-          <div class="min-w-0">
-            <div id="tacticPhaseTitle" class="text-xs font-bold text-sky-300 truncate">[공격] 3패스 내외야 교차 공격</div>
-            <div id="tacticCoachNote" class="text-xs text-slate-200 truncate">청팀 내야 #9 공 소유!</div>
-          </div>
-        </div>
-
-        <!-- 3D Ball Height & Thrower Telemetry -->
-        <div class="lg:col-span-7 flex flex-wrap items-center justify-between lg:justify-end gap-1.5 text-xs">
-          <!-- Thrower Badge -->
-          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
-            <span class="text-slate-400">투구자</span>
-            <span id="throwerBadge" class="font-extrabold text-sky-300">청팀 내야 #9</span>
-          </div>
-
-          <!-- Real-Time Ball Height (meters) -->
-          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
-            <span class="text-slate-400">공 높이</span>
-            <span id="ballHeightVal" class="font-mono font-extrabold text-amber-300">1.0m</span>
-            <span id="ballHeightTag" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">안전 높이</span>
-          </div>
-
-          <!-- Pass Counter -->
-          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
-            <span class="text-slate-400">패스</span>
-            <span id="passCountVal" class="font-extrabold text-sky-400">0 / 3</span>
-            <span id="passWarnTag" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">공격필수!</span>
-          </div>
-
-          <!-- 5-Second Rule -->
-          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
-            <span class="text-slate-400">5초</span>
-            <div class="w-12 h-2 bg-slate-800 rounded-full overflow-hidden">
-              <div id="fiveSecBar" class="h-full bg-emerald-400 transition-all duration-75" style="width: 20%;"></div>
+    <!-- Main 3D Court Viewport + Right-Side Tactical Library (Kinball Parity) -->
+    <main class="flex-1 px-2 sm:px-4 py-3">
+      <div class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+        <!-- 좌측 8컬럼: 3D 코트 + 실시간 텔레메트리 + 재생 컨트롤 + 생각/코치 포인트 -->
+        <div class="lg:col-span-8 flex flex-col gap-2.5">
+          <!-- Live 3D Telemetry HUD: Thrower, Ball Height, Pass Count, 5-Second Rule -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-2 items-center">
+            <!-- Coach Callout -->
+            <div class="xl:col-span-5 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0 animate-pulse"></span>
+              <div class="min-w-0">
+                <div id="tacticPhaseTitle" class="text-xs font-bold text-sky-300 truncate">[공격] 3패스 내외야 교차 공격</div>
+                <div id="tacticCoachNote" class="text-xs text-slate-200 truncate">청팀 내야 #9 공 소유!</div>
+              </div>
             </div>
-            <span id="fiveSecLabel" class="font-mono font-bold text-slate-200 w-7 text-right">0.8s</span>
+
+            <!-- 3D Ball Height & Thrower Telemetry -->
+            <div class="xl:col-span-7 flex flex-wrap items-center justify-between xl:justify-end gap-1.5 text-xs">
+              <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
+                <span class="text-slate-400">투구자</span>
+                <span id="throwerBadge" class="font-extrabold text-sky-300">청팀 내야 #9</span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
+                <span class="text-slate-400">공 높이</span>
+                <span id="ballHeightVal" class="font-mono font-extrabold text-amber-300">1.0m</span>
+                <span id="ballHeightTag" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">안전 높이</span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
+                <span class="text-slate-400">패스</span>
+                <span id="passCountVal" class="font-extrabold text-sky-400">0 / 3</span>
+                <span id="passWarnTag" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">공격필수!</span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
+                <span class="text-slate-400">5초</span>
+                <div class="w-10 h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="fiveSecBar" class="h-full bg-emerald-400 transition-all duration-75" style="width: 20%;"></div>
+                </div>
+                <span id="fiveSecLabel" class="font-mono font-bold text-slate-200 w-7 text-right">0.8s</span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 font-bold">
+                <span class="text-blue-400">청 <span id="blueInCount" class="text-white">11</span></span>
+                <span class="text-slate-600">:</span>
+                <span class="text-red-400">홍 <span id="redInCount" class="text-white">11</span></span>
+              </div>
+            </div>
           </div>
 
-          <!-- Score -->
-          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 font-bold">
-            <span class="text-blue-400">청 <span id="blueInCount" class="text-white">11</span></span>
-            <span class="text-slate-600">:</span>
-            <span class="text-red-400">홍 <span id="redInCount" class="text-white">11</span></span>
+          <!-- 3D WebGL Gymnasium Container + Transparent 2D Pen Drawing Overlay -->
+          <div id="stageWrapper" class="w-full h-[48vh] min-h-[340px] max-h-[540px] bg-slate-900 rounded-2xl border-2 border-slate-700/80 shadow-2xl overflow-hidden relative">
+            <div id="viewport3D" class="w-full h-full"></div>
+            <canvas id="drawOverlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+            <!-- Floating Camera Zoom Controls -->
+            <div class="absolute bottom-3 right-3 flex items-center gap-1 bg-slate-950/80 backdrop-blur border border-slate-700/80 rounded-xl p-1 z-20">
+              <button id="zoomInBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-800 flex items-center justify-center text-slate-200 transition" title="확대">
+                <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+              </button>
+              <button id="zoomOutBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-800 flex items-center justify-center text-slate-200 transition" title="축소">
+                <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
+              </button>
+              <button id="resetCamBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-800 flex items-center justify-center text-slate-200 transition" title="카메라 초기화">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <!-- On-Screen Hint Pill -->
+            <div id="stageHint" class="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/75 border border-slate-700/80 text-[11px] text-slate-200 z-20">
+              드래그로 3D 각도 회전 · 휠/버튼으로 확대 (내야 9m×9m 실측 비율)
+            </div>
+          </div>
+
+          <!-- Playback Controls Bar -->
+          <div class="px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-xl flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <button id="restartBtn" type="button" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="처음으로">
+                <i data-lucide="skip-back" class="w-4 h-4"></i>
+              </button>
+              <button id="playPauseBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow transition" title="재생 / 일시정지 (Space)">
+                <i id="playIcon" data-lucide="play" class="w-4 h-4"></i>
+                <span id="playBtnText">3D 전술 재생</span>
+              </button>
+              <select id="speedSelect" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold rounded-lg px-2 py-2 focus:outline-none focus:border-sky-400" title="재생 속도">
+                <option value="0.5">천천히 (0.5x)</option>
+                <option value="1" selected>보통 (1.0x)</option>
+                <option value="1.5">빠르게 (1.5x)</option>
+              </select>
+            </div>
+            <div class="flex-1 flex items-center gap-2.5 min-w-[180px]">
+              <span id="currentTimeLabel" class="text-xs font-mono text-sky-300 w-10 text-right shrink-0">0.0s</span>
+              <input id="timelineSlider" type="range" min="0" max="10" step="0.05" value="0" class="timeline-slider flex-1" />
+              <span id="durationLabel" class="text-xs font-mono text-slate-400 w-10 shrink-0">10.0s</span>
+            </div>
+          </div>
+
+          <!-- Thinking Prompt + Coach Key Point (2-column cards like Kinball) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="bg-amber-950/35 border border-amber-500/30 rounded-xl p-3.5 flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-1.5 text-amber-300 font-extrabold text-xs">
+                    <i data-lucide="lightbulb" class="w-4 h-4 text-amber-400"></i>
+                    <span>아이와 함께 생각해보기</span>
+                  </div>
+                  <button id="goQuizFromBoardBtn" type="button" class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[11px] font-bold transition">
+                    <span>퀴즈 확인</span>
+                    <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                  </button>
+                </div>
+                <p id="thinkPromptText" class="text-xs text-slate-200 leading-relaxed"></p>
+              </div>
+            </div>
+            <div class="bg-sky-950/35 border border-sky-500/30 rounded-xl p-3.5">
+              <div class="flex items-center gap-1.5 text-sky-300 font-extrabold text-xs mb-1.5">
+                <i data-lucide="sparkles" class="w-4 h-4 text-sky-400"></i>
+                <span>코치 핵심 포인트 (초등 피구)</span>
+              </div>
+              <p id="tacticCoachPoint" class="text-xs text-slate-200 leading-relaxed"></p>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- 3D WebGL Gymnasium Container + Transparent 2D Pen Drawing Overlay -->
-      <div id="stageWrapper" class="w-full max-w-6xl h-[46vh] min-h-[310px] max-h-[540px] bg-slate-900 rounded-2xl border-2 border-slate-700/80 shadow-2xl overflow-hidden relative">
-        <div id="viewport3D" class="w-full h-full"></div>
-        <canvas id="drawOverlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+        <!-- 우측 4컬럼: 초등 피구 전술 라이브러리 (공격 10 · 수비 10 + 나만의 작전) -->
+        <aside class="lg:col-span-4 flex flex-col gap-3">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-xl">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-sm font-extrabold text-white">초등 피구 전술 라이브러리</h2>
+                <p class="text-[11px] text-slate-400">공격 10 · 수비 10 상황을 3D로 익혀보세요</p>
+              </div>
+              <button id="openAddTacticBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition shrink-0">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>나만의 작전</span>
+              </button>
+            </div>
 
-        <!-- Floating Camera Zoom Controls (Bottom Right inside 3D stage) -->
-        <div class="absolute bottom-3 right-3 flex items-center gap-1 bg-slate-950/80 backdrop-blur border border-slate-700/80 rounded-xl p-1 z-20">
-          <button id="zoomInBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-800 flex items-center justify-center text-slate-200 transition" title="확대">
-            <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
-          </button>
-          <button id="zoomOutBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-800 flex items-center justify-center text-slate-200 transition" title="축소">
-            <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
-          </button>
-          <button id="resetCamBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-800 flex items-center justify-center text-slate-200 transition" title="카메라 초기화">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
+            <!-- 필터 버튼 -->
+            <div class="flex items-center gap-1.5 mb-3">
+              <button type="button" data-tfilter="all" class="tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition">전체 (20)</button>
+              <button type="button" data-tfilter="attack" class="tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">공격 (10)</button>
+              <button type="button" data-tfilter="defense" class="tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">수비 (10)</button>
+            </div>
 
-        <!-- On-Screen Hint Pill -->
-        <div id="stageHint" class="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/75 border border-slate-700/80 text-[11px] text-slate-200 z-20">
-          드래그로 3D 각도 회전 · 휠/버튼으로 확대 (내야 9m×9m 실측 비율)
-        </div>
-      </div>
-
-      <!-- Thinking Prompt Bar -->
-      <div class="w-full max-w-6xl bg-sky-950/40 border border-sky-500/30 rounded-xl px-3.5 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div class="flex items-start gap-2">
-          <div class="mt-0.5 text-amber-400 shrink-0">
-            <i data-lucide="lightbulb" class="w-4 h-4"></i>
+            <!-- 전술 카드 리스트 -->
+            <div id="tacticButtons" class="space-y-2 max-h-[470px] overflow-y-auto pr-1"></div>
           </div>
-          <div>
-            <span class="text-xs font-bold text-amber-300">함께 생각해 봐요!</span>
-            <p id="thinkPromptText" class="text-xs text-slate-200 mt-0.5"></p>
+
+          <!-- 초등 12인제 구역·규칙 요약 카드 -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+            <h3 class="text-xs font-extrabold text-slate-200 mb-2 flex items-center gap-1.5">
+              <i data-lucide="users" class="w-4 h-4 text-sky-400"></i>
+              <span>초등 피구 12인제 핵심 구조 (내야 11 · 외야 1)</span>
+            </h3>
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+              <div class="bg-blue-950/50 border border-blue-500/30 rounded-xl p-2">
+                <div class="font-extrabold text-blue-300 mb-0.5">청팀 내·외야</div>
+                <div class="text-slate-300">내야 11명<br/>외야 #12 협공</div>
+              </div>
+              <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-2">
+                <div class="font-extrabold text-amber-300 mb-0.5">핵심 3규칙</div>
+                <div class="text-slate-300">최대 3패스<br/>5초 · 헤드어택</div>
+              </div>
+              <div class="bg-rose-950/50 border border-rose-500/30 rounded-xl p-2">
+                <div class="font-extrabold text-rose-300 mb-0.5">홍팀 내·외야</div>
+                <div class="text-slate-300">내야 11명<br/>외야 #12 복귀</div>
+              </div>
+            </div>
           </div>
-        </div>
-        <button id="goQuizFromBoardBtn" type="button" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition">
-          <span>퀴즈로 확인</span>
-          <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-        </button>
+        </aside>
       </div>
     </main>
-
-    <!-- Bottom Playback Dock -->
-    <footer class="px-3 py-2 bg-slate-900 border-t border-slate-800 shrink-0">
-      <div class="max-w-6xl mx-auto flex flex-wrap items-center gap-3">
-        <div class="flex items-center gap-1.5">
-          <button id="restartBtn" type="button" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="처음으로">
-            <i data-lucide="skip-back" class="w-4 h-4"></i>
-          </button>
-          <button id="playPauseBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow transition" title="재생 / 일시정지 (Space)">
-            <i id="playIcon" data-lucide="play" class="w-4 h-4"></i>
-            <span id="playBtnText">3D 전술 재생</span>
-          </button>
-          <select id="speedSelect" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold rounded-lg px-2 py-2 focus:outline-none focus:border-sky-400" title="재생 속도">
-            <option value="0.5">천천히 (0.5x)</option>
-            <option value="1" selected>보통 (1.0x)</option>
-            <option value="1.5">빠르게 (1.5x)</option>
-          </select>
-        </div>
-
-        <div class="flex-1 flex items-center gap-2.5 min-w-[200px]">
-          <span id="currentTimeLabel" class="text-xs font-mono text-sky-300 w-10 text-right shrink-0">0.0s</span>
-          <input id="timelineSlider" type="range" min="0" max="10" step="0.05" value="0" class="timeline-slider flex-1" />
-          <span id="durationLabel" class="text-xs font-mono text-slate-400 w-10 shrink-0">10.0s</span>
-        </div>
-      </div>
-    </footer>
   </section>
 
   <!-- ===================================================================== -->
@@ -544,10 +577,14 @@
       //    throwerId (player currently holding/throwing), passCount, holdSec
       // ===================================================================
       const BUILTIN_TACTICS = [
+        // ==================== 공격 전술 10종 ====================
         {
           id: 'three_pass',
           badge: '공격',
-          name: '3패스 내외야 교차 공격',
+          category: '교본 · 기본 연계',
+          name: '공격 1. 3패스 내외야 교차 공격',
+          summary: '내야와 외야를 오가는 3번의 빠른 패스로 상대 시선을 흔든 뒤, 4번째에 허벅지 높이 직선구로 마무리합니다.',
+          coaching: '패스는 상대 머리 위로 안전하게(2.4m), 4번째 공격은 헤드어택을 피해 허벅지 높이(0.65m)로 던지는 것이 정석입니다.',
           duration: 10.0,
           thinkPrompt: '공의 높이를 보세요! 패스할 때는 상대 머리를 넘기는 높은 포물선(2.4m), 마지막 4번째 공격 때는 헤드어택을 피한 허벅지 높이(0.65m)로 던지는 이유가 무엇일까요?',
           keyframes: [
@@ -607,7 +644,10 @@
         {
           id: 'corner_angle',
           badge: '공격',
-          name: '외야 코너 각도 압박',
+          category: '교본 · 각도 공략',
+          name: '공격 2. 외야 코너 각도 압박',
+          summary: '외야수가 구석 코너로 이동해 대각선 투구 각도를 만들면 상대 수비수들이 일직선으로 겹쳐 더블 아웃 찬스가 열립니다.',
+          coaching: '외야에서 정면만 고집하지 말고 5초 안에 코너로 이동해 대각선 사선을 만들어 보세요.',
           duration: 8.5,
           thinkPrompt: '"투구자 시점" 버튼을 눌러 외야 #12의 눈높이로 보세요! 코너로 이동하면 왜 홍팀 #8과 #9가 일직선으로 겹쳐 보일까요?',
           keyframes: [
@@ -650,7 +690,10 @@
         {
           id: 'low_cluster',
           badge: '공격',
-          name: '밀집 구간 · 하체 공략',
+          category: '교본 · 코스 공략',
+          name: '공격 3. 밀집 구간 · 하체 공략',
+          summary: '수비수가 좁게 뭉친 구간을 포착해 센터라인 반 발 앞까지 전진한 뒤 무릎~허벅지 높이로 낮고 빠르게 던집니다.',
+          coaching: '얼굴 높이(1.4m 이상)는 헤드어택 파울 위험이 높습니다. 무릎~허벅지 높이(0.55m)가 잡기 가장 어렵고 안전합니다.',
           duration: 8.0,
           thinkPrompt: '공 높이 표시를 확인해 보세요! 얼굴 높이(1.45m)로 던지면 헤드어택 파울이지만, 0.6m 허벅지 높이로 던지면 어떤 장점이 있을까요?',
           keyframes: [
@@ -690,9 +733,293 @@
           ]
         },
         {
+          id: 'fast_counter',
+          badge: '공격',
+          category: '교본 · 전환 속공',
+          name: '공격 4. 노바운드 캐치 즉시 속공',
+          summary: '상대의 강한 공을 노바운드로 잡아낸 즉시, 상대 투구자가 뒤로 물러나기 전 2초 안에 맞받아치는 반격 속공입니다.',
+          coaching: '공을 잡은 뒤 머뭇거리면 상대가 U자 대형으로 물러납니다. 캐치 → 2보 전진 → 즉시 낮은 직선 반격이 핵심입니다.',
+          duration: 7.5,
+          thinkPrompt: '공을 잡자마자 바로 던지면 왜 홍팀 #1이 미처 뒤로 피하지 못할까요?',
+          keyframes: [
+            {
+              t: 0.0, passCount: 0, holdSec: 1.0, throwerId: 'B1', arcPeak: 0,
+              note: '홍팀 #1이 센터라인 가까이 전진해 강슛! 청팀 #6이 가슴 높이로 안정 포구 준비',
+              ball: { x: 0.8, y: 1.05, z: -0.8 },
+              players: cloneRoster({ B1: { x: 0.9, z: -0.8 }, A6: { x: -4.8, z: -0.4 } })
+            },
+            {
+              t: 2.2, passCount: 0, holdSec: 0.4, throwerId: 'A6', arcPeak: 0.18,
+              note: '청팀 #6 노바운드 캐치 성공! 공격권 즉시 전환 — 홍팀 #1이 아직 전방에 남아 있음!',
+              ball: { x: -4.6, y: 1.0, z: -0.4 },
+              players: cloneRoster({ B1: { x: 1.1, z: -0.8 }, A6: { x: -4.8, z: -0.4 } })
+            },
+            {
+              t: 4.5, passCount: 0, holdSec: 1.6, throwerId: 'A6', arcPeak: 0,
+              note: '청팀 #6이 지체 없이 센터라인 앞(-1.0m)까지 2보 전진! 상대가 뒤로 뛰기 시작',
+              ball: { x: -0.9, y: 1.05, z: -0.5 },
+              players: cloneRoster({ B1: { x: 2.6, z: -0.8 }, A6: { x: -1.1, z: -0.5 } })
+            },
+            {
+              t: 6.2, passCount: 0, holdSec: 2.1, throwerId: 'A6', arcPeak: 0.12,
+              note: '즉시 속공 강슛(0.6m)! 뒤로 돌아서던 홍팀 #1의 다리 적중 아웃!',
+              ball: { x: 3.1, y: 0.6, z: -0.8 },
+              players: cloneRoster({ B1: { x: 3.1, z: -0.8, role: 'out_hit' }, A6: { x: -1.0, z: -0.5 } })
+            },
+            {
+              t: 7.5, passCount: 0, holdSec: 0.3, throwerId: 'A6', arcPeak: 0,
+              note: '공수 전환 직후 2초는 상대 수비 대형이 가장 무너진 최고의 공격 타이밍입니다!',
+              ball: { x: 3.6, y: 0.22, z: -1.2 },
+              players: cloneRoster({ B1: { x: 3.1, z: -0.8, role: 'out_hit' }, A6: { x: -1.6, z: -0.5 } })
+            }
+          ]
+        },
+        {
+          id: 'fake_pass_shot',
+          badge: '공격',
+          category: '교본 · 페이크',
+          name: '공격 5. 외야 패스 페이크 직구',
+          summary: '외야 #12에게 패스할 것처럼 시선과 몸을 틀어 수비수들을 앞으로 끌어낸 뒤, 멈춘 정면 수비수를 향해 기습 직구를 꽂습니다.',
+          coaching: '눈빛과 어깨 방향만 외야로 살짝 속여도 상대 수비수들이 앞쪽으로 한 걸음 딸려 나오며 반응이 늦어집니다.',
+          duration: 8.0,
+          thinkPrompt: '청팀 #9가 외야를 보며 던지는 척했을 때, 홍팀 수비수들의 발이 왜 잠깐 멈칫할까요?',
+          keyframes: [
+            {
+              t: 0.0, passCount: 0, holdSec: 0.9, throwerId: 'A9', arcPeak: 0,
+              note: '청팀 #9가 센터라인에서 외야 #12를 바라보며 하이 패스 준비 동작(페이크)!',
+              ball: { x: -1.0, y: 1.25, z: 0.2 },
+              players: cloneRoster({ A9: { x: -1.2, z: 0.2 }, A12: { x: 10.3, z: -2.0 }, B2: { x: 3.8, z: -0.2 }, B5: { x: 5.2, z: -1.5 } })
+            },
+            {
+              t: 2.8, passCount: 0, holdSec: 2.2, throwerId: 'A9', arcPeak: 0,
+              note: '홍팀 수비수들이 외야 패스를 예상하고 앞쪽·위쪽으로 시선 이동하며 중심이 흔들림!',
+              ball: { x: -0.7, y: 1.35, z: 0.0 },
+              players: cloneRoster({ A9: { x: -0.8, z: 0.1 }, A12: { x: 10.3, z: -2.6 }, B2: { x: 2.8, z: -0.6 }, B5: { x: 4.5, z: -1.9 } })
+            },
+            {
+              t: 5.5, passCount: 0, holdSec: 3.2, throwerId: 'A9', arcPeak: 0.1,
+              note: '패스 대신 정면 낮고 빠른 기습 직구(0.58m)! 앞으로 나온 홍팀 #2 하체 적중!',
+              ball: { x: 2.9, y: 0.58, z: -0.6 },
+              players: cloneRoster({ A9: { x: -0.7, z: 0.1 }, A12: { x: 10.3, z: -2.6 }, B2: { x: 2.9, z: -0.6, role: 'out_hit' }, B5: { x: 4.7, z: -2.0 } })
+            },
+            {
+              t: 8.0, passCount: 0, holdSec: 0.3, throwerId: 'A9', arcPeak: 0,
+              note: '외야 패스와 직선 강슛을 섞어 쓰면 상대 수비수가 예측하기 훨씬 어려워집니다.',
+              ball: { x: 3.5, y: 0.22, z: -0.2 },
+              players: cloneRoster({ A9: { x: -1.4, z: 0.1 }, B2: { x: 2.9, z: -0.6, role: 'out_hit' } })
+            }
+          ]
+        },
+        {
+          id: 'side_sweep',
+          badge: '공격',
+          category: '교본 · 공간 몰이',
+          name: '공격 6. 좌우 외야 횡이동 몰이 공격',
+          summary: '내야에서 위쪽·아래쪽으로 크게 패스를 돌려 상대 수비수 전체를 한쪽 코너로 몰아넣은 뒤 빈틈을 찌릅니다.',
+          coaching: '공이 좌우로 크게 움직이면 수비수들은 코트 전체를 가로질러 뛰어야 해서 체력과 대형이 빠르게 무너집니다.',
+          duration: 9.0,
+          thinkPrompt: '공을 위쪽에서 아래쪽으로 크게 이동시키면 수비수들이 왜 한쪽에 몰리게 될까요?',
+          keyframes: [
+            {
+              t: 0.0, passCount: 0, holdSec: 0.9, throwerId: 'A8', arcPeak: 0,
+              note: '청팀 #8이 위쪽(Z:-3.0m)에서 공 소유 — 홍팀 수비수가 아래쪽 코너로 피하며 이동',
+              ball: { x: -1.4, y: 1.0, z: -3.0 },
+              players: cloneRoster({ A8: { x: -1.6, z: -3.0 }, A11: { x: -1.5, z: 3.2 }, A12: { x: 10.2, z: 3.2 } })
+            },
+            {
+              t: 3.0, passCount: 1, holdSec: 1.4, throwerId: 'A12', arcPeak: 1.5,
+              note: '[패스 1/3] #8 → 아래쪽 코너 외야 #12로 대각선 롱패스! 홍팀 수비 대형이 급격히 위쪽으로 역이동',
+              ball: { x: 10.0, y: 1.1, z: 3.2 },
+              players: cloneRoster({
+                A8: { x: -1.6, z: -3.0 }, A11: { x: -1.2, z: 3.0 }, A12: { x: 10.2, z: 3.2 },
+                B1: { x: 2.8, z: -2.8 }, B2: { x: 3.4, z: -1.8 }, B5: { x: 5.0, z: -2.6 }, B8: { x: 6.2, z: -2.2 }
+              })
+            },
+            {
+              t: 5.6, passCount: 2, holdSec: 1.3, throwerId: 'A8', arcPeak: 1.4,
+              note: '[패스 2/3] 외야 #12가 다시 위쪽 내야 #8에게 빠른 대각선 리턴! 위쪽에 몰린 홍팀 포착!',
+              ball: { x: -1.2, y: 1.05, z: -3.0 },
+              players: cloneRoster({
+                A8: { x: -1.4, z: -3.0 }, A12: { x: 10.2, z: 3.2 },
+                B1: { x: 2.6, z: -2.9 }, B2: { x: 3.3, z: -2.0 }, B5: { x: 4.8, z: -2.7 }, B8: { x: 6.0, z: -2.4 }
+              })
+            },
+            {
+              t: 7.8, passCount: 2, holdSec: 1.9, throwerId: 'A8', arcPeak: 0.14,
+              note: '위쪽 코너에 몰려 있던 홍팀 #5 하체 강슛 적중 아웃!',
+              ball: { x: 4.8, y: 0.6, z: -2.7 },
+              players: cloneRoster({
+                A8: { x: -1.0, z: -3.0 }, A12: { x: 10.2, z: 3.2 },
+                B1: { x: 2.6, z: -2.9 }, B2: { x: 3.4, z: -1.4 }, B5: { x: 4.8, z: -2.7, role: 'out_hit' }, B8: { x: 6.2, z: -2.4 }
+              })
+            },
+            {
+              t: 9.0, passCount: 0, holdSec: 0.3, throwerId: 'A8', arcPeak: 0,
+              note: '좌우 횡패스로 상대 발을 묶고 몰린 쪽을 공략하면 적중률이 크게 높아집니다.',
+              ball: { x: 5.4, y: 0.22, z: -3.2 },
+              players: cloneRoster({ A8: { x: -1.4, z: -3.0 }, B5: { x: 4.8, z: -2.7, role: 'out_hit' } })
+            }
+          ]
+        },
+        {
+          id: 'outfield_revival',
+          badge: '공격',
+          category: '교본 · 규칙 활용',
+          name: '공격 7. 외야수 적중 · 내야 복귀 작전',
+          summary: '외야 #12가 상대 후위 수비수를 직접 아웃시켜 내야로 당당히 복귀(부활)하는 초등 피구 핵심 규칙 활용 전술입니다.',
+          coaching: '외야수가 아웃을 시키면 즉시 내야로 들어와 우리 팀 내야 인원이 1명 늘어납니다. 내야는 외야에게 좋은 패스를 밀어주세요.',
+          duration: 9.0,
+          thinkPrompt: '외야 #12가 홍팀 선수를 아웃시키면 우리 팀 내야 인원은 어떻게 바뀔까요?',
+          keyframes: [
+            {
+              t: 0.0, passCount: 0, holdSec: 1.0, throwerId: 'A10', arcPeak: 0,
+              note: '청팀 내야 #10이 외야 #12의 복귀 찬스를 만들기 위해 안전한 하이 패스 준비',
+              ball: { x: -1.8, y: 1.05, z: 1.4 },
+              players: cloneRoster({ A10: { x: -2.0, z: 1.4 }, A12: { x: 10.3, z: 1.6 }, B9: { x: 6.4, z: 1.4 } })
+            },
+            {
+              t: 2.8, passCount: 1, holdSec: 1.3, throwerId: 'A12', arcPeak: 1.4,
+              note: '[패스 1/3] 외야 #12 안정 포구! 등 뒤를 보인 홍팀 #9와의 거리가 불과 3.5m!',
+              ball: { x: 10.1, y: 1.1, z: 1.6 },
+              players: cloneRoster({ A10: { x: -1.8, z: 1.4 }, A12: { x: 10.2, z: 1.6 }, B9: { x: 6.6, z: 1.5 } })
+            },
+            {
+              t: 5.2, passCount: 1, holdSec: 2.2, throwerId: 'A12', arcPeak: 0.12,
+              note: '외야 #12 근거리 허벅지 강슛(0.55m)! 홍팀 #9 아웃 성공!',
+              ball: { x: 6.6, y: 0.55, z: 1.5 },
+              players: cloneRoster({ A10: { x: -1.8, z: 1.4 }, A12: { x: 9.8, z: 1.6 }, B9: { x: 6.6, z: 1.5, role: 'out_hit' } })
+            },
+            {
+              t: 9.0, passCount: 0, holdSec: 0.4, throwerId: 'A12', arcPeak: 0,
+              note: '외야 #12 내야 복귀(부활) 성공! 청팀 내야 인원 +1, 경기 흐름을 단숨에 뒤집습니다!',
+              ball: { x: 5.8, y: 0.22, z: 2.0 },
+              players: cloneRoster({ A10: { x: -2.2, z: 1.4 }, A12: { x: -4.2, z: 2.2 }, B9: { x: 6.6, z: 1.5, role: 'out_hit' } })
+            }
+          ]
+        },
+        {
+          id: 'high_low_tempo',
+          badge: '공격',
+          category: '교본 · 템포 변화',
+          name: '공격 8. 1패스 기습 타이밍 공격',
+          summary: '상대가 "또 3패스 하겠지" 하고 방심하는 순간, 단 1번의 패스 직후 곧바로 발밑을 노리는 빠른 템포 공격입니다.',
+          coaching: '매번 3패스를 채울 필요는 없습니다. 1패스 직후 상대 발이 아직 움직이는 순간 던지면 반응할 시간이 절반으로 줄어듭니다.',
+          duration: 7.5,
+          thinkPrompt: '3패스 대신 1패스 만에 바로 공격하면 수비수 입장에서 왜 더 막기 어려울까요?',
+          keyframes: [
+            {
+              t: 0.0, passCount: 0, holdSec: 0.8, throwerId: 'A9', arcPeak: 0,
+              note: '청팀 #9가 외야 #12에게 빠른 1차 패스! 홍팀은 2~3차 패스를 예상하고 느슨하게 이동',
+              ball: { x: -1.5, y: 1.0, z: -0.6 },
+              players: cloneRoster({ A9: { x: -1.7, z: -0.6 }, A12: { x: 10.2, z: -1.8 }, B8: { x: 6.2, z: -1.5 } })
+            },
+            {
+              t: 2.4, passCount: 1, holdSec: 0.7, throwerId: 'A12', arcPeak: 1.25,
+              note: '[패스 1/3] 외야 #12가 공을 잡자마자 지체 없이 원스텝 투구 준비!',
+              ball: { x: 10.0, y: 1.05, z: -1.8 },
+              players: cloneRoster({ A9: { x: -1.5, z: -0.6 }, A12: { x: 10.0, z: -1.8 }, B8: { x: 5.8, z: -1.6 } })
+            },
+            {
+              t: 4.8, passCount: 1, holdSec: 1.4, throwerId: 'A12', arcPeak: 0.1,
+              note: '기습 1패스 강슛(0.5m 발목~무릎 높이)! 방심하던 홍팀 #8 하체 적중!',
+              ball: { x: 5.6, y: 0.5, z: -1.6 },
+              players: cloneRoster({ A9: { x: -1.5, z: -0.6 }, A12: { x: 9.7, z: -1.8 }, B8: { x: 5.6, z: -1.6, role: 'out_hit' } })
+            },
+            {
+              t: 7.5, passCount: 0, holdSec: 0.3, throwerId: 'A12', arcPeak: 0,
+              note: '1패스 기습과 3패스 교차를 번갈아 사용하면 상대 수비가 리듬을 잡지 못합니다.',
+              ball: { x: 4.8, y: 0.22, z: -2.1 },
+              players: cloneRoster({ A12: { x: 9.8, z: -1.8 }, B8: { x: 5.6, z: -1.6, role: 'out_hit' } })
+            }
+          ]
+        },
+        {
+          id: 'center_split',
+          badge: '공격',
+          category: '교본 · 협력 공격',
+          name: '공격 9. 내야 2인 동시 전진 시선 분산',
+          summary: '내야 투구자 2명(#9·#10)이 좌우에서 동시에 센터라인으로 전진해 수비 시선을 가른 뒤, 짧은 옆패스로 빈 코스를 공략합니다.',
+          coaching: '내야에서 혼자 던질 때보다 2명이 좌우로 나란히 압박하면 상대가 어느 쪽을 막아야 할지 망설이게 됩니다.',
+          duration: 8.5,
+          thinkPrompt: '청팀 #9와 #10이 좌우로 나란히 전진하면 홍팀 수비수들은 어느 쪽으로 피하기가 애매해질까요?',
+          keyframes: [
+            {
+              t: 0.0, passCount: 0, holdSec: 1.0, throwerId: 'A9', arcPeak: 0,
+              note: '청팀 #9(위쪽)와 #10(아래쪽)이 나란히 센터라인을 향해 동시 전진!',
+              ball: { x: -2.2, y: 1.0, z: -2.0 },
+              players: cloneRoster({ A9: { x: -2.4, z: -2.0 }, A10: { x: -2.4, z: 2.2 }, B3: { x: 3.6, z: 2.0 }, B7: { x: 5.6, z: 2.4 } })
+            },
+            {
+              t: 2.8, passCount: 0, holdSec: 2.1, throwerId: 'A9', arcPeak: 0,
+              note: '#9가 위쪽에서 강슛 모션! 홍팀 수비수들이 위쪽 #9만 바라보며 아래쪽 경계가 느슨해짐',
+              ball: { x: -0.7, y: 1.15, z: -2.0 },
+              players: cloneRoster({ A9: { x: -0.8, z: -2.0 }, A10: { x: -0.9, z: 2.2 }, B3: { x: 3.4, z: 1.4 }, B7: { x: 5.2, z: 2.1 } })
+            },
+            {
+              t: 4.8, passCount: 1, holdSec: 0.6, throwerId: 'A10', arcPeak: 0.4,
+              note: '[내야 짧은 패스] #9 → #10 빠른 횡패스! 시선이 위쪽에 묶인 홍팀 #3·#7 무방비 노출!',
+              ball: { x: -0.8, y: 1.0, z: 2.2 },
+              players: cloneRoster({ A9: { x: -1.0, z: -2.0 }, A10: { x: -0.8, z: 2.2 }, B3: { x: 3.4, z: 1.5 }, B7: { x: 5.2, z: 2.1 } })
+            },
+            {
+              t: 6.8, passCount: 1, holdSec: 1.4, throwerId: 'A10', arcPeak: 0.12,
+              note: '#10의 낮은 직선 강슛(0.6m)! 반응이 늦은 홍팀 #3 하체 적중 아웃!',
+              ball: { x: 3.4, y: 0.6, z: 1.5 },
+              players: cloneRoster({ A9: { x: -1.2, z: -2.0 }, A10: { x: -0.7, z: 2.2 }, B3: { x: 3.4, z: 1.5, role: 'out_hit' }, B7: { x: 5.4, z: 2.4 } })
+            },
+            {
+              t: 8.5, passCount: 0, holdSec: 0.3, throwerId: 'A10', arcPeak: 0,
+              note: '내야 2인의 짧은 옆패스는 외야 패스보다 훨씬 빠르고 안전하게 수비 균형을 깨뜨립니다.',
+              ball: { x: 4.0, y: 0.22, z: 1.8 },
+              players: cloneRoster({ A10: { x: -1.2, z: 2.2 }, B3: { x: 3.4, z: 1.5, role: 'out_hit' } })
+            }
+          ]
+        },
+        {
+          id: 'edge_line_press',
+          badge: '공격',
+          category: '교본 · 예측 투구',
+          name: '공격 10. 도망 경로 예측(리드) 투구',
+          summary: '옆으로 달려 도망치는 수비수의 현재 위치가 아니라, 진행 방향 반 걸음 앞을 예측해 던지는 고급 리드 투구입니다.',
+          coaching: '움직이는 친구의 몸을 보고 던지면 공이 뒤로 스쳐 지나갑니다. 달려가는 방향 반 발 앞을 노려 보세요.',
+          duration: 8.0,
+          thinkPrompt: '옆으로 뛰는 수비수의 지금 자리가 아니라 반 걸음 앞을 보고 던지면 왜 더 잘 맞을까요?',
+          keyframes: [
+            {
+              t: 0.0, passCount: 0, holdSec: 1.0, throwerId: 'A9', arcPeak: 0,
+              note: '홍팀 #6이 중앙에서 위쪽 사이드라인(Z-)으로 빠르게 가로질러 도망치기 시작!',
+              ball: { x: -1.2, y: 1.05, z: 0.0 },
+              players: cloneRoster({ A9: { x: -1.4, z: 0.0 }, B6: { x: 5.0, z: 0.4 } })
+            },
+            {
+              t: 2.6, passCount: 0, holdSec: 2.2, throwerId: 'A9', arcPeak: 0,
+              note: '청팀 #9가 #6의 이동 속도를 읽고 위쪽(-2.2m 지점)을 미리 조준해 스텝!',
+              ball: { x: -0.7, y: 1.05, z: -0.4 },
+              players: cloneRoster({ A9: { x: -0.8, z: -0.4 }, B6: { x: 5.0, z: -1.0 } })
+            },
+            {
+              t: 5.2, passCount: 0, holdSec: 3.1, throwerId: 'A9', arcPeak: 0.14,
+              note: '진행 방향 앞쪽(Z:-2.4m)으로 낮은 리드 투구(0.58m) → 달려오던 #6과 정확히 교차 적중!',
+              ball: { x: 5.0, y: 0.58, z: -2.4 },
+              players: cloneRoster({ A9: { x: -0.8, z: -0.4 }, B6: { x: 5.0, z: -2.4, role: 'out_hit' } })
+            },
+            {
+              t: 8.0, passCount: 0, holdSec: 0.3, throwerId: 'A9', arcPeak: 0,
+              note: '사이드라인 쪽으로 몰아넣고 앞 공간을 예측해 던지면 빠른 수비수도 쉽게 막을 수 없습니다.',
+              ball: { x: 5.5, y: 0.22, z: -2.9 },
+              players: cloneRoster({ A9: { x: -1.4, z: -0.4 }, B6: { x: 5.0, z: -2.4, role: 'out_hit' } })
+            }
+          ]
+        },
+
+        // ==================== 수비 전술 10종 ====================
+        {
           id: 'u_defense',
           badge: '수비',
-          name: 'U자(부채꼴) 수비 대형',
+          category: '교본 · 기본 대형',
+          name: '수비 1. U자(부채꼴) 수비 대형',
+          summary: '상대 투구자에서 최대한 멀리, 라인 반 발 안쪽을 따라 U자(부채꼴)로 넓게 흩어져 피하거나 잡을 시간을 벌어줍니다.',
+          coaching: '가운데 뭉치면 한 번에 여러 명이 맞습니다. "퍼져!" 구호와 함께 라인 반 발 안쪽 U자로 넓게 서세요.',
           duration: 8.5,
           thinkPrompt: '"수비수 시점"으로 바꿔서 홍팀 #2가 던지는 공을 바라보세요! 뒤로 물러나 U자로 넓게 서면 공을 피하거나 잡을 시간이 얼마나 길어질까요?',
           keyframes: [
@@ -745,7 +1072,10 @@
         {
           id: 'coop_save',
           badge: '수비',
-          name: '협력 세이프 캐치',
+          category: '교본 · 팀워크 수비',
+          name: '수비 2. 협력 세이프 캐치',
+          summary: '공이 친구 몸에 맞고 튕겼더라도 바닥에 닿기 전 옆 친구가 노바운드로 잡아내면 아웃이 취소되고 공격권까지 가져옵니다.',
+          coaching: '친구가 공에 맞았다고 포기하지 마세요! 공이 바닥에 닿기 전까지 끝까지 달려가 잡아내는 팀워크가 승부를 가릅니다.',
           duration: 8.0,
           thinkPrompt: '공이 친구 몸에 맞고 위로 높이(2.1m) 튕겨 올랐어요! 바닥(0.0m)에 닿기 전 옆 친구가 잡으면 왜 아웃이 취소될까요?',
           keyframes: [
@@ -772,6 +1102,336 @@
               note: '세이프!! 친구 몸에 맞은 공을 노바운드로 받아내면 아웃 취소 + 공격권 획득!',
               ball: { x: -5.8, y: 1.0, z: -1.2 },
               players: cloneRoster({ B1: { x: 3.8, z: -1.2 }, A5: { x: -6.0, z: -1.2 }, A6: { x: -4.8, z: 0.0 }, A7: { x: -5.4, z: 1.6 } })
+            }
+          ]
+        },
+        {
+          id: 'back_and_forth',
+          badge: '수비',
+          category: '교본 · 패스 대응',
+          name: '수비 3. 내외야 시선 전환 앞뒤 셔틀',
+          summary: '상대가 내야↔외야로 패스할 때마다 공에서 가장 먼 반대쪽 끝선으로 빠르게 이동하며 공에서 절대 눈을 떼지 않습니다.',
+          coaching: '등을 보이면 무조건 위험합니다! 옆걸음(사이드 스텝)으로 이동하면서 공을 향해 시선을 고정하세요.',
+          duration: 9.0,
+          thinkPrompt: '상대가 내야에서 외야로 패스할 때, 수비수들은 왜 등을 돌리지 않고 옆걸음으로 빠르게 이동해야 할까요?',
+          keyframes: [
+            {
+              t: 0.0, passCount: 0, holdSec: 0.8, throwerId: 'B2', arcPeak: 0,
+              note: '홍팀 내야 #2 공 소유 → 청팀 수비수들은 뒤쪽(X:-7.5m)으로 깊숙이 물러나 대비',
+              ball: { x: 1.2, y: 1.0, z: 0.0 },
+              players: cloneRoster({
+                B2: { x: 1.4, z: 0.0 }, B12: { x: -10.3, z: 0.0 },
+                A5: { x: -6.8, z: -2.6 }, A6: { x: -7.4, z: 0.0 }, A7: { x: -6.8, z: 2.6 }, A9: { x: -5.6, z: -1.2 }, A10: { x: -5.6, z: 1.2 }
+              })
+            },
+            {
+              t: 3.2, passCount: 1, holdSec: 1.2, throwerId: 'B12', arcPeak: 1.5,
+              note: '[홍팀 외야 패스!] 공이 청팀 뒤 외야 #12로 넘어가자마자 청팀 전원 센터라인 쪽으로 전진 이동!',
+              ball: { x: -10.1, y: 1.1, z: 0.0 },
+              players: cloneRoster({
+                B2: { x: 1.4, z: 0.0 }, B12: { x: -10.3, z: 0.0 },
+                A5: { x: -2.8, z: -2.8 }, A6: { x: -2.2, z: 0.0 }, A7: { x: -2.8, z: 2.8 }, A9: { x: -1.5, z: -1.4 }, A10: { x: -1.5, z: 1.4 }
+              })
+            },
+            {
+              t: 6.2, passCount: 2, holdSec: 1.4, throwerId: 'B2', arcPeak: 1.4,
+              note: '[다시 내야 리턴!] 공이 다시 홍팀 내야 #2로 넘어가자마자 청팀 전원 다시 뒤쪽으로 셔틀 복귀!',
+              ball: { x: 1.1, y: 1.05, z: 0.0 },
+              players: cloneRoster({
+                B2: { x: 1.3, z: 0.0 }, B12: { x: -10.3, z: 0.0 },
+                A5: { x: -7.0, z: -2.8 }, A6: { x: -7.6, z: 0.0 }, A7: { x: -7.0, z: 2.8 }, A9: { x: -5.8, z: -1.4 }, A10: { x: -5.8, z: 1.4 }
+              })
+            },
+            {
+              t: 9.0, passCount: 2, holdSec: 0.5, throwerId: 'A6', arcPeak: 0.25,
+              note: '충분한 거리를 확보한 덕분에 홍팀 강슛을 청팀 #6이 안정적으로 캐치 성공!',
+              ball: { x: -7.4, y: 1.0, z: 0.0 },
+              players: cloneRoster({
+                B2: { x: 1.5, z: 0.0 },
+                A5: { x: -7.0, z: -2.8 }, A6: { x: -7.4, z: 0.0 }, A7: { x: -7.0, z: 2.8 }, A9: { x: -5.8, z: -1.4 }, A10: { x: -5.8, z: 1.4 }
+              })
+            }
+          ]
+        },
+        {
+          id: 'catch_wall',
+          badge: '수비',
+          category: '교본 · 캐치 수비',
+          name: '수비 4. 포구 에이스 2선 방어벽',
+          summary: '피하기에 자신 있는 선수는 측면으로 빠지고, 잡기에 자신 있는 포구 에이스들이 중앙 2선에서 가슴 높이 공을 정면으로 받아냅니다.',
+          coaching: '공을 잡을 때는 손끝만 내밀지 말고 배·가슴으로 감싸 안듯 품에 넣어야 튕겨 나가지 않습니다.',
+          duration: 8.0,
+          thinkPrompt: '공을 손끝으로만 잡으려 하지 않고 가슴과 배로 감싸 안듯 받으면 어떤 장점이 있을까요?',
+          keyframes: [
+            {
+              t: 0.0, passCount: 0, holdSec: 1.0, throwerId: 'B1', arcPeak: 0,
+              note: '홍팀 #1 정면 강슛 준비! 청팀 포구 에이스 3명(#5,#6,#7)이 중앙 2선 캐치 벽 형성',
+              ball: { x: 1.0, y: 1.05, z: 0.0 },
+              players: cloneRoster({
+                B1: { x: 1.2, z: 0.0 },
+                A5: { x: -6.2, z: -1.8 }, A6: { x: -6.5, z: 0.0 }, A7: { x: -6.2, z: 1.8 },
+                A8: { x: -4.2, z: -3.6 }, A11: { x: -4.2, z: 3.6 }
+              })
+            },
+            {
+              t: 3.2, passCount: 0, holdSec: 2.5, throwerId: 'B1', arcPeak: 0.2,
+              note: '홍팀 #1 가슴 높이(1.05m) 직선구 발사! 청팀 #6이 무릎을 살짝 굽히고 정면 응시',
+              ball: { x: -3.2, y: 1.08, z: 0.0 },
+              players: cloneRoster({
+                B1: { x: 1.0, z: 0.0 },
+                A5: { x: -6.2, z: -1.8 }, A6: { x: -6.5, z: 0.0 }, A7: { x: -6.2, z: 1.8 }
+              })
+            },
+            {
+              t: 5.5, passCount: 0, holdSec: 0.4, throwerId: 'A6', arcPeak: 0.1,
+              note: '청팀 #6 배·가슴으로 쿠션 포구 성공!! 옆의 #5·#7은 튕길 경우를 대비해 세이프 대기',
+              ball: { x: -6.5, y: 0.95, z: 0.0 },
+              players: cloneRoster({
+                B1: { x: 1.4, z: 0.0 },
+                A5: { x: -6.0, z: -1.4 }, A6: { x: -6.5, z: 0.0 }, A7: { x: -6.0, z: 1.4 }
+              })
+            },
+            {
+              t: 8.0, passCount: 0, holdSec: 0.9, throwerId: 'A6', arcPeak: 0,
+              note: '완벽한 캐치로 실점 없이 공격권 탈환! 팀원 역할을 나누면 수비가 훨씬 단단해집니다.',
+              ball: { x: -5.2, y: 1.0, z: 0.0 },
+              players: cloneRoster({ B1: { x: 3.4, z: 0.0 }, A6: { x: -5.4, z: 0.0 } })
+            }
+          ]
+        },
+        {
+          id: 'jump_dodge',
+          badge: '수비',
+          category: '교본 · 개인 회피',
+          name: '수비 5. 낮은 발밑 강슛 점프 회피',
+          summary: '잡기 어려운 발목~무릎 높이(0.4m) 직선 강슛이 날아올 때, 무리하게 잡으려다 놓치지 않고 두 발을 모아 타이밍 맞춰 뛰어 피합니다.',
+          coaching: '무릎 아래로 오는 빠른 공은 잡다가 발에 맞기 쉽습니다. 과감하게 점프해 공을 밑으로 흘려보내세요.',
+          duration: 7.5,
+          thinkPrompt: '발목 높이(0.4m)로 빠르게 날아오는 공을 굳이 손으로 잡으려 하지 않고 점프로 피하는 이유는 무엇일까요?',
+          keyframes: [
+            {
+              t: 0.0, passCount: 0, holdSec: 1.0, throwerId: 'B2', arcPeak: 0,
+              note: '홍팀 #2가 청팀 #9의 발밑을 노리고 낮은 직선 투구 준비!',
+              ball: { x: 0.9, y: 0.95, z: -0.5 },
+              players: cloneRoster({ B2: { x: 1.1, z: -0.5 }, A9: { x: -4.8, z: -0.5 }, A1: { x: -7.8, z: -2.4 } })
+            },
+            {
+              t: 2.8, passCount: 0, holdSec: 2.2, throwerId: 'B2', arcPeak: 0.08,
+              note: '0.4m 발목 높이 낮은 강슛! 청팀 #9가 공의 궤적을 끝까지 보고 점프 타이밍 포착',
+              ball: { x: -2.2, y: 0.45, z: -0.5 },
+              players: cloneRoster({ B2: { x: 1.0, z: -0.5 }, A9: { x: -4.8, z: -0.5 } })
+            },
+            {
+              t: 4.8, passCount: 0, holdSec: 0.3, throwerId: 'B2', arcPeak: 0.05,
+              note: '두 발 모아 수직 점프 회피 성공! 공이 발밑을 깨끗하게 통과해 뒤로 굴러감',
+              ball: { x: -5.6, y: 0.35, z: -0.5 },
+              players: cloneRoster({ B2: { x: 1.2, z: -0.5 }, A9: { x: -4.8, z: -0.5 } })
+            },
+            {
+              t: 7.5, passCount: 0, holdSec: 0.4, throwerId: 'A2', arcPeak: 0,
+              note: '바닥에 닿은 데드볼을 뒤쪽 #2가 안전하게 주워 청팀 공격권 확보!',
+              ball: { x: -7.6, y: 0.95, z: -0.5 },
+              players: cloneRoster({ B2: { x: 2.4, z: -0.5 }, A9: { x: -4.8, z: -0.5 }, A2: { x: -7.8, z: -0.5 } })
+            }
+          ]
+        },
+        {
+          id: 'side_step_dodge',
+          badge: '수비',
+          category: '교본 · 개인 회피',
+          name: '수비 6. 대각선 슛 측면 스텝 회피',
+          summary: '상대 외야수가 코너에서 대각선 강슛을 노릴 때, 뒷사람과 겹치지 않게 옆으로 반 걸음 엇갈려 측면 스텝으로 피합니다.',
+          coaching: '대각선 공은 뒤로 물러나면 계속 공 경로에 남습니다. 공의 방향과 직각(옆쪽)으로 한 발 빠져야 안전합니다.',
+          duration: 8.0,
+          thinkPrompt: '대각선으로 날아오는 공을 피할 때 뒤로 물러나는 것보다 옆(직각 방향)으로 빠지는 게 왜 더 유리할까요?',
+          keyframes: [
+            {
+              t: 0.0, passCount: 1, holdSec: 1.0, throwerId: 'B12', arcPeak: 0,
+              note: '홍팀 외야 #12가 청팀 위쪽 코너(-9.6m, -5.0m)에서 대각선 조준!',
+              ball: { x: -9.5, y: 1.05, z: -4.8 },
+              players: cloneRoster({ B12: { x: -9.6, z: -5.0 }, A5: { x: -5.2, z: -1.4 }, A6: { x: -4.2, z: -0.2 } })
+            },
+            {
+              t: 2.8, passCount: 1, holdSec: 2.3, throwerId: 'B12', arcPeak: 0,
+              note: '청팀 #5와 #6이 대각선 일직선에 겹치지 않도록 서로 반대쪽 직각 방향으로 스텝 이동!',
+              ball: { x: -9.4, y: 1.05, z: -4.7 },
+              players: cloneRoster({ B12: { x: -9.5, z: -4.9 }, A5: { x: -6.0, z: -0.4 }, A6: { x: -3.6, z: -1.8 } })
+            },
+            {
+              t: 5.4, passCount: 1, holdSec: 3.4, throwerId: 'B12', arcPeak: 0.14,
+              note: '대각선 강슛이 두 사람 사이 빈 공간으로 빗나감! 완벽한 측면 스텝 회피!',
+              ball: { x: -3.2, y: 0.65, z: 1.6 },
+              players: cloneRoster({ B12: { x: -9.4, z: -4.8 }, A5: { x: -6.2, z: -0.1 }, A6: { x: -3.4, z: -2.1 } })
+            },
+            {
+              t: 8.0, passCount: 0, holdSec: 0.3, throwerId: 'A10', arcPeak: 0,
+              note: '바운드 후 데드볼을 청팀 #10이 수거해 반격 준비!',
+              ball: { x: -2.4, y: 0.95, z: 2.4 },
+              players: cloneRoster({ A10: { x: -2.6, z: 2.4 }, A5: { x: -6.2, z: -0.1 }, A6: { x: -3.4, z: -2.1 } })
+            }
+          ]
+        },
+        {
+          id: 'line_safety',
+          badge: '수비',
+          category: '교본 · 규칙 수비',
+          name: '수비 7. 오버라인 방지 반 발 안쪽 수비',
+          summary: '공을 피하려다 무심코 뒷선·옆선을 밟아 아웃(오버라인)되는 실수를 막기 위해 항상 라인 반 발(0.5m) 안쪽을 지킵니다.',
+          coaching: '피구에서 가장 아까운 아웃은 공에 안 맞고 선을 밟는 오버라인입니다. 발뒤꿈치로 라인 안쪽 여유 공간을 기억하세요.',
+          duration: 8.0,
+          thinkPrompt: '공을 피할 때 흰색 라인 바로 위에 서 있으면 왜 오버라인 반칙을 범하기 쉬울까요?',
+          keyframes: [
+            {
+              t: 0.0, passCount: 0, holdSec: 1.0, throwerId: 'B2', arcPeak: 0,
+              note: '청팀 #1·#4가 엔드라인 바로 위(-8.8m)에 위험하게 서 있음 — 피하면 바로 선 이탈!',
+              ball: { x: 1.0, y: 1.05, z: -2.4 },
+              players: cloneRoster({ B2: { x: 1.2, z: -2.4 }, A1: { x: -8.8, z: -3.0 }, A4: { x: -8.8, z: 3.0 } })
+            },
+            {
+              t: 3.0, passCount: 0, holdSec: 2.1, throwerId: 'B2', arcPeak: 0,
+              note: '팀원 구호 "라인 안쪽!" — #1·#4가 라인에서 반 발 안쪽(-8.0m)으로 안전 거리 확보!',
+              ball: { x: 0.9, y: 1.1, z: -2.4 },
+              players: cloneRoster({ B2: { x: 1.1, z: -2.4 }, A1: { x: -8.0, z: -2.9 }, A4: { x: -8.0, z: 2.9 } })
+            },
+            {
+              t: 5.5, passCount: 0, holdSec: 3.2, throwerId: 'B2', arcPeak: 0.16,
+              note: '홍팀 #2 강슛! #1이 옆으로 피하면서도 두 발이 라인 안쪽(-8.1m)에 안전하게 유지됨!',
+              ball: { x: -8.2, y: 0.65, z: -3.2 },
+              players: cloneRoster({ B2: { x: 1.1, z: -2.4 }, A1: { x: -7.9, z: -1.8 }, A4: { x: -8.0, z: 2.9 } })
+            },
+            {
+              t: 8.0, passCount: 0, holdSec: 0.3, throwerId: 'A1', arcPeak: 0,
+              note: '라인 안쪽 반 발 여유만 지켜도 불필요한 오버라인 아웃을 절반 이상 줄일 수 있습니다.',
+              ball: { x: -7.7, y: 1.0, z: -1.8 },
+              players: cloneRoster({ A1: { x: -7.9, z: -1.8 } })
+            }
+          ]
+        },
+        {
+          id: 'double_hit_avoid',
+          badge: '수비',
+          category: '교본 · 공간 수비',
+          name: '수비 8. 더블 아웃 방지 1.5m 간격 유지',
+          summary: '한 사람의 몸에 맞고 튕긴 공이 바로 옆 친구에게 연쇄 피격(더블 아웃)되지 않도록 항상 양팔 간격(1.5m 이상)을 유지합니다.',
+          coaching: '친구가 무섭다고 뒤에 숨으면 앞사람을 피한 공에 그대로 맞거나 2명이 동시에 아웃됩니다. 스스로 시야를 확보하세요.',
+          duration: 8.0,
+          thinkPrompt: '친구 바로 뒤에 숨어 있으면 왜 앞사람이 피했을 때 더 위험할까요?',
+          keyframes: [
+            {
+              t: 0.0, passCount: 0, holdSec: 1.0, throwerId: 'B3', arcPeak: 0,
+              note: '청팀 #6 뒤에 #2가 바짝 숨어 있는 위험한 대형 — 앞사람이 피하면 #2가 공을 전혀 못 봄!',
+              ball: { x: 1.0, y: 1.0, z: 0.4 },
+              players: cloneRoster({ B3: { x: 1.2, z: 0.4 }, A6: { x: -5.2, z: 0.4 }, A2: { x: -6.2, z: 0.4 }, A3: { x: -6.4, z: 1.0 } })
+            },
+            {
+              t: 3.0, passCount: 0, holdSec: 2.2, throwerId: 'B3', arcPeak: 0,
+              note: '양팔 간격(1.5m 이상) 지그재그 산개! #2·#3 모두 홍팀 #3의 손끝이 또렷이 보이는 위치로 이동',
+              ball: { x: 0.9, y: 1.05, z: 0.4 },
+              players: cloneRoster({ B3: { x: 1.1, z: 0.4 }, A6: { x: -5.2, z: 0.2 }, A2: { x: -7.2, z: -1.5 }, A3: { x: -7.2, z: 2.0 } })
+            },
+            {
+              t: 5.5, passCount: 0, holdSec: 3.1, throwerId: 'B3', arcPeak: 0.15,
+              note: '홍팀 강슛을 #6이 깔끔히 피하자 뒤의 #2·#3도 여유 있게 공을 보고 안전 확보!',
+              ball: { x: -7.6, y: 0.65, z: 0.3 },
+              players: cloneRoster({ B3: { x: 1.1, z: 0.4 }, A6: { x: -5.2, z: -0.9 }, A2: { x: -7.2, z: -1.6 }, A3: { x: -7.2, z: 2.0 } })
+            },
+            {
+              t: 8.0, passCount: 0, holdSec: 0.3, throwerId: 'A3', arcPeak: 0,
+              note: '지그재그 1.5m 간격은 시야 확보와 더블 아웃 방지의 가장 확실한 방법입니다.',
+              ball: { x: -7.0, y: 1.0, z: 1.6 },
+              players: cloneRoster({ A6: { x: -5.2, z: -0.9 }, A2: { x: -7.2, z: -1.6 }, A3: { x: -7.2, z: 1.6 } })
+            }
+          ]
+        },
+        {
+          id: 'five_sec_press',
+          badge: '수비',
+          category: '교본 · 규칙 활용',
+          name: '수비 9. 5초 룰 유도 분산 수비',
+          summary: '상대 투구자가 5초 안에 던질 표적을 찾지 못하도록 넓게 흩어져 흔들면서 5초 바이얼레이션(공격권 전환)을 유도합니다.',
+          coaching: '피구는 공을 잡은 뒤 5초 안에 던지거나 패스해야 합니다. 수비가 넓게 퍼져 시선을 분산시키면 상대가 급해져 실수합니다.',
+          duration: 8.5,
+          thinkPrompt: '오른쪽 위 "5초" 게이지가 빨간색으로 차오를 때, 상대 투구자는 어떤 부담을 느끼게 될까요?',
+          keyframes: [
+            {
+              t: 0.0, passCount: 3, holdSec: 1.0, throwerId: 'B1', arcPeak: 0,
+              note: '홍팀이 이미 3패스를 다 쓴 상태! 이제 #1은 5초 안에 반드시 공격해야만 함!',
+              ball: { x: 1.2, y: 1.05, z: 0.0 },
+              players: cloneRoster({
+                B1: { x: 1.4, z: 0.0 },
+                A1: { x: -8.0, z: -3.5 }, A2: { x: -8.1, z: -1.2 }, A3: { x: -8.1, z: 1.2 }, A4: { x: -8.0, z: 3.5 },
+                A5: { x: -6.0, z: -3.6 }, A7: { x: -6.0, z: 3.6 }
+              })
+            },
+            {
+              t: 3.2, passCount: 3, holdSec: 3.4, throwerId: 'B1', arcPeak: 0,
+              note: '청팀 전원 4개 코너와 끝선으로 넓게 분산 + 잔발 스텝! 홍팀 #1이 조준을 망설이며 3.4초 경과!',
+              ball: { x: 0.9, y: 1.1, z: -0.6 },
+              players: cloneRoster({
+                B1: { x: 1.0, z: -0.6 },
+                A1: { x: -8.1, z: -3.6 }, A2: { x: -8.2, z: -1.6 }, A3: { x: -8.2, z: 1.6 }, A4: { x: -8.1, z: 3.6 },
+                A5: { x: -5.2, z: -3.7 }, A7: { x: -5.2, z: 3.7 }
+              })
+            },
+            {
+              t: 6.0, passCount: 3, holdSec: 5.0, throwerId: 'B1', arcPeak: 0,
+              note: '삐익—!! 5초 경과(5초 룰 바이얼레이션)!! 홍팀 공격 실패로 청팀에 공격권 전환!',
+              ball: { x: 1.0, y: 1.05, z: 0.4 },
+              players: cloneRoster({
+                B1: { x: 1.2, z: 0.4 },
+                A1: { x: -8.1, z: -3.6 }, A2: { x: -8.2, z: -1.6 }, A3: { x: -8.2, z: 1.6 }, A4: { x: -8.1, z: 3.6 }
+              })
+            },
+            {
+              t: 8.5, passCount: 0, holdSec: 0.4, throwerId: 'A9', arcPeak: 0.6,
+              note: '심판 휘슬과 함께 청팀 내야 #9에게 공이 넘어오며 깔끔하게 수비 성공!',
+              ball: { x: -2.2, y: 1.0, z: 0.0 },
+              players: cloneRoster({ B1: { x: 3.6, z: 0.4 }, A9: { x: -2.4, z: 0.0 } })
+            }
+          ]
+        },
+        {
+          id: 'last_survivor',
+          badge: '수비',
+          category: '교본 · 실전 마무리',
+          name: '수비 10. 후반전 소수 정예 중앙 타원 수비',
+          summary: '경기 막판 내야 생존자가 적을 때, 코트 중앙 타원 구역에서 360도 시야를 유지하며 내야·외야 협공을 버텨내는 끝내기 수비입니다.',
+          coaching: '소수만 남았을 때는 코너에 몰리면 끝입니다. 중앙을 중심으로 원을 그리듯 움직이며 공 반대편 공간을 계속 확보하세요.',
+          duration: 8.5,
+          thinkPrompt: '경기 막판에 내야 인원이 적을 때 구석 코너보다 코트 중앙 부근에서 움직이는 것이 왜 유리할까요?',
+          keyframes: [
+            {
+              t: 0.0, passCount: 0, holdSec: 0.9, throwerId: 'B2', arcPeak: 0,
+              note: '후반전 클러치 상황! 청팀 핵심 수비 3명(#5,#6,#7)이 중앙 타원 대형으로 360도 시야 확보',
+              ball: { x: 1.1, y: 1.05, z: 0.0 },
+              players: cloneRoster({
+                B2: { x: 1.3, z: 0.0 }, B12: { x: -10.3, z: 0.0 },
+                A5: { x: -5.4, z: -2.0 }, A6: { x: -6.2, z: 0.0 }, A7: { x: -5.4, z: 2.0 }
+              })
+            },
+            {
+              t: 3.0, passCount: 1, holdSec: 1.3, throwerId: 'B12', arcPeak: 1.4,
+              note: '홍팀 외야 패스! 청팀 3명이 구석으로 몰리지 않고 중앙선 앞쪽(-3.2m)으로 유연하게 회전 이동',
+              ball: { x: -10.1, y: 1.1, z: -1.4 },
+              players: cloneRoster({
+                B2: { x: 1.4, z: 0.0 }, B12: { x: -10.3, z: -1.4 },
+                A5: { x: -3.4, z: 1.2 }, A6: { x: -3.0, z: -0.6 }, A7: { x: -4.2, z: 2.4 }
+              })
+            },
+            {
+              t: 5.8, passCount: 1, holdSec: 2.8, throwerId: 'B12', arcPeak: 0.2,
+              note: '홍팀 외야 #12의 회심 강슛! 넓은 공간을 확보한 청팀 #6이 정면으로 안전하게 캐치 성공!',
+              ball: { x: -3.0, y: 1.0, z: -0.6 },
+              players: cloneRoster({
+                B2: { x: 1.8, z: 0.0 }, B12: { x: -10.3, z: -1.4 },
+                A5: { x: -3.4, z: 1.2 }, A6: { x: -3.0, z: -0.6 }, A7: { x: -4.2, z: 2.4 }
+              })
+            },
+            {
+              t: 8.5, passCount: 0, holdSec: 0.5, throwerId: 'A6', arcPeak: 0,
+              note: '끝까지 집중력을 지켜낸 완벽한 클러치 수비! 곧바로 우리 팀 외야 복귀 반격으로 이어갑니다.',
+              ball: { x: -2.2, y: 1.0, z: -0.4 },
+              players: cloneRoster({ A6: { x: -2.4, z: -0.4 }, A5: { x: -3.8, z: 1.2 }, A7: { x: -4.2, z: 2.4 } })
             }
           ]
         }
@@ -1916,6 +2576,22 @@
       // ===================================================================
       // 12. Tactic Selector, Playback & Custom Tactic Creator
       // ===================================================================
+      let tacticFilter = 'all';
+      const tacticCoachPointEl = document.getElementById('tacticCoachPoint');
+
+      document.querySelectorAll('.tfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          tacticFilter = btn.dataset.tfilter || 'all';
+          document.querySelectorAll('.tfilter-btn').forEach(b => {
+            const active = b.dataset.tfilter === tacticFilter;
+            b.className = active
+              ? 'tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition'
+              : 'tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+          });
+          renderTacticButtons();
+        });
+      });
+
       function selectTactic(idx) {
         const list = getAllTactics();
         state.tacticIdx = Math.max(0, Math.min(list.length - 1, idx));
@@ -1924,6 +2600,9 @@
         const tactic = getCurrentTactic();
         timelineSlider.max = String(tactic.duration);
         durationLabel.textContent = `${tactic.duration.toFixed(1)}s`;
+        if (tacticCoachPointEl) {
+          tacticCoachPointEl.textContent = tactic.coaching || tactic.summary || '공의 높이와 선수 간격을 확인하며 안전하고 협동적인 피구 전술을 익혀보세요.';
+        }
         updatePlayButtonUI();
         renderTacticButtons();
         update3DScene();
@@ -1932,32 +2611,63 @@
       function renderTacticButtons() {
         tacticButtonsEl.innerHTML = '';
         const list = getAllTactics();
+        const atkCount = list.filter(t => t.badge === '공격').length;
+        const defCount = list.filter(t => t.badge !== '공격').length;
+        const fAll = document.querySelector('[data-tfilter="all"]');
+        const fAtk = document.querySelector('[data-tfilter="attack"]');
+        const fDef = document.querySelector('[data-tfilter="defense"]');
+        if (fAll) fAll.textContent = `전체 (${list.length})`;
+        if (fAtk) fAtk.textContent = `공격 (${atkCount})`;
+        if (fDef) fDef.textContent = `수비 (${defCount})`;
+
         list.forEach((t, i) => {
-          const wrap = document.createElement('div');
-          wrap.className = 'inline-flex items-center';
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `tactic-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/90 border border-slate-700 text-slate-300 hover:text-white transition ${i === state.tacticIdx ? 'active' : ''}`;
-          const badgeColor = t.badge === '공격' ? 'text-rose-400' : 'text-emerald-400';
-          btn.innerHTML = `<span class="${badgeColor} mr-1">[${t.badge}]</span>${t.name}`;
-          btn.addEventListener('click', () => selectTactic(i));
-          wrap.appendChild(btn);
+          if (tacticFilter === 'attack' && t.badge !== '공격') return;
+          if (tacticFilter === 'defense' && t.badge === '공격') return;
+
+          const active = i === state.tacticIdx;
+          const card = document.createElement('div');
+          card.className = `tactic-btn w-full text-left p-3 rounded-xl border cursor-pointer transition relative ${
+            active
+              ? 'active bg-sky-950/70 border-sky-400 shadow-md ring-1 ring-sky-400/50'
+              : 'bg-slate-800/70 border-slate-700/80 hover:bg-slate-800 hover:border-slate-600'
+          }`;
+
+          const badgeCls = t.badge === '공격'
+            ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
+            : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+          const catLabel = t.category || (t.isCustom ? '내 작전 · 3D 자동 구현' : `교본 · ${t.badge}`);
+          const descText = t.summary || (t.keyframes && t.keyframes[0] ? t.keyframes[0].note : '');
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${badgeCls} shrink-0">${t.badge}</span>
+                <span class="text-[10px] font-bold text-slate-400 truncate">${catLabel}</span>
+              </div>
+              <span class="text-[10px] font-mono text-slate-400 shrink-0">${t.duration.toFixed(1)}s</span>
+            </div>
+            <div class="text-xs font-extrabold ${active ? 'text-white' : 'text-slate-100'} leading-snug pr-5">${t.name}</div>
+            <p class="text-[11px] text-slate-400 mt-1 line-clamp-2 leading-relaxed">${descText}</p>
+          `;
+
+          card.addEventListener('click', () => selectTactic(i));
 
           if (t.isCustom) {
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
-            delBtn.className = 'ml-0.5 p-1 rounded-md text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition';
+            delBtn.className = 'absolute top-2.5 right-2.5 p-1 rounded-md text-slate-400 hover:text-rose-400 hover:bg-slate-900 transition';
             delBtn.title = '내가 만든 작전 삭제';
-            delBtn.innerHTML = '<i data-lucide="x" class="w-3 h-3"></i>';
-            delBtn.addEventListener('click', () => {
+            delBtn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>';
+            delBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
               customTactics = customTactics.filter(ct => ct.id !== t.id);
               saveCustomTactics();
               selectTactic(0);
               showToast(`"${t.name}" 작전을 삭제했습니다.`);
             });
-            wrap.appendChild(delBtn);
+            card.appendChild(delBtn);
           }
-          tacticButtonsEl.appendChild(wrap);
+          tacticButtonsEl.appendChild(card);
         });
         if (window.lucide) window.lucide.createIcons();
       }
