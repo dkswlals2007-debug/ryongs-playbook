@@ -48,6 +48,107 @@
       accent-color: #16a34a;
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style id="rp-bright-theme-style">
+    body {
+      background:
+        radial-gradient(circle at 8% 0%, rgba(56, 189, 248, 0.18), transparent 36%),
+        radial-gradient(circle at 92% 4%, rgba(52, 211, 153, 0.16), transparent 36%),
+        radial-gradient(circle at 50% 96%, rgba(251, 191, 36, 0.12), transparent 42%),
+        #f8fbff !important;
+      color: #0f172a;
+    }
+    header {
+      background: rgba(255, 255, 255, 0.92) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      color: #0f172a !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      box-shadow: 0 4px 20px -12px rgba(15, 23, 42, 0.12) !important;
+    }
+    header h1 { color: #0f172a !important; font-weight: 900 !important; }
+    header p { display: none !important; }
+    header nav {
+      background: #f1f5f9 !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 1rem !important;
+      padding: 4px !important;
+    }
+    header nav button {
+      border-radius: 0.75rem !important;
+      transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease !important;
+    }
+    header nav button:not(.bg-pink-600):not(.bg-sky-600):not(.bg-sky-500):not(.bg-blue-600):not(.bg-emerald-600):not(.bg-teal-600):not(.bg-amber-600):not(.bg-orange-600):not(.bg-indigo-600):not(.bg-violet-600):not(.bg-fuchsia-600):not(.bg-green-600):not(.bg-cyan-600):not(.bg-rose-600):not(.bg-slate-900):not(.active) {
+      color: #475569 !important;
+    }
+    header nav button.bg-pink-600, header nav button.bg-sky-600, header nav button.bg-sky-500, header nav button.bg-blue-600, header nav button.bg-emerald-600, header nav button.bg-teal-600, header nav button.bg-amber-600, header nav button.bg-orange-600, header nav button.bg-indigo-600, header nav button.bg-violet-600, header nav button.bg-fuchsia-600, header nav button.bg-green-600, header nav button.bg-cyan-600, header nav button.bg-rose-600, header nav button.bg-slate-900 {
+      color: #ffffff !important;
+    }
+    header nav button:not(.bg-white):not(.bg-sky-600):not(.bg-blue-600):not(.bg-emerald-600):not(.bg-teal-600):not(.bg-pink-600):not(.bg-amber-600):not(.bg-orange-600):not(.bg-indigo-600):not(.bg-violet-600):not(.bg-fuchsia-600):not(.bg-green-600):not(.bg-cyan-600):not(.bg-rose-600):not(.active):hover {
+      background: rgba(255, 255, 255, 0.85) !important;
+      color: #0f172a !important;
+    }
+    header .rp-pill-badge {
+      background: #e0f2fe !important;
+      color: #0369a1 !important;
+      border-color: #bae6fd !important;
+    }
+    header button[title*="제작자"], header button[title*="라이선스"], header button[onclick*="Credit"], header button[onclick*="License"], header button[onclick*="Info"] {
+      background: #f1f5f9 !important;
+      color: #334155 !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+    header button[title*="제작자"]:hover, header button[title*="라이선스"]:hover, header button[onclick*="Credit"]:hover, header button[onclick*="License"]:hover, header button[onclick*="Info"]:hover {
+      background: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    .rp-home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+      flex-shrink: 0;
+    }
+    .rp-home-btn:hover { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; transform: translateY(-1px); }
+    .rp-big-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      color: #ffffff !important;
+      border: none;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px -4px rgba(14, 165, 233, 0.45);
+      transition: transform 0.14s ease, filter 0.14s ease;
+      flex-shrink: 0;
+    }
+    .rp-big-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .rp-big-btn.is-big {
+      background: linear-gradient(135deg, #f97316, #ec4899);
+      box-shadow: 0 4px 12px -4px rgba(249, 115, 22, 0.45);
+    }
+    body.rp-big-screen [data-rp-sidebar="1"] { display: none !important; }
+    body.rp-big-screen [data-rp-stage-col="1"] { grid-column: 1 / -1 !important; }
+    body.rp-big-screen [data-rp-viewport="1"] {
+      height: 70vh !important;
+      min-height: 480px !important;
+      max-height: 820px !important;
+    }
+  </style>
+
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
 
@@ -3237,5 +3338,93 @@
       requestAnimationFrame(animate);
     });
   </script>
+
+  <script id="rp-bright-theme-script">
+    (function() {
+      function initRyongBrightHUD() {
+        // 1. Tag stage column, sidebar, and 3D viewport for reliable Big-Screen toggle
+        const stageCol = document.querySelector('.lg\\:col-span-8');
+        const sideCol = document.querySelector('.lg\\:col-span-4');
+        if (stageCol) stageCol.setAttribute('data-rp-stage-col', '1');
+        if (sideCol) sideCol.setAttribute('data-rp-sidebar', '1');
+        const glCanvas = stageCol ? stageCol.querySelector('canvas') : document.querySelector('canvas');
+        if (glCanvas && glCanvas.parentElement) {
+          glCanvas.parentElement.setAttribute('data-rp-viewport', '1');
+        }
+
+        // 2. Fix any dark-mode badge pills inside header so they look crisp on white
+        const header = document.querySelector('header');
+        if (header) {
+          header.querySelectorAll('span').forEach(sp => {
+            if (sp.className && sp.className.includes('/20')) {
+              sp.classList.add('rp-pill-badge');
+            }
+          });
+
+          // Inject Home ("← 12종목") button at start of left brand cluster
+          const inner = header.querySelector(':scope > div');
+          if (inner && inner.firstElementChild && !header.querySelector('.rp-home-btn')) {
+            const homeA = document.createElement('a');
+            homeA.href = './index.html';
+            homeA.className = 'rp-home-btn';
+            homeA.title = '12종목 메인 포털로 이동';
+            homeA.innerHTML = '<span>← 12종목</span>';
+            inner.firstElementChild.insertBefore(homeA, inner.firstElementChild.firstChild);
+          }
+
+          // Inject Big Screen ("⛶ 큰 화면") toggle button beside nav
+          if (inner && !document.getElementById('rpBigScreenBtn') && stageCol && sideCol) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'rpBigScreenBtn';
+            btn.className = 'rp-big-btn';
+            btn.innerHTML = '<span>⛶ 큰 화면</span>';
+            btn.addEventListener('click', function() {
+              const isBig = document.body.classList.toggle('rp-big-screen');
+              btn.classList.toggle('is-big', isBig);
+              btn.innerHTML = isBig ? '<span>◧ 기본 화면</span>' : '<span>⛶ 큰 화면</span>';
+              window.dispatchEvent(new Event('resize'));
+              setTimeout(() => window.dispatchEvent(new Event('resize')), 120);
+            });
+            const nav = inner.querySelector('nav');
+            if (nav && nav.parentElement) {
+              nav.parentElement.insertBefore(btn, nav.nextSibling);
+            } else {
+              inner.appendChild(btn);
+            }
+          }
+        }
+
+        // 3. Confetti celebration on correct quiz answers
+        let lastBurst = 0;
+        const obs = new MutationObserver((mutations) => {
+          if (typeof confetti !== 'function') return;
+          const now = Date.now();
+          if (now - lastBurst < 900) return;
+          for (const m of mutations) {
+            const el = m.target && m.target.nodeType === 1 ? m.target : (m.target && m.target.parentElement);
+            if (!el) continue;
+            const idCls = ((el.id || '') + ' ' + (el.className || '')).toLowerCase();
+            if (idCls.includes('quiz') || idCls.includes('feedback') || idCls.includes('result')) {
+              const txt = (el.textContent || '');
+              if ((txt.includes('정답입니다') || txt.includes('정답!') || txt.includes('완벽합니다') || txt.includes('만점')) && !el.classList.contains('hidden')) {
+                lastBurst = now;
+                try { confetti({ particleCount: 55, spread: 65, origin: { y: 0.65 } }); } catch (e) {}
+                break;
+              }
+            }
+          }
+        });
+        obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initRyongBrightHUD);
+      } else {
+        initRyongBrightHUD();
+      }
+    })();
+  </script>
+
 </body>
 </html>

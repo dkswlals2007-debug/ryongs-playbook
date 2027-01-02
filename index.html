@@ -3,201 +3,140 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>룡쌤의 플레이북 (Ryong's Playbook) · 초등 3D 학교스포츠클럽 12종목 통합 포털</title>
+  <title>룡쌤의 플레이북 · 초등 3D 스포츠클럽 12종목</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+KR:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: 'Inter', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-      background-color: #f8fafc;
+      font-family: 'Noto Sans KR', 'Inter', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(56, 189, 248, 0.22), transparent 38%),
+        radial-gradient(circle at 92% 4%, rgba(52, 211, 153, 0.20), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(251, 191, 36, 0.16), transparent 44%),
+        #f8fbff;
       color: #0f172a;
       margin: 0;
     }
     .sport-card {
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.10);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
     }
     .sport-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.16);
+      transform: translateY(-6px);
+      border-color: #38bdf8;
+      box-shadow: 0 22px 38px -14px rgba(14, 165, 233, 0.24);
     }
+    .game-btn {
+      transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    }
+    .game-btn:hover { transform: translateY(-1px); filter: brightness(1.04); }
+    .game-btn:active { transform: translateY(1px) scale(0.97); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Top Bar -->
-  <header class="bg-slate-900/95 backdrop-blur text-white border-b border-slate-800 sticky top-0 z-30">
+  <!-- Clean Bright Top Header -->
+  <header class="bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 via-emerald-500 to-teal-500 flex items-center justify-center shadow-lg">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400 via-teal-400 to-emerald-500 flex items-center justify-center shadow-md shadow-sky-400/25 shrink-0">
           <i data-lucide="trophy" class="w-5 h-5 text-white"></i>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-sm sm:text-base font-extrabold tracking-tight leading-none">룡쌤의 플레이북</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">12종목 에디션</span>
-          </div>
-          <div class="text-[11px] text-slate-400 font-semibold mt-0.5">Ryong's Playbook · 초등 3D 학교스포츠클럽 전술 코치보드</div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-lg font-black tracking-tight text-slate-900">룡쌤의 플레이북</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-700">12종목</span>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="openLicenseModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center gap-1.5 transition">
-          <i data-lucide="info" class="w-3.5 h-3.5 text-sky-400"></i> 제작자 · 라이선스
-        </button>
-      </div>
+      <button type="button" onclick="openLicenseModal()" class="game-btn px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold flex items-center gap-1.5">
+        <i data-lucide="info" class="w-4 h-4 text-sky-500"></i>
+        <span>안내</span>
+      </button>
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 text-white py-10 sm:py-12 px-4">
-    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
-      <div class="lg:col-span-8 space-y-4">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          설치 없이 무료 · 태블릿 & 전자칠판 최적화 · GitHub Pages 바로 배포
-        </div>
-        <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
-          아이들과 <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-emerald-300">생각하며 게임하는</span><br />
-          초등 3D 학교스포츠클럽 12종목 전술 보드
-        </h1>
-        <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
-          피구·킨볼·배드민턴·9인제 배구·티볼·풋살·플로어볼·넷볼·5대5 정식 농구·플라잉디스크 얼티미트·8인제 축구·족구까지! 초등부 공식 규정에 맞춘 3D 전술 애니메이션, 빈 작전판·개별 선수 드래그 지도, 나만의 3D 작전 자동 구현, 판서·워터마크 캡처, 퀴즈·규칙북을 한곳에 담았습니다.
-        </p>
-        <div class="flex flex-wrap gap-2 pt-1 text-xs font-bold">
-          <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15">3D 5가지 시점 전환</span>
-          <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15">📋 빈 작전판 · ✋ 선수 이동</span>
-          <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15">2D 판서 · 워터마크 캡처</span>
-          <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15">나만의 3D 작전 자동 구현</span>
-        </div>
-      </div>
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
 
-      <div class="lg:col-span-4 grid grid-cols-2 gap-3">
-        <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center">
-          <div class="text-2xl sm:text-3xl font-black text-sky-300">12종목</div>
-          <div class="text-xs text-slate-300 mt-1 font-semibold">초등 인기 스포츠클럽</div>
-        </div>
-        <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center">
-          <div class="text-2xl sm:text-3xl font-black text-emerald-300">240개</div>
-          <div class="text-xs text-slate-300 mt-1 font-semibold">공격·수비 3D 전술</div>
-        </div>
-        <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center">
-          <div class="text-2xl sm:text-3xl font-black text-amber-300">96문항</div>
-          <div class="text-xs text-slate-300 mt-1 font-semibold">생각하는 전술 퀴즈</div>
-        </div>
-        <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center">
-          <div class="text-2xl sm:text-3xl font-black text-rose-300">0원</div>
-          <div class="text-xs text-slate-300 mt-1 font-semibold">비영리 학교 수업 무료</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Main Sports Grid -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 sm:py-10 space-y-8">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-      <div>
-        <h2 class="text-xl sm:text-2xl font-black text-slate-900">12개 종목을 선택해 바로 시작하세요</h2>
-        <p class="text-xs sm:text-sm text-slate-500 mt-1">카드를 누르면 별도 로그인이나 앱 설치 없이 즉시 해당 종목의 3D 작전판이 열립니다.</p>
-      </div>
+    <!-- Compact Bright Title & Filter Bar -->
+    <section class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+        초등 <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 via-emerald-500 to-amber-500">3D 스포츠</span> 작전판
+      </h1>
 
       <div class="flex flex-wrap items-center gap-2">
         <div class="relative">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="searchInput" type="text" oninput="renderSports()" placeholder="종목·규정 검색 (예: 족구, 농구)" class="pl-9 pr-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 w-48 sm:w-56" />
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="searchInput" type="text" oninput="renderSports()" placeholder="종목 검색" class="pl-9 pr-3.5 py-2 rounded-2xl border border-slate-200 bg-white text-xs font-bold text-slate-800 placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-400 w-36 sm:w-44" />
         </div>
-        <div class="flex items-center gap-1 bg-slate-200/70 p-1 rounded-xl text-xs font-bold flex-wrap">
-          <button type="button" data-cat="all" onclick="filterSports('all')" class="cat-btn px-2.5 py-1.5 rounded-lg bg-slate-900 text-white">전체 (12)</button>
-          <button type="button" data-cat="invasion" onclick="filterSports('invasion')" class="cat-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-white">침입·영역형 (6)</button>
-          <button type="button" data-cat="net" onclick="filterSports('net')" class="cat-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-white">네트형 (3)</button>
-          <button type="button" data-cat="field" onclick="filterSports('field')" class="cat-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-white">필드·표적형 (3)</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="sportsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-
-    <!-- Classroom Guide Strip -->
-    <section class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
-      <div class="flex items-center gap-2 mb-4">
-        <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-        </span>
-        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">체육 수업 & 학교스포츠클럽 활용 3단계</h3>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
-        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
-          <div class="text-sky-600 font-black mb-1">STEP 1 · 3D로 눈높이 이해</div>
-          <p class="text-slate-600 leading-relaxed">수업 전 전자칠판이나 태블릿에서 <strong>0.5x 슬로모션</strong>과 <strong>측면·탑뷰</strong> 시점으로 공의 높이와 이동 타이밍을 함께 봅니다.</p>
-        </div>
-        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
-          <div class="text-emerald-600 font-black mb-1">STEP 2 · 모둠 토의 & 나만의 작전</div>
-          <p class="text-slate-600 leading-relaxed"><strong>📋 빈 작전판</strong>과 <strong>✋ 선수 이동</strong>으로 선수·공을 직접 옮기며 즉석 지도하고, <strong>+ 나만의 작전</strong>이나 <strong>2D 판서</strong>로 우리 반만의 3D 전술을 완성합니다.</p>
-        </div>
-        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
-          <div class="text-amber-600 font-black mb-1">STEP 3 · 캡처 공유 & 규칙 복습</div>
-          <p class="text-slate-600 leading-relaxed"><strong>워터마크 PNG 캡처</strong>로 작전판을 학급 게시판에 공유하고, <strong>생각하는 퀴즈·규칙북</strong>으로 경기 전 핵심 규정을 정리합니다.</p>
+        <div class="flex items-center gap-1 bg-white border border-slate-200 p-1 rounded-2xl text-xs font-extrabold shadow-sm flex-wrap">
+          <button type="button" data-cat="all" onclick="filterSports('all')" class="cat-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-white shadow-sm">전체</button>
+          <button type="button" data-cat="invasion" onclick="filterSports('invasion')" class="cat-btn px-3 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100">침입·영역</button>
+          <button type="button" data-cat="net" onclick="filterSports('net')" class="cat-btn px-3 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100">네트</button>
+          <button type="button" data-cat="field" onclick="filterSports('field')" class="cat-btn px-3 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100">필드·표적</button>
         </div>
       </div>
     </section>
+
+    <!-- 12 Visual Sport Cards -->
+    <section id="sportsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5"></section>
   </main>
 
-  <!-- Footer -->
-  <footer class="border-t border-slate-200 bg-white py-4 px-4 text-center text-xs text-slate-500">
-    <strong>룡쌤의 플레이북 (Ryong's Playbook)</strong> · 초등 3D 학교스포츠클럽 12종목 전술 코치보드 · CC BY-NC-SA 4.0 (교육·비영리 자유 활용)
+  <!-- Minimal Footer -->
+  <footer class="py-5 px-4 text-center text-xs font-semibold text-slate-400">
+    룡쌤의 플레이북 (Ryong's Playbook) · CC BY-NC-SA 4.0
   </footer>
 
   <!-- Sport Spec Preview Modal -->
-  <div id="specModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
-      <div id="specModalHeader" class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+  <div id="specModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden text-slate-800">
+      <div id="specModalHeader" class="px-5 py-4 bg-gradient-to-r from-sky-500 to-emerald-500 text-white flex items-center justify-between">
         <div>
-          <span id="specBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white/15 text-emerald-300"></span>
-          <h3 id="specTitle" class="text-base sm:text-lg font-extrabold mt-1"></h3>
+          <span id="specBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-white/25 text-white"></span>
+          <h3 id="specTitle" class="text-lg font-black mt-1"></h3>
         </div>
-        <button type="button" onclick="closeSpecModal()" class="p-1.5 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button type="button" onclick="closeSpecModal()" class="p-1.5 rounded-xl hover:bg-white/20"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div class="p-5 space-y-3 text-sm text-slate-700">
-        <p id="specDesc" class="leading-relaxed"></p>
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
-          <div><strong>공식 초등 규정:</strong> <span id="specRule"></span></div>
-          <div><strong>포함 기능:</strong> <span id="specFeatures"></span></div>
-          <div><strong>연결 파일:</strong> <code id="specFile" class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 font-mono"></code></div>
+      <div class="p-5 space-y-3 text-xs text-slate-700">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <div><strong class="text-sky-600">공식 규정</strong><br /><span id="specRule" class="text-slate-700"></span></div>
+          <div><strong class="text-emerald-600">포함 기능</strong><br /><span id="specFeatures" class="text-slate-700"></span></div>
         </div>
       </div>
-      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
-        <button type="button" onclick="closeSpecModal()" class="px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200">닫기</button>
-        <a id="specOpenLink" href="#" class="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold flex items-center gap-1.5">
-          <span>3D 작전판 열기</span><i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeSpecModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-200">닫기</button>
+        <a id="specOpenLink" href="#" class="game-btn px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-white text-xs font-black flex items-center gap-1.5 shadow-sm">
+          <span>바로 시작</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
         </a>
       </div>
     </div>
   </div>
 
   <!-- License / Creator Modal -->
-  <div id="licenseModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+  <div id="licenseModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden text-slate-800">
+      <div class="px-5 py-4 bg-gradient-to-r from-sky-500 to-emerald-500 text-white flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
-          <i data-lucide="award" class="w-5 h-5 text-emerald-400"></i>
-          <h3 class="text-base font-extrabold">룡쌤의 플레이북 · 제작자 및 라이선스 안내</h3>
+          <i data-lucide="award" class="w-5 h-5 text-white"></i>
+          <h3 class="text-base font-black">룡쌤의 플레이북 · 안내 및 라이선스</h3>
         </div>
-        <button type="button" onclick="closeLicenseModal()" class="p-1 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button type="button" onclick="closeLicenseModal()" class="p-1.5 rounded-xl hover:bg-white/20"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div class="p-5 space-y-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed overflow-y-auto">
-        <p><strong>룡쌤의 플레이북 (Ryong's Playbook)</strong>은 초등 체육 수업과 학교스포츠클럽 지도를 위해 제작된 설치 없는 무료 3D 인터랙티브 전술 코치보드 12종목 통합 패키지입니다.</p>
-
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+      <div class="p-5 space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed overflow-y-auto">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
           <div><strong>제작자:</strong> 룡쌤 (Ryong's Playbook)</div>
           <div><strong>라이선스:</strong> CC BY-NC-SA 4.0 (출처 표기 · 비영리 · 동일조건 변경허락)</div>
-          <div><strong>공식 주소:</strong> <a href="https://dkswlals2007-debug.github.io/ryongs-playbook/" target="_blank" rel="noopener" class="font-mono text-teal-700 underline break-all">https://dkswlals2007-debug.github.io/ryongs-playbook/</a></div>
-          <div><strong>문의 · 허가 · 도용 제보:</strong> <a id="contactEmail" href="mailto:dkswlals2007@gmail.com" class="font-mono font-bold text-teal-700 underline"></a></div>
+          <div><strong>공식 주소:</strong> <a href="https://dkswlals2007-debug.github.io/ryongs-playbook/" target="_blank" rel="noopener" class="font-mono text-sky-700 underline break-all">https://dkswlals2007-debug.github.io/ryongs-playbook/</a></div>
+          <div><strong>문의 · 허가 · 도용 제보:</strong> <a id="contactEmail" href="mailto:dkswlals2007@gmail.com" class="font-mono font-bold text-sky-700 underline"></a></div>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs space-y-1">
+        <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs space-y-1">
           <div class="font-extrabold text-emerald-900">✔ 허용되는 이용 (사전 허가 불필요)</div>
           <ul class="list-disc pl-4 space-y-1 text-emerald-950/90">
             <li>초·중·고 체육 수업, 학교스포츠클럽, 교사 연구회·비영리 연수, 학생 자기주도 학습에서의 자유로운 실행·투사·캡처 활용 (수업 사례 인용 시 원작자 출처 표기)</li>
@@ -205,7 +144,7 @@
           </ul>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 text-xs space-y-1">
+        <div class="p-3.5 rounded-2xl bg-rose-50/80 border border-rose-200 text-xs space-y-1">
           <div class="font-extrabold text-rose-900">✖ 금지되는 이용 (사전 서면 동의 필수)</div>
           <ul class="list-disc pl-4 space-y-1 text-rose-950/90">
             <li><strong>영리·상업적 이용 일체</strong> (유료 판매, 유료 강의·학원 교구 상품화, 광고·구독 수익형 플랫폼 탑재)</li>
@@ -214,13 +153,13 @@
           </ul>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5 text-slate-600">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1.5 text-slate-600">
           <div><strong class="text-slate-800">개인정보 보호 및 저장:</strong> 회원가입·외부 서버 전송 없이 100% 브라우저 내에서만 동작하며 개인정보를 수집하지 않습니다. <code>+ 나만의 작전</code>은 현재 기기 브라우저(<code>localStorage</code>)에만 저장됩니다.</div>
-          <div><strong class="text-slate-800">저작권·성과물 보호:</strong> 소스코드, 3D 시뮬레이션, 전술 시나리오·퀴즈·UI/UX 편집저작물은 「저작권법」 및 「부정경쟁방지법」 제2조 제1호 파목(성과물 도용 금지)의 보호 대상입니다. (공식 경기 규칙 수치 자체는 공공 영역)</div>
+          <div><strong class="text-slate-800">저작권·성과물 보호:</strong> 소스코드, 3D 시뮬레이션, 전술 시나리오·퀴즈·UI/UX 편집저작물은 「저작권법」 및 「부정경쟁방지법」 제2조 제1호 파목(성과물 도용 금지)의 보호 대상입니다.</div>
           <div><strong class="text-slate-800">면책 안내:</strong> 공식 대회 참가 시 해당 연도 전국학교스포츠클럽 축전 요강 및 각 종목 중앙경기단체 최신 규정을 확인하시기 바랍니다.</div>
         </div>
       </div>
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
         <button type="button" onclick="closeLicenseModal()" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">닫기</button>
       </div>
     </div>
@@ -229,90 +168,242 @@
   <script>
     const RYONG_CONTACT_EMAIL = 'dkswlals2007@gmail.com';
 
+    // Bright, vibrant miniature court SVG banner for each sport
+    function getCourtSvg(id) {
+      const common = 'viewBox="0 0 320 110" class="w-full h-28 block" xmlns="http://www.w3.org/2000/svg"';
+      switch (id) {
+        case 'dodgeball':
+          return `<svg ${common}>
+            <defs><linearGradient id="g_db" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f97316"/><stop offset="100%" stop-color="#fb7185"/></linearGradient></defs>
+            <rect width="320" height="110" fill="url(#g_db)"/>
+            <rect x="26" y="16" width="268" height="78" rx="6" fill="none" stroke="rgba(255,255,255,0.45)" stroke-dasharray="5 4" stroke-width="1.6"/>
+            <rect x="54" y="24" width="212" height="62" rx="3" fill="rgba(255,255,255,0.14)" stroke="#fff" stroke-width="2.2"/>
+            <line x1="160" y1="24" x2="160" y2="86" stroke="#fff" stroke-width="2.2"/>
+            <circle cx="160" cy="55" r="15" fill="none" stroke="#fff" stroke-width="2.2"/>
+            <circle cx="106" cy="48" r="5.5" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="124" cy="66" r="5.5" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="212" cy="44" r="5.5" fill="#fef08a" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="198" cy="65" r="5.5" fill="#fef08a" stroke="#fff" stroke-width="1.5"/>
+            <path d="M110 48 Q160 14 210 44" fill="none" stroke="#fef08a" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <circle cx="162" cy="30" r="6" fill="#fff" stroke="#ea580c" stroke-width="2"/>
+          </svg>`;
+        case 'kinball':
+          return `<svg ${common}>
+            <defs><linearGradient id="g_kb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ec4899"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>
+            <rect width="320" height="110" fill="url(#g_kb)"/>
+            <rect x="82" y="14" width="156" height="82" rx="6" fill="rgba(255,255,255,0.16)" stroke="#fff" stroke-width="2.2"/>
+            <circle cx="124" cy="62" r="5" fill="#fbcfe8" stroke="#fff" stroke-width="1.2"/>
+            <circle cx="142" cy="72" r="5" fill="#fbcfe8" stroke="#fff" stroke-width="1.2"/>
+            <circle cx="142" cy="52" r="5" fill="#fbcfe8" stroke="#fff" stroke-width="1.2"/>
+            <circle cx="198" cy="40" r="5.5" fill="#e2e8f0" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="214" cy="68" r="5.5" fill="#1e293b" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="136" cy="62" r="13" fill="#f472b6" stroke="#fff" stroke-width="2.5"/>
+            <path d="M148 56 Q184 18 212 60" fill="none" stroke="#fef08a" stroke-width="2.5" stroke-dasharray="4 3"/>
+          </svg>`;
+        case 'badminton':
+          return `<svg ${common}>
+            <defs><linearGradient id="g_bd" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#14b8a6"/></linearGradient></defs>
+            <rect width="320" height="110" fill="url(#g_bd)"/>
+            <rect x="44" y="18" width="232" height="74" rx="3" fill="rgba(255,255,255,0.14)" stroke="#fff" stroke-width="2.2"/>
+            <line x1="160" y1="12" x2="160" y2="98" stroke="#fef08a" stroke-width="3.2"/>
+            <line x1="124" y1="18" x2="124" y2="92" stroke="rgba(255,255,255,0.7)" stroke-width="1.6"/>
+            <line x1="196" y1="18" x2="196" y2="92" stroke="rgba(255,255,255,0.7)" stroke-width="1.6"/>
+            <line x1="44" y1="55" x2="124" y2="55" stroke="rgba(255,255,255,0.6)" stroke-width="1.4"/>
+            <line x1="196" y1="55" x2="276" y2="55" stroke="rgba(255,255,255,0.6)" stroke-width="1.4"/>
+            <circle cx="96" cy="55" r="5.5" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="136" cy="55" r="5.5" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="222" cy="36" r="5.5" fill="#fda4af" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="222" cy="74" r="5.5" fill="#fda4af" stroke="#fff" stroke-width="1.5"/>
+            <path d="M98 50 Q160 12 220 38" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="4 3"/>
+          </svg>`;
+        case 'volleyball':
+          return `<svg ${common}>
+            <defs><linearGradient id="g_vb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs>
+            <rect width="320" height="110" fill="url(#g_vb)"/>
+            <rect x="48" y="18" width="224" height="74" rx="3" fill="rgba(253,224,71,0.22)" stroke="#fff" stroke-width="2.2"/>
+            <line x1="160" y1="12" x2="160" y2="98" stroke="#fff" stroke-width="3.2"/>
+            <circle cx="80" cy="34" r="4.5" fill="#bae6fd"/><circle cx="80" cy="55" r="4.5" fill="#bae6fd"/><circle cx="80" cy="76" r="4.5" fill="#bae6fd"/>
+            <circle cx="110" cy="34" r="4.5" fill="#bae6fd"/><circle cx="110" cy="55" r="4.5" fill="#bae6fd"/><circle cx="110" cy="76" r="4.5" fill="#bae6fd"/>
+            <circle cx="140" cy="34" r="4.5" fill="#bae6fd"/><circle cx="140" cy="55" r="4.5" fill="#bae6fd"/><circle cx="140" cy="76" r="4.5" fill="#bae6fd"/>
+            <circle cx="188" cy="36" r="4.5" fill="#fda4af"/><circle cx="216" cy="55" r="4.5" fill="#fda4af"/><circle cx="242" cy="74" r="4.5" fill="#fda4af"/>
+            <path d="M140 34 Q168 10 238 72" fill="none" stroke="#fef08a" stroke-width="2.5" stroke-dasharray="4 3"/>
+          </svg>`;
+        case 'teeball':
+          return `<svg ${common}>
+            <defs><linearGradient id="g_tb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22c55e"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs>
+            <rect width="320" height="110" fill="url(#g_tb)"/>
+            <path d="M160 96 L82 28 A106 106 0 0 1 238 28 Z" fill="rgba(255,255,255,0.18)" stroke="#fff" stroke-width="2"/>
+            <polygon points="160,90 198,58 160,28 122,58" fill="rgba(245,158,11,0.52)" stroke="#fff" stroke-width="2.2"/>
+            <rect x="157" y="87" width="6" height="6" fill="#fff"/>
+            <rect x="195" y="55" width="6" height="6" fill="#fff"/>
+            <rect x="157" y="25" width="6" height="6" fill="#fff"/>
+            <rect x="119" y="55" width="6" height="6" fill="#fff"/>
+            <path d="M160 88 Q192 42 228 24" fill="none" stroke="#fef08a" stroke-width="2.6" stroke-dasharray="4 3"/>
+          </svg>`;
+        case 'futsal':
+          return `<svg ${common}>
+            <defs><linearGradient id="g_fs" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs>
+            <rect width="320" height="110" fill="url(#g_fs)"/>
+            <rect x="36" y="16" width="248" height="78" rx="6" fill="rgba(255,255,255,0.14)" stroke="#fff" stroke-width="2.2"/>
+            <line x1="160" y1="16" x2="160" y2="94" stroke="#fff" stroke-width="2"/>
+            <circle cx="160" cy="55" r="15" fill="none" stroke="#fff" stroke-width="2"/>
+            <path d="M36 30 A25 25 0 0 1 36 80" fill="none" stroke="#fff" stroke-width="2"/>
+            <path d="M284 30 A25 25 0 0 0 284 80" fill="none" stroke="#fff" stroke-width="2"/>
+            <circle cx="120" cy="55" r="5.5" fill="#fef08a" stroke="#fff" stroke-width="1.4"/>
+            <circle cx="176" cy="34" r="5.5" fill="#fef08a" stroke="#fff" stroke-width="1.4"/>
+            <circle cx="216" cy="55" r="5.5" fill="#fef08a" stroke="#fff" stroke-width="1.4"/>
+            <path d="M124 53 L174 36 L212 53" fill="none" stroke="#fef08a" stroke-width="2.4" stroke-dasharray="4 3"/>
+          </svg>`;
+        case 'floorball':
+          return `<svg ${common}>
+            <defs><linearGradient id="g_fb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs>
+            <rect width="320" height="110" fill="url(#g_fb)"/>
+            <rect x="34" y="16" width="252" height="78" rx="22" fill="rgba(255,255,255,0.16)" stroke="#fff" stroke-width="2.6"/>
+            <line x1="160" y1="16" x2="160" y2="94" stroke="rgba(255,255,255,0.75)" stroke-width="1.8"/>
+            <rect x="56" y="42" width="18" height="26" fill="none" stroke="#fff" stroke-width="1.8"/>
+            <rect x="246" y="42" width="18" height="26" fill="none" stroke="#fff" stroke-width="1.8"/>
+            <path d="M178 34 Q268 22 268 55 Q268 84 224 62" fill="none" stroke="#7dd3fc" stroke-width="2.6" stroke-dasharray="4 3"/>
+            <circle cx="224" cy="62" r="5.5" fill="#fff"/>
+          </svg>`;
+        case 'netball':
+          return `<svg ${common}>
+            <defs><linearGradient id="g_nb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d946ef"/><stop offset="100%" stop-color="#f43f5e"/></linearGradient></defs>
+            <rect width="320" height="110" fill="url(#g_nb)"/>
+            <rect x="34" y="18" width="252" height="74" rx="4" fill="rgba(255,255,255,0.14)" stroke="#fff" stroke-width="2.2"/>
+            <line x1="118" y1="18" x2="118" y2="92" stroke="#fff" stroke-width="2"/>
+            <line x1="202" y1="18" x2="202" y2="92" stroke="#fff" stroke-width="2"/>
+            <circle cx="160" cy="55" r="9" fill="none" stroke="#fff" stroke-width="2"/>
+            <path d="M34 32 A23 23 0 0 1 34 78" fill="rgba(254,240,138,0.28)" stroke="#fff" stroke-width="2"/>
+            <path d="M286 32 A23 23 0 0 0 286 78" fill="rgba(254,240,138,0.28)" stroke="#fff" stroke-width="2"/>
+            <circle cx="160" cy="55" r="4.5" fill="#fef08a"/>
+            <circle cx="218" cy="40" r="4.5" fill="#7dd3fc"/>
+            <circle cx="268" cy="55" r="4.5" fill="#7dd3fc"/>
+          </svg>`;
+        case 'basketball':
+          return `<svg ${common}>
+            <defs><linearGradient id="g_bk" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f97316"/><stop offset="100%" stop-color="#fbbf24"/></linearGradient></defs>
+            <rect width="320" height="110" fill="url(#g_bk)"/>
+            <rect x="34" y="16" width="252" height="78" rx="4" fill="rgba(255,255,255,0.16)" stroke="#fff" stroke-width="2.2"/>
+            <line x1="160" y1="16" x2="160" y2="94" stroke="#fff" stroke-width="2"/>
+            <circle cx="160" cy="55" r="14" fill="rgba(234,88,12,0.55)" stroke="#fff" stroke-width="2"/>
+            <rect x="34" y="37" width="46" height="36" fill="rgba(59,130,246,0.45)" stroke="#fff" stroke-width="2"/>
+            <rect x="240" y="37" width="46" height="36" fill="rgba(59,130,246,0.45)" stroke="#fff" stroke-width="2"/>
+            <path d="M34 22 A42 42 0 0 1 34 88" fill="none" stroke="#fff" stroke-width="1.6"/>
+            <path d="M286 22 A42 42 0 0 0 286 88" fill="none" stroke="#fff" stroke-width="1.6"/>
+            <circle cx="248" cy="55" r="6" fill="#fff" stroke="#ea580c" stroke-width="2"/>
+          </svg>`;
+        case 'ultimate':
+          return `<svg ${common}>
+            <defs><linearGradient id="g_ul" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs>
+            <rect width="320" height="110" fill="url(#g_ul)"/>
+            <rect x="28" y="18" width="264" height="74" rx="4" fill="rgba(255,255,255,0.16)" stroke="#fff" stroke-width="2.2"/>
+            <rect x="28" y="18" width="44" height="74" fill="rgba(255,255,255,0.22)" stroke="#fff" stroke-width="2"/>
+            <rect x="248" y="18" width="44" height="74" fill="rgba(255,255,255,0.22)" stroke="#fff" stroke-width="2"/>
+            <path d="M100 68 Q186 18 266 42" fill="none" stroke="#fef08a" stroke-width="2.8" stroke-dasharray="5 3"/>
+            <ellipse cx="266" cy="42" rx="9" ry="4" fill="#fff"/>
+          </svg>`;
+        case 'soccer8':
+          return `<svg ${common}>
+            <defs><linearGradient id="g_sc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#16a34a"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs>
+            <rect width="320" height="110" fill="url(#g_sc)"/>
+            <rect x="30" y="16" width="260" height="78" rx="4" fill="rgba(255,255,255,0.14)" stroke="#fff" stroke-width="2.2"/>
+            <line x1="160" y1="16" x2="160" y2="94" stroke="#fff" stroke-width="2"/>
+            <circle cx="160" cy="55" r="15" fill="none" stroke="#fff" stroke-width="2"/>
+            <rect x="30" y="33" width="34" height="44" fill="none" stroke="#fff" stroke-width="2"/>
+            <rect x="256" y="33" width="34" height="44" fill="none" stroke="#fff" stroke-width="2"/>
+            <circle cx="116" cy="55" r="5" fill="#bae6fd" stroke="#fff" stroke-width="1.4"/>
+            <circle cx="184" cy="34" r="5" fill="#bae6fd" stroke="#fff" stroke-width="1.4"/>
+            <circle cx="234" cy="52" r="5" fill="#bae6fd" stroke="#fff" stroke-width="1.4"/>
+            <path d="M120 53 L182 36 L232 51" fill="none" stroke="#fef08a" stroke-width="2.4" stroke-dasharray="4 3"/>
+          </svg>`;
+        default: // jokgu
+          return `<svg ${common}>
+            <defs><linearGradient id="g_jk" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#22c55e"/></linearGradient></defs>
+            <rect width="320" height="110" fill="url(#g_jk)"/>
+            <rect x="44" y="20" width="232" height="70" rx="4" fill="rgba(255,255,255,0.16)" stroke="#fff" stroke-width="2.2"/>
+            <line x1="160" y1="14" x2="160" y2="96" stroke="#fef08a" stroke-width="3.2"/>
+            <circle cx="88" cy="38" r="5" fill="#bae6fd" stroke="#fff" stroke-width="1.4"/>
+            <circle cx="88" cy="72" r="5" fill="#bae6fd" stroke="#fff" stroke-width="1.4"/>
+            <circle cx="132" cy="40" r="5" fill="#bae6fd" stroke="#fff" stroke-width="1.4"/>
+            <circle cx="132" cy="70" r="5" fill="#bae6fd" stroke="#fff" stroke-width="1.4"/>
+            <circle cx="214" cy="55" r="5" fill="#fda4af" stroke="#fff" stroke-width="1.4"/>
+            <path d="M134 40 Q168 12 212 54" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 3"/>
+          </svg>`;
+      }
+    }
+
     const SPORTS = [
       {
-        num: '1탄', id: 'dodgeball', name: '초등 3D 피구', file: 'dodgeball_tactical_board.html',
-        cat: 'field', venue: '실내·외', players: '12인제', accent: 'from-rose-600 to-orange-500', badge: 'bg-rose-50 text-rose-700 border-rose-200',
+        num: '1탄', id: 'dodgeball', name: '피구', file: 'dodgeball_tactical_board.html',
+        cat: 'field', venue: '실내·외', players: '12인제', accent: 'from-orange-500 to-rose-500',
         rule: '대한피구연맹 초등부 · 18m×9m 코트 · 내야 11+외야 1 · 5초 룰',
-        desc: '실사 시점 패스·크로스 어택·외야 협공·점프 회피 등 초등 피구 핵심 공격·수비 전술과 나만의 3D 작전판.',
-        features: '3D 5시점 · 20전술(공격10·수비10) · 빈 작전판 · 선수 이동 · 나만의 3D 작전 · 퀴즈 · 규칙북'
+        features: '3D 5시점 · 20전술 · 빈 작전판 · 선수 이동 · 나만의 작전 · 퀴즈 · 규칙북'
       },
       {
-        num: '2탄', id: 'kinball', name: '초등 3D 킨볼', file: 'kinball_3d_board.html',
-        cat: 'field', venue: '실내', players: '3팀 12인제', accent: 'from-pink-600 to-sky-600', badge: 'bg-pink-50 text-pink-700 border-pink-200',
+        num: '2탄', id: 'kinball', name: '킨볼', file: 'kinball_3d_board.html',
+        cat: 'field', venue: '실내', players: '3팀 12인제', accent: 'from-pink-500 to-sky-500',
         rule: '한국킨볼협회 · 18~20m 정사각형 · 1.22m 대형공 · 옴니킨 콜 10초',
-        desc: '핑크·그레이·블랙 3팀이 동시에 펼치는 옴니킨 콜, 삼각 지지 히트, 사각형 리시브 대형과 협동 수비 전술.',
-        features: '3팀 12명 3D 구현 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
+        features: '3팀 12명 3D · 20전술 · 빈 작전판 · 선수 이동 · 나만의 작전 · 퀴즈 · 규칙북'
       },
       {
-        num: '3탄', id: 'badminton', name: '초등 3D 배드민턴 복식', file: 'badminton_3d_board.html',
-        cat: 'net', venue: '실내', players: '2대2 복식', accent: 'from-emerald-600 to-teal-500', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        num: '3탄', id: 'badminton', name: '배드민턴', file: 'badminton_3d_board.html',
+        cat: 'net', venue: '실내', players: '2대2 복식', accent: 'from-emerald-500 to-teal-500',
         rule: '대한배드민턴협회 · 13.4m×6.1m 복식코트 · 네트 1.55m · 21점 랠리',
-        desc: '톱앤백(공격)과 사이드바이사이드(수비) 복식 로테이션, 하이클리어·드롭·헤어핀·스매시 3D 셔틀콕 궤적.',
-        features: '3D 셔틀콕 궤적 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
+        features: '3D 셔틀콕 궤적 · 20전술 · 빈 작전판 · 선수 이동 · 나만의 작전 · 퀴즈 · 규칙북'
       },
       {
-        num: '4탄', id: 'volleyball', name: '초등 3D 9인제 배구', file: 'volleyball_3d_board.html',
-        cat: 'net', venue: '실내', players: '9대9', accent: 'from-blue-600 to-indigo-600', badge: 'bg-blue-50 text-blue-700 border-blue-200',
+        num: '4탄', id: 'volleyball', name: '9인제 배구', file: 'volleyball_3d_board.html',
+        cat: 'net', venue: '실내', players: '9대9', accent: 'from-blue-500 to-indigo-500',
         rule: '학교스포츠클럽 초등부 9인제 · 16m×8m · 네트 190cm · 4호공',
-        desc: '전위·중위·후위 3열 9인제 포메이션, 3단 연결·오픈 공격·속공·서브 리시브 커버를 한눈에 익히는 3D 보드.',
-        features: '9대9 3D 코트 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
+        features: '9대9 3D 코트 · 20전술 · 빈 작전판 · 선수 이동 · 나만의 작전 · 퀴즈 · 규칙북'
       },
       {
-        num: '5탄', id: 'teeball', name: '초등 3D 티볼', file: 'teeball_3d_board.html',
-        cat: 'field', venue: '야외', players: '10인제', accent: 'from-amber-600 to-emerald-600', badge: 'bg-amber-50 text-amber-700 border-amber-200',
+        num: '5탄', id: 'teeball', name: '티볼', file: 'teeball_3d_board.html',
+        cat: 'field', venue: '야외', players: '10인제', accent: 'from-green-500 to-amber-500',
         rule: '한국티볼연맹 · 누간 18m · 배팅티 타격 · 전원 타격제 · 10명 수비',
-        desc: '배팅티 타격 방향별 주루 판단, 내·외야 중계 플레이, 태그업·더블플레이 등 초등 티볼 필수 상황 전술.',
-        features: '3D 다이아몬드 구장 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
+        features: '3D 다이아몬드 구장 · 20전술 · 빈 작전판 · 선수 이동 · 나만의 작전 · 퀴즈 · 규칙북'
       },
       {
-        num: '6탄', id: 'futsal', name: '초등 3D 풋살', file: 'futsal_3d_board.html',
-        cat: 'invasion', venue: '실내·외', players: '5대5', accent: 'from-cyan-600 to-blue-700', badge: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+        num: '6탄', id: 'futsal', name: '풋살', file: 'futsal_3d_board.html',
+        cat: 'invasion', venue: '실내·외', players: '5대5', accent: 'from-sky-500 to-blue-600',
         rule: '한국풋살연맹 초등부 · 30m×16m · 골대 3×2m · 3호 저탄성공 · 4초 룰',
-        desc: '다이아몬드(1-2-1) & 박스(2-2) 포메이션, 피보 연계·킥인 세트피스·전방 압박과 나만의 3D 풋살 작전.',
-        features: '5대5 3D 풋살장 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
+        features: '5대5 3D 풋살장 · 20전술 · 빈 작전판 · 선수 이동 · 나만의 작전 · 퀴즈 · 규칙북'
       },
       {
-        num: '7탄', id: 'floorball', name: '초등 3D 플로어볼', file: 'floorball_3d_board.html',
-        cat: 'invasion', venue: '실내', players: '6대6', accent: 'from-violet-600 to-indigo-600', badge: 'bg-violet-50 text-violet-700 border-violet-200',
+        num: '7탄', id: 'floorball', name: '플로어볼', file: 'floorball_3d_board.html',
+        cat: 'invasion', venue: '실내', players: '6대6', accent: 'from-violet-500 to-indigo-500',
         rule: '대한플로어볼협회 · 30m×16m 링크(링크보드) · 골대 뒤 공간 활용',
-        desc: '링크보드 벽패스·골대 뒤(그레츠키 존) 연계·2-1-2 공격 & 박스 수비, 하이 스틱·골키퍼 존 규정 마스터.',
-        features: '3D 링크보드 구장 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
+        features: '3D 링크보드 구장 · 20전술 · 빈 작전판 · 선수 이동 · 나만의 작전 · 퀴즈 · 규칙북'
       },
       {
-        num: '8탄', id: 'netball', name: '초등 3D 넷볼', file: 'netball_3d_board.html',
-        cat: 'invasion', venue: '실내', players: '7대7', accent: 'from-fuchsia-600 to-rose-600', badge: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200',
+        num: '8탄', id: 'netball', name: '넷볼', file: 'netball_3d_board.html',
+        cat: 'invasion', venue: '실내', players: '7대7', accent: 'from-fuchsia-500 to-rose-500',
         rule: '대한넷볼협회 · 30.5m×15.25m 3등분 코트 · 7포지션 구역 제한 · 3초 룰',
-        desc: 'GS·GA·WA·C·WD·GD·GK 7개 포지션의 활동 구역 시각화, 센터 패스 세트플레이, 풋워크·3피트(90cm) 수비.',
-        features: '7포지션 구역 3D · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
+        features: '7포지션 구역 3D · 20전술 · 빈 작전판 · 선수 이동 · 나만의 작전 · 퀴즈 · 규칙북'
       },
       {
-        num: '9탄', id: 'basketball', name: '초등 3D 정식 농구 (5대5)', file: 'basketball_3d_board.html',
-        cat: 'invasion', venue: '실내', players: '5대5', accent: 'from-orange-600 to-amber-600', badge: 'bg-orange-50 text-orange-700 border-orange-200',
+        num: '9탄', id: 'basketball', name: '농구', file: 'basketball_3d_board.html',
+        cat: 'invasion', venue: '실내', players: '5대5', accent: 'from-orange-500 to-amber-500',
         rule: '대한민국농구협회 초등부 · 28m×15m · 305cm 링 · 5호공 · 7분 4쿼터',
-        desc: '픽앤롤·기브앤고·패스트브레이크·2-3 지역방어·풀코트 프레스 등 정식 5대5 초등 농구 전술 완벽 구현.',
-        features: '3D 농구 코트 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
+        features: '3D 농구 코트 · 20전술 · 빈 작전판 · 선수 이동 · 나만의 작전 · 퀴즈 · 규칙북'
       },
       {
-        num: '10탄', id: 'ultimate', name: '초등 3D 플라잉디스크 (얼티미트)', file: 'ultimate_3d_board.html',
-        cat: 'invasion', venue: '야외', players: '7대7', accent: 'from-sky-600 to-teal-600', badge: 'bg-sky-50 text-sky-700 border-sky-200',
+        num: '10탄', id: 'ultimate', name: '플라잉디스크', file: 'ultimate_3d_board.html',
+        cat: 'invasion', venue: '야외', players: '7대7', accent: 'from-cyan-500 to-emerald-500',
         rule: '학교스포츠클럽 얼티미트 · 75m×37m · 엔드존 12.5m · 175g 디스크 · 스톨 10초',
-        desc: '버티컬·호리즌탈 스택, 덤프앤스윙, 컵 존 디펜스, 브릭 마크와 스포츠맨십(SOTG)을 담은 3D 얼티미트 보드.',
-        features: '3D 디스크 비행 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
+        features: '3D 디스크 비행 · 20전술 · 빈 작전판 · 선수 이동 · 나만의 작전 · 퀴즈 · 규칙북'
       },
       {
-        num: '11탄', id: 'soccer8', name: '초등 3D 8인제 축구', file: 'soccer8_3d_board.html',
-        cat: 'invasion', venue: '야외', players: '8대8', accent: 'from-green-600 to-emerald-700', badge: 'bg-green-50 text-green-700 border-green-200',
-        rule: '대한축구협회(KFA) 초등 8인제 · 64m×48m · 골대 5.7×2.15m · 4호공 · 오프사이드',
-        desc: '3-3-1 후방 빌드업(GK 골킥)·측면 오버래핑·오프사이드 라인 깨기·측면 압박 트랩까지 KFA 초등 8인제 완결판.',
-        features: '8대8 3D 천연잔디 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
+        num: '11탄', id: 'soccer8', name: '8인제 축구', file: 'soccer8_3d_board.html',
+        cat: 'invasion', venue: '야외', players: '8대8', accent: 'from-green-500 to-emerald-600',
+        rule: '대한축구협회(KFA) 초등 8인제 · 64m×48m · 골대 5.7×2.15m · 4호공',
+        features: '8대8 3D 잔디구장 · 20전술 · 빈 작전판 · 선수 이동 · 나만의 작전 · 퀴즈 · 규칙북'
       },
       {
-        num: '12탄', id: 'jokgu', name: '초등 3D 족구', file: 'jokgu_3d_board.html',
-        cat: 'net', venue: '실내·외', players: '4대4', accent: 'from-teal-600 to-emerald-600', badge: 'bg-teal-50 text-teal-700 border-teal-200',
-        rule: '대한민국족구협회(KJA) 초등부 · 13m×5.5m · 네트 90cm · 3바운드 3터치 · 15점제',
-        desc: 'A속공 안축 찍기·발등 드라이브·연타 드롭 페인트·이마 헤딩·자유지역 추격 세이브 등 초등 족구 20전술.',
-        features: '4대4 3D 족구장 · 20전술 · 나만의 3D 작전 · 판서/캡처 · 퀴즈 · 규칙북'
+        num: '12탄', id: 'jokgu', name: '족구', file: 'jokgu_3d_board.html',
+        cat: 'net', venue: '실내·외', players: '4대4', accent: 'from-teal-500 to-green-500',
+        rule: '대한민국족구협회(KJA) 초등부 · 13m×5.5m · 네트 90cm · 3바운드 3터치',
+        features: '4대4 3D 족구장 · 20전술 · 빈 작전판 · 선수 이동 · 나만의 작전 · 퀴즈 · 규칙북'
       }
     ];
 
@@ -323,8 +414,8 @@
       document.querySelectorAll('.cat-btn').forEach(btn => {
         const active = btn.dataset.cat === cat;
         btn.className = active
-          ? 'cat-btn px-2.5 py-1.5 rounded-lg bg-slate-900 text-white'
-          : 'cat-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-white';
+          ? 'cat-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-white shadow-sm'
+          : 'cat-btn px-3 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100';
       });
       renderSports();
     }
@@ -333,41 +424,38 @@
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       const filtered = SPORTS.filter(s => {
         if (activeCat !== 'all' && s.cat !== activeCat) return false;
-        if (q && !(s.name + ' ' + s.rule + ' ' + s.desc + ' ' + s.num).toLowerCase().includes(q)) return false;
+        if (q && !(s.name + ' ' + s.rule + ' ' + s.num + ' ' + s.players).toLowerCase().includes(q)) return false;
         return true;
       });
 
       const grid = document.getElementById('sportsGrid');
       if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300 text-sm font-bold text-slate-500">검색 조건에 맞는 종목이 없습니다.</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-14 bg-white rounded-3xl border border-dashed border-slate-300 text-sm font-bold text-slate-400">검색 결과가 없습니다.</div>`;
         return;
       }
 
       grid.innerHTML = filtered.map(s => `
-        <article class="sport-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between shadow-sm">
-          <div>
-            <div class="h-2 bg-gradient-to-r ${s.accent}"></div>
-            <div class="p-5 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${s.badge}">${s.num} · ${s.players}</span>
-                <span class="text-[11px] font-bold text-slate-400">${s.venue}</span>
-              </div>
-              <div>
-                <h3 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">${s.name}</h3>
-                <p class="text-[11px] font-bold text-teal-700 mt-1">${s.rule}</p>
-              </div>
-              <p class="text-xs text-slate-600 leading-relaxed">${s.desc}</p>
+        <article class="sport-card rounded-3xl overflow-hidden flex flex-col">
+          <a href="./${s.file}" class="block group">
+            <div class="relative overflow-hidden">
+              ${getCourtSvg(s.id)}
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-white/90 text-slate-800 shadow-sm">${s.num}</span>
+              <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900/55 backdrop-blur-sm text-white">${s.venue}</span>
             </div>
-          </div>
+            <div class="px-4 pt-3.5 pb-2 flex items-center justify-between gap-2">
+              <h2 class="text-lg font-black text-slate-900 tracking-tight group-hover:text-sky-600 transition-colors">${s.name}</h2>
+              <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-extrabold shrink-0">${s.players}</span>
+            </div>
+          </a>
 
-          <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
-            <button type="button" onclick="openSpecModal('${s.id}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition">
-              규정 요약
-            </button>
-            <a href="./${s.file}" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-teal-600 text-white text-xs font-extrabold flex items-center gap-1.5 transition shadow-sm">
-              <span>3D 보드 실행</span>
-              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          <div class="px-4 pb-4 pt-2 flex items-center gap-2 mt-auto">
+            <a href="./${s.file}" class="game-btn flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r ${s.accent} text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm">
+              <span>시작하기</span>
+              <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
             </a>
+            <button type="button" onclick="openSpecModal('${s.id}')" title="규정 요약" class="game-btn w-9 h-9 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+              <i data-lucide="info" class="w-4 h-4"></i>
+            </button>
           </div>
         </article>
       `).join('');
@@ -379,10 +467,8 @@
       if (!s) return;
       document.getElementById('specBadge').textContent = `${s.num} · ${s.players} · ${s.venue}`;
       document.getElementById('specTitle').textContent = s.name;
-      document.getElementById('specDesc').textContent = s.desc;
       document.getElementById('specRule').textContent = s.rule;
       document.getElementById('specFeatures').textContent = s.features;
-      document.getElementById('specFile').textContent = s.file;
       document.getElementById('specOpenLink').href = './' + s.file;
       document.getElementById('specModal').classList.remove('hidden');
       lucide.createIcons();

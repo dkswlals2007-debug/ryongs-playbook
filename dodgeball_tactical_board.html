@@ -7,18 +7,35 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap');
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
       padding: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
-      background-color: #0f172a;
-      color: #f8fafc;
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background: radial-gradient(circle at 8% 0%, rgba(56, 189, 248, 0.20), transparent 38%),
+                  radial-gradient(circle at 92% 4%, rgba(52, 211, 153, 0.18), transparent 38%),
+                  radial-gradient(circle at 50% 95%, rgba(251, 191, 36, 0.14), transparent 44%),
+                  #f8fbff;
+      color: #0f172a;
       overflow-x: hidden;
       min-height: 100%;
     }
+    .game-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: 0 10px 28px -14px rgba(15, 23, 42, 0.12);
+    }
+    .game-btn {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .game-btn:hover { transform: translateY(-1px); }
+    .game-btn:active { transform: translateY(1px) scale(0.98); }
+    #tacticButtons::-webkit-scrollbar { width: 6px; }
+    #tacticButtons::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+    #tacticButtons::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
     #viewport3D, #drawOverlay {
       touch-action: none;
       user-select: none;
@@ -33,7 +50,7 @@
     input[type="range"].timeline-slider::-webkit-slider-runnable-track {
       height: 6px;
       border-radius: 9999px;
-      background: #334155;
+      background: #cbd5e1;
     }
     input[type="range"].timeline-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
@@ -47,116 +64,128 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
     }
     .nav-tab.active, .tool-btn.active, .cam-btn.active, .rule-filter.active {
-      background-color: #0284c7;
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
       color: #ffffff;
-      border-color: #38bdf8;
+      border-color: #7dd3fc;
+      box-shadow: 0 4px 14px -2px rgba(14, 165, 233, 0.55);
     }
     .tactic-btn.active {
-      background-color: rgba(14, 165, 233, 0.25);
-      border-color: #38bdf8;
-      color: #ffffff;
+      background-color: #e0f2fe;
+      border-color: #0ea5e9;
+      color: #0369a1;
     }
+    .tactic-btn.active .text-white { color: #0c4a6e !important; }
     .color-dot.active {
       transform: scale(1.2);
-      box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #ffffff;
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0ea5e9;
     }
     .overlay-chip.active {
-      background-color: rgba(14, 165, 233, 0.22);
-      border-color: #38bdf8;
-      color: #e0f2fe;
+      background-color: #e0f2fe;
+      border-color: #0ea5e9;
+      color: #0369a1;
     }
   </style>
 </head>
-<body class="flex flex-col min-h-screen bg-slate-950 text-slate-100">
+<body class="flex flex-col min-h-screen text-slate-900">
 
-  <!-- Top Header -->
-  <header class="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 bg-slate-900 border-b border-slate-800 shrink-0">
-    <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400 shrink-0">
-        <i data-lucide="box" class="w-5 h-5"></i>
+  <!-- Top Game-Style Header -->
+  <header class="px-3 sm:px-5 py-2.5 bg-white/90 backdrop-blur-md border-b border-slate-200/90 shadow-sm sticky top-0 z-30 shrink-0">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 via-orange-500 to-amber-400 flex items-center justify-center text-white shadow-lg shadow-rose-500/30 shrink-0">
+          <i data-lucide="flame" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-700 border border-rose-200">룡쌤의 플레이북 · 1탄</span>
+            <h1 class="text-sm sm:text-lg font-black leading-tight tracking-tight text-slate-900">초등 3D 피구 전술 코치보드</h1>
+          </div>
+          
+        </div>
       </div>
-      <div>
-        <h1 class="text-sm sm:text-base font-extrabold leading-tight tracking-tight text-white">초등 3D 피구 전술 코치보드</h1>
-        <p class="text-[11px] text-slate-400 leading-tight hidden sm:block">학교스포츠클럽 초등 규칙(12 vs 12 · 9m×9m) · 실사 3D 시점 · 무료 웹앱</p>
-      </div>
-    </div>
 
-    <!-- Primary 3-Tab Navigation -->
-    <nav class="flex items-center gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-800">
-      <button type="button" data-tab="board" class="nav-tab active inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-transparent text-slate-300 hover:text-white transition">
-        <i data-lucide="cuboid" class="w-3.5 h-3.5"></i>
-        <span>3D 작전판</span>
-      </button>
-      <button type="button" data-tab="quiz" class="nav-tab inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-transparent text-slate-300 hover:text-white transition">
-        <i data-lucide="brain" class="w-3.5 h-3.5"></i>
-        <span>생각하는 퀴즈</span>
-      </button>
-      <button type="button" data-tab="rules" class="nav-tab inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-transparent text-slate-300 hover:text-white transition">
-        <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-        <span>초등 피구 규칙북</span>
-      </button>
-            <button type="button" onclick="openRyongCreditModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-700/80 flex items-center gap-1 transition" title="제작자 및 라이선스 안내">
-          <i data-lucide="info" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">안내</span>
+      <!-- Primary Pill Navigation -->
+      <nav class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200">
+        <button type="button" data-tab="board" class="nav-tab game-btn active inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/70">
+          <i data-lucide="cuboid" class="w-4 h-4"></i>
+          <span>3D 작전판</span>
+        </button>
+        <button type="button" data-tab="quiz" class="nav-tab game-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/70">
+          <i data-lucide="trophy" class="w-4 h-4"></i>
+          <span>생각하는 퀴즈</span>
+        </button>
+        <button type="button" data-tab="rules" class="nav-tab game-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/70">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>규칙북</span>
+        </button>
+        <button type="button" onclick="openRyongCreditModal()" class="game-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-white flex items-center gap-1" title="제작자 및 라이선스 안내">
+          <i data-lucide="info" class="w-4 h-4 text-sky-400"></i><span class="hidden sm:inline">안내</span>
         </button>
       </nav>
+    </div>
   </header>
 
   <!-- ===================================================================== -->
   <!-- TAB 1: 3D INTERACTIVE GYMNASIUM TACTICAL BOARD                        -->
   <!-- ===================================================================== -->
   <section id="tab-board" class="flex-1 flex flex-col">
-    <!-- Camera Presets & 3D Pen Drawing Toolbar -->
-    <div class="px-3 py-2 bg-slate-900/60 border-b border-slate-800">
-      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+    <!-- Camera Presets & Tactile Kid-Friendly Drawing Dock -->
+    <div class="px-3 sm:px-5 py-2.5 bg-white/75 backdrop-blur border-b border-slate-200/80">
+      <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
         <!-- Camera Angle Presets -->
-        <div class="flex flex-wrap items-center gap-1">
-          <span class="text-[11px] font-bold text-slate-400 mr-1 hidden sm:inline">카메라 시점:</span>
-          <button type="button" data-cam="broadcast" class="cam-btn active px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700 transition">중계 시점</button>
-          <button type="button" data-cam="thrower" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700 transition">투구자 시점</button>
-          <button type="button" data-cam="defender" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700 transition">수비수 시점</button>
-          <button type="button" data-cam="corner" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700 transition">코너 실사</button>
-          <button type="button" data-cam="top" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700 transition">탑뷰(2D)</button>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-extrabold text-sky-600 mr-1 hidden sm:inline">🎥 시점</span>
+          <button type="button" data-cam="broadcast" class="cam-btn game-btn active px-3 py-2 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-sm">중계 시점</button>
+          <button type="button" data-cam="thrower" class="cam-btn game-btn px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-sm">투구자</button>
+          <button type="button" data-cam="defender" class="cam-btn game-btn px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-sm">수비수</button>
+          <button type="button" data-cam="corner" class="cam-btn game-btn px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-sm">코너 실사</button>
+          <button type="button" data-cam="top" class="cam-btn game-btn px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-sm">탑뷰(2D)</button>
         </div>
 
-        <!-- Interaction Mode (Orbit 3D vs Draw on Screen) -->
+        <!-- Interaction Mode (Orbit 3D / Move / Draw / Full-Court Toggle) -->
         <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" data-tool="orbit" class="tool-btn active inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" title="드래그해서 3D 카메라 회전 / 휠 확대">
-            <i data-lucide="orbit" class="w-3.5 h-3.5"></i>
+          <button type="button" data-tool="orbit" class="tool-btn game-btn active inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 shadow-sm" title="드래그해서 3D 카메라 회전 / 휠 확대">
+            <i data-lucide="orbit" class="w-4 h-4"></i>
             <span>3D 회전</span>
           </button>
-          <button type="button" data-tool="pen" class="tool-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" title="현재 3D 화면 위에 펜으로 판서">
-            <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+          <button type="button" data-tool="pen" class="tool-btn game-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 shadow-sm" title="현재 3D 화면 위에 펜으로 판서">
+            <i data-lucide="pen-tool" class="w-4 h-4"></i>
             <span>펜</span>
           </button>
-          <button type="button" data-tool="arrow" class="tool-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" title="화살표 그리기">
-            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+          <button type="button" data-tool="arrow" class="tool-btn game-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 shadow-sm" title="화살표 그리기">
+            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
             <span>화살표</span>
           </button>
-          <button type="button" data-tool="zone" class="tool-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition" title="구역 원 표시">
-            <i data-lucide="circle-dashed" class="w-3.5 h-3.5"></i>
+          <button type="button" data-tool="zone" class="tool-btn game-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 shadow-sm" title="구역 원 표시">
+            <i data-lucide="circle-dashed" class="w-4 h-4"></i>
             <span>구역</span>
           </button>
 
-          <div class="flex items-center gap-1 px-0.5">
-            <button type="button" data-color="#facc15" class="color-dot active w-4 h-4 rounded-full bg-yellow-400 transition" title="노랑"></button>
-            <button type="button" data-color="#ffffff" class="color-dot w-4 h-4 rounded-full bg-white transition" title="흰색"></button>
-            <button type="button" data-color="#3b82f6" class="color-dot w-4 h-4 rounded-full bg-blue-500 transition" title="파랑"></button>
-            <button type="button" data-color="#ef4444" class="color-dot w-4 h-4 rounded-full bg-red-500 transition" title="빨강"></button>
+          <div class="flex items-center gap-1.5 px-1.5 py-1 rounded-xl bg-slate-50 border border-slate-200">
+            <button type="button" data-color="#facc15" class="color-dot active w-5 h-5 rounded-full bg-yellow-400 transition" title="노랑"></button>
+            <button type="button" data-color="#ffffff" class="color-dot w-5 h-5 rounded-full bg-white transition" title="흰색"></button>
+            <button type="button" data-color="#3b82f6" class="color-dot w-5 h-5 rounded-full bg-blue-500 transition" title="파랑"></button>
+            <button type="button" data-color="#ef4444" class="color-dot w-5 h-5 rounded-full bg-red-500 transition" title="빨강"></button>
           </div>
 
-          <button id="undoBtn" type="button" class="inline-flex items-center px-2 py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="판서 실행 취소">
-            <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+          <button id="undoBtn" type="button" class="game-btn inline-flex items-center px-2.5 py-2 rounded-xl text-xs bg-slate-100/90 hover:bg-slate-200 text-slate-700 border border-slate-200" title="판서 실행 취소">
+            <i data-lucide="undo-2" class="w-4 h-4"></i>
           </button>
-          <button id="clearDrawBtn" type="button" class="inline-flex items-center px-2 py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-rose-900/60 text-slate-200 border border-slate-700 transition" title="판서 지우기">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <button id="clearDrawBtn" type="button" class="game-btn inline-flex items-center px-2.5 py-2 rounded-xl text-xs bg-slate-100/90 hover:bg-rose-50 text-slate-700 border border-slate-200" title="판서 지우기">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
           </button>
 
-          <button id="toggleArcBtn" type="button" class="overlay-chip active inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 transition" title="3D 공 궤적 및 높이선 표시">
-            <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+          <button id="toggleArcBtn" type="button" class="overlay-chip game-btn active inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-100/90 text-slate-600 border border-slate-200" title="3D 공 궤적 및 높이선 표시">
+            <i data-lucide="activity" class="w-4 h-4"></i>
             <span class="hidden md:inline">3D 궤적</span>
           </button>
-          <button id="capturePngBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition" title="현재 3D 화면 + 판서 이미지 저장">
-            <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+          <button id="capturePngBtn" type="button" class="game-btn inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white shadow-md shadow-sky-500/25" title="현재 3D 화면 + 판서 이미지 저장">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            <span class="hidden xl:inline">캡처</span>
+          </button>
+          <button id="toggleFocusModeBtn" type="button" class="game-btn hidden lg:inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-extrabold bg-amber-50 hover:bg-amber-500/25 text-amber-700 border border-amber-400/40" title="전술 목록을 접어 3D 코트를 크게 보기">
+            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+            <span id="focusModeLabel">큰 화면</span>
           </button>
         </div>
       </div>
@@ -166,42 +195,42 @@
     <main class="flex-1 px-2 sm:px-4 py-3">
       <div class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
         <!-- 좌측 8컬럼: 3D 코트 + 실시간 텔레메트리 + 재생 컨트롤 + 생각/코치 포인트 -->
-        <div class="lg:col-span-8 flex flex-col gap-2.5">
+        <div id="boardLeftCol" class="lg:col-span-8 flex flex-col gap-2.5 transition-all">
           <!-- Live 3D Telemetry HUD: Thrower, Ball Height, Pass Count, 5-Second Rule -->
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-2 items-center">
             <!-- Coach Callout -->
-            <div class="xl:col-span-5 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 flex items-center gap-2.5">
+            <div class="xl:col-span-5 bg-white border border-slate-200 shadow-sm rounded-xl px-3 py-2 flex items-center gap-2.5">
               <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0 animate-pulse"></span>
               <div class="min-w-0">
-                <div id="tacticPhaseTitle" class="text-xs font-bold text-sky-300 truncate">[공격] 3패스 내외야 교차 공격</div>
-                <div id="tacticCoachNote" class="text-xs text-slate-200 truncate">청팀 내야 #9 공 소유!</div>
+                <div id="tacticPhaseTitle" class="text-xs font-bold text-sky-700 truncate">[공격] 3패스 내외야 교차 공격</div>
+                <div id="tacticCoachNote" class="text-xs text-slate-700 truncate">청팀 내야 #9 공 소유!</div>
               </div>
             </div>
 
             <!-- 3D Ball Height & Thrower Telemetry -->
             <div class="xl:col-span-7 flex flex-wrap items-center justify-between xl:justify-end gap-1.5 text-xs">
-              <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
-                <span class="text-slate-400">투구자</span>
-                <span id="throwerBadge" class="font-extrabold text-sky-300">청팀 내야 #9</span>
+              <div class="flex items-center gap-1.5 bg-white border border-slate-200 shadow-sm rounded-xl px-2.5 py-1.5">
+                <span class="text-slate-500">투구자</span>
+                <span id="throwerBadge" class="font-extrabold text-sky-700">청팀 내야 #9</span>
               </div>
-              <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
-                <span class="text-slate-400">공 높이</span>
-                <span id="ballHeightVal" class="font-mono font-extrabold text-amber-300">1.0m</span>
-                <span id="ballHeightTag" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">안전 높이</span>
+              <div class="flex items-center gap-1.5 bg-white border border-slate-200 shadow-sm rounded-xl px-2.5 py-1.5">
+                <span class="text-slate-500">공 높이</span>
+                <span id="ballHeightVal" class="font-mono font-extrabold text-amber-700">1.0m</span>
+                <span id="ballHeightTag" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 border border-emerald-200">안전 높이</span>
               </div>
-              <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
-                <span class="text-slate-400">패스</span>
+              <div class="flex items-center gap-1.5 bg-white border border-slate-200 shadow-sm rounded-xl px-2.5 py-1.5">
+                <span class="text-slate-500">패스</span>
                 <span id="passCountVal" class="font-extrabold text-sky-400">0 / 3</span>
-                <span id="passWarnTag" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">공격필수!</span>
+                <span id="passWarnTag" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 border border-amber-400/40">공격필수!</span>
               </div>
-              <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
-                <span class="text-slate-400">5초</span>
-                <div class="w-10 h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="flex items-center gap-1.5 bg-white border border-slate-200 shadow-sm rounded-xl px-2.5 py-1.5">
+                <span class="text-slate-500">5초</span>
+                <div class="w-10 h-2 bg-slate-100 rounded-full overflow-hidden">
                   <div id="fiveSecBar" class="h-full bg-emerald-400 transition-all duration-75" style="width: 20%;"></div>
                 </div>
-                <span id="fiveSecLabel" class="font-mono font-bold text-slate-200 w-7 text-right">0.8s</span>
+                <span id="fiveSecLabel" class="font-mono font-bold text-slate-700 w-7 text-right">0.8s</span>
               </div>
-              <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 font-bold">
+              <div class="flex items-center gap-1.5 bg-white border border-slate-200 shadow-sm rounded-xl px-2.5 py-1.5 font-bold">
                 <span class="text-blue-400">청 <span id="blueInCount" class="text-white">11</span></span>
                 <span class="text-slate-600">:</span>
                 <span class="text-red-400">홍 <span id="redInCount" class="text-white">11</span></span>
@@ -210,86 +239,86 @@
           </div>
 
           <!-- 3D WebGL Gymnasium Container + Transparent 2D Pen Drawing Overlay -->
-          <div id="stageWrapper" class="w-full h-[48vh] min-h-[340px] max-h-[540px] bg-slate-900 rounded-2xl border-2 border-slate-700/80 shadow-2xl overflow-hidden relative">
+          <div id="stageWrapper" class="w-full h-[48vh] min-h-[340px] max-h-[540px] bg-white rounded-2xl border-2 border-slate-200/80 shadow-2xl overflow-hidden relative">
             <div id="viewport3D" class="w-full h-full"></div>
             <canvas id="drawOverlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
 
             <!-- Floating Camera Zoom Controls -->
-            <div class="absolute bottom-3 right-3 flex items-center gap-1 bg-slate-950/80 backdrop-blur border border-slate-700/80 rounded-xl p-1 z-20">
-              <button id="zoomInBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-800 flex items-center justify-center text-slate-200 transition" title="확대">
+            <div class="absolute bottom-3 right-3 flex items-center gap-1 bg-white/90 backdrop-blur border border-slate-200/80 rounded-xl p-1 z-20">
+              <button id="zoomInBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-700 transition" title="확대">
                 <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
               </button>
-              <button id="zoomOutBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-800 flex items-center justify-center text-slate-200 transition" title="축소">
+              <button id="zoomOutBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-700 transition" title="축소">
                 <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
               </button>
-              <button id="resetCamBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-800 flex items-center justify-center text-slate-200 transition" title="카메라 초기화">
+              <button id="resetCamBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-700 transition" title="카메라 초기화">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
               </button>
             </div>
 
             <!-- On-Screen Hint Pill -->
-            <div id="stageHint" class="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/75 border border-slate-700/80 text-[11px] text-slate-200 z-20">
+            <div id="stageHint" class="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/75 border border-slate-200/80 text-[11px] text-slate-700 z-20">
               드래그로 3D 각도 회전 · 휠/버튼으로 확대 (내야 9m×9m 실측 비율)
             </div>
           </div>
 
           <!-- Playback Controls Bar -->
-          <div class="px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-xl flex flex-wrap items-center gap-3">
+          <div class="px-3.5 py-2.5 bg-white border border-slate-200 shadow-sm rounded-xl flex flex-wrap items-center gap-3">
             <div class="flex items-center gap-1.5">
-              <button id="restartBtn" type="button" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="처음으로">
+              <button id="restartBtn" type="button" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition" title="처음으로">
                 <i data-lucide="skip-back" class="w-4 h-4"></i>
               </button>
-              <button id="playPauseBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow transition" title="재생 / 일시정지 (Space)">
+              <button id="playPauseBtn" type="button" class="game-btn inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-xs sm:text-sm font-black shadow-lg shadow-sky-500/30" title="재생 / 일시정지 (Space)">
                 <i id="playIcon" data-lucide="play" class="w-4 h-4"></i>
                 <span id="playBtnText">3D 전술 재생</span>
               </button>
-              <select id="speedSelect" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold rounded-lg px-2 py-2 focus:outline-none focus:border-sky-400" title="재생 속도">
+              <select id="speedSelect" class="bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg px-2 py-2 focus:outline-none focus:border-sky-400" title="재생 속도">
                 <option value="0.5">천천히 (0.5x)</option>
                 <option value="1" selected>보통 (1.0x)</option>
                 <option value="1.5">빠르게 (1.5x)</option>
               </select>
             </div>
             <div class="flex-1 flex items-center gap-2.5 min-w-[180px]">
-              <span id="currentTimeLabel" class="text-xs font-mono text-sky-300 w-10 text-right shrink-0">0.0s</span>
+              <span id="currentTimeLabel" class="text-xs font-mono text-sky-700 w-10 text-right shrink-0">0.0s</span>
               <input id="timelineSlider" type="range" min="0" max="10" step="0.05" value="0" class="timeline-slider flex-1" />
-              <span id="durationLabel" class="text-xs font-mono text-slate-400 w-10 shrink-0">10.0s</span>
+              <span id="durationLabel" class="text-xs font-mono text-slate-500 w-10 shrink-0">10.0s</span>
             </div>
           </div>
 
           <!-- Thinking Prompt + Coach Key Point (2-column cards like Kinball) -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div class="bg-amber-950/35 border border-amber-500/30 rounded-xl p-3.5 flex flex-col justify-between gap-2">
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex flex-col justify-between gap-2">
               <div>
                 <div class="flex items-center justify-between gap-2 mb-1.5">
-                  <div class="flex items-center gap-1.5 text-amber-300 font-extrabold text-xs">
+                  <div class="flex items-center gap-1.5 text-amber-700 font-extrabold text-xs">
                     <i data-lucide="lightbulb" class="w-4 h-4 text-amber-400"></i>
                     <span>아이와 함께 생각해보기</span>
                   </div>
-                  <button id="goQuizFromBoardBtn" type="button" class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[11px] font-bold transition">
+                  <button id="goQuizFromBoardBtn" type="button" class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-500/30 border border-amber-400/40 text-amber-800 text-[11px] font-bold transition">
                     <span>퀴즈 확인</span>
                     <i data-lucide="chevron-right" class="w-3 h-3"></i>
                   </button>
                 </div>
-                <p id="thinkPromptText" class="text-xs text-slate-200 leading-relaxed"></p>
+                <p id="thinkPromptText" class="text-xs text-slate-700 leading-relaxed"></p>
               </div>
             </div>
-            <div class="bg-sky-950/35 border border-sky-500/30 rounded-xl p-3.5">
-              <div class="flex items-center gap-1.5 text-sky-300 font-extrabold text-xs mb-1.5">
+            <div class="bg-sky-50 border border-sky-200 rounded-xl p-3.5">
+              <div class="flex items-center gap-1.5 text-sky-700 font-extrabold text-xs mb-1.5">
                 <i data-lucide="sparkles" class="w-4 h-4 text-sky-400"></i>
                 <span>코치 핵심 포인트 (초등 피구)</span>
               </div>
-              <p id="tacticCoachPoint" class="text-xs text-slate-200 leading-relaxed"></p>
+              <p id="tacticCoachPoint" class="text-xs text-slate-700 leading-relaxed"></p>
             </div>
           </div>
         </div>
 
         <!-- 우측 4컬럼: 초등 피구 전술 라이브러리 (공격 10 · 수비 10 + 나만의 작전) -->
-        <aside class="lg:col-span-4 flex flex-col gap-3">
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-xl">
+        <aside id="boardRightAside" class="lg:col-span-4 flex flex-col gap-3">
+          <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-3.5 shadow-xl">
             <div class="flex items-center justify-between gap-2 mb-3">
               <div>
-                <h2 class="text-sm font-extrabold text-white">초등 피구 전술 라이브러리</h2>
-                <p class="text-[11px] text-slate-400">공격 10 · 수비 10 상황을 3D로 익혀보세요</p>
+                <h2 class="text-sm font-extrabold text-slate-900">초등 피구 전술 라이브러리</h2>
+                <p class="text-[11px] text-slate-500">공격 10 · 수비 10 상황을 3D로 익혀보세요</p>
               </div>
               <button id="openAddTacticBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition shrink-0">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -300,8 +329,8 @@
             <!-- 필터 버튼 -->
             <div class="flex items-center gap-1.5 mb-3">
               <button type="button" data-tfilter="all" class="tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition">전체 (20)</button>
-              <button type="button" data-tfilter="attack" class="tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">공격 (10)</button>
-              <button type="button" data-tfilter="defense" class="tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">수비 (10)</button>
+              <button type="button" data-tfilter="attack" class="tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">공격 (10)</button>
+              <button type="button" data-tfilter="defense" class="tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">수비 (10)</button>
             </div>
 
             <!-- 전술 카드 리스트 -->
@@ -309,23 +338,23 @@
           </div>
 
           <!-- 초등 12인제 구역·규칙 요약 카드 -->
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
-            <h3 class="text-xs font-extrabold text-slate-200 mb-2 flex items-center gap-1.5">
+          <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-3.5">
+            <h3 class="text-xs font-extrabold text-slate-700 mb-2 flex items-center gap-1.5">
               <i data-lucide="users" class="w-4 h-4 text-sky-400"></i>
               <span>초등 피구 12인제 핵심 구조 (내야 11 · 외야 1)</span>
             </h3>
             <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
-              <div class="bg-blue-950/50 border border-blue-500/30 rounded-xl p-2">
+              <div class="bg-blue-50 border border-blue-500/30 rounded-xl p-2">
                 <div class="font-extrabold text-blue-300 mb-0.5">청팀 내·외야</div>
-                <div class="text-slate-300">내야 11명<br/>외야 #12 협공</div>
+                <div class="text-slate-600">내야 11명<br/>외야 #12 협공</div>
               </div>
-              <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-2">
-                <div class="font-extrabold text-amber-300 mb-0.5">핵심 3규칙</div>
-                <div class="text-slate-300">최대 3패스<br/>5초 · 헤드어택</div>
+              <div class="bg-slate-100/80 border border-slate-200 rounded-xl p-2">
+                <div class="font-extrabold text-amber-700 mb-0.5">핵심 3규칙</div>
+                <div class="text-slate-600">최대 3패스<br/>5초 · 헤드어택</div>
               </div>
-              <div class="bg-rose-950/50 border border-rose-500/30 rounded-xl p-2">
-                <div class="font-extrabold text-rose-300 mb-0.5">홍팀 내·외야</div>
-                <div class="text-slate-300">내야 11명<br/>외야 #12 복귀</div>
+              <div class="bg-rose-50 border border-rose-200 rounded-xl p-2">
+                <div class="font-extrabold text-rose-700 mb-0.5">홍팀 내·외야</div>
+                <div class="text-slate-600">내야 11명<br/>외야 #12 복귀</div>
               </div>
             </div>
           </div>
@@ -339,7 +368,7 @@
   <!-- ===================================================================== -->
   <section id="tab-quiz" class="hidden flex-1 overflow-y-auto px-3 sm:px-6 py-5">
     <div class="max-w-4xl mx-auto flex flex-col gap-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <span class="inline-flex items-center gap-1 text-[11px] font-bold text-sky-400 uppercase tracking-wide">
             <i data-lucide="brain" class="w-3.5 h-3.5"></i>
@@ -349,31 +378,31 @@
         </div>
         <div class="flex items-center gap-3">
           <div class="text-right">
-            <div class="text-[11px] text-slate-400">내 전술 등급</div>
-            <div id="quizRankBadge" class="text-sm font-extrabold text-amber-300">피구 새싹</div>
+            <div class="text-[11px] text-slate-500">내 전술 등급</div>
+            <div id="quizRankBadge" class="text-sm font-extrabold text-amber-700">피구 새싹</div>
           </div>
-          <div class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-center">
-            <div class="text-[10px] text-slate-400">점수</div>
+          <div class="bg-slate-950 border border-slate-200 rounded-xl px-3.5 py-2 text-center">
+            <div class="text-[10px] text-slate-500">점수</div>
             <div id="quizScoreText" class="text-base font-extrabold text-sky-400">0 / 8</div>
           </div>
         </div>
       </div>
 
-      <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
         <div id="quizProgressBar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-300" style="width: 12.5%;"></div>
       </div>
 
-      <div id="quizCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 flex flex-col gap-4 shadow-xl">
+      <div id="quizCard" class="bg-white border border-slate-200 shadow-sm rounded-2xl p-4 sm:p-6 flex flex-col gap-4 shadow-xl">
         <div class="flex items-center justify-between gap-2">
-          <span id="quizCategoryPill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30">규칙 미션</span>
-          <span id="quizStepCounter" class="text-xs font-mono font-bold text-slate-400">문제 1 / 8</span>
+          <span id="quizCategoryPill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-700 border border-sky-200">규칙 미션</span>
+          <span id="quizStepCounter" class="text-xs font-mono font-bold text-slate-500">문제 1 / 8</span>
         </div>
-        <h3 id="quizQuestionText" class="text-base sm:text-lg font-bold text-white leading-snug"></h3>
-        <div id="quizDiagramBox" class="w-full bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex items-center justify-center"></div>
+        <h3 id="quizQuestionText" class="text-base sm:text-lg font-bold text-slate-900 leading-snug"></h3>
+        <div id="quizDiagramBox" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-center"></div>
         <div id="quizOptionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         <div id="quizFeedbackBox" class="hidden rounded-xl p-4 border">
           <div id="quizFeedbackTitle" class="text-sm font-extrabold mb-1"></div>
-          <p id="quizFeedbackBody" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+          <p id="quizFeedbackBody" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
           <div class="mt-3 flex justify-end">
             <button id="quizNextBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">
               <span id="quizNextBtnLabel">다음 문제</span>
@@ -383,18 +412,18 @@
         </div>
       </div>
 
-      <div id="quizResultCard" class="hidden bg-slate-900 border border-sky-500/40 rounded-2xl p-6 text-center flex flex-col items-center gap-3 shadow-xl">
-        <div class="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
+      <div id="quizResultCard" class="hidden bg-white border border-sky-500/40 rounded-2xl p-6 text-center flex flex-col items-center gap-3 shadow-xl">
+        <div class="w-14 h-14 rounded-2xl bg-amber-100 border border-amber-400/40 flex items-center justify-center text-amber-700">
           <i data-lucide="award" class="w-8 h-8"></i>
         </div>
         <h3 id="quizFinalTitle" class="text-xl font-extrabold text-white">미션 완료!</h3>
-        <p id="quizFinalSummary" class="text-sm text-slate-300 max-w-md"></p>
+        <p id="quizFinalSummary" class="text-sm text-slate-600 max-w-md"></p>
         <div class="flex flex-wrap items-center justify-center gap-2 mt-2">
           <button id="quizRestartBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
             <span>다시 도전하기</span>
           </button>
-          <button id="quizBackToBoardBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition">
+          <button id="quizBackToBoardBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold transition">
             <i data-lucide="cuboid" class="w-4 h-4"></i>
             <span>3D 작전판으로 돌아가기</span>
           </button>
@@ -408,21 +437,21 @@
   <!-- ===================================================================== -->
   <section id="tab-rules" class="hidden flex-1 overflow-y-auto px-3 sm:px-6 py-5">
     <div class="max-w-5xl mx-auto flex flex-col gap-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="bg-white border border-slate-200 shadow-sm rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400">
             <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
             학교스포츠클럽 초등부 피구 공식 규칙 (대한피구연맹 경기규칙 준용)
           </span>
           <h2 class="text-lg sm:text-xl font-extrabold text-white mt-0.5">한눈에 보는 초등 피구 공식 규칙북</h2>
-          <p class="text-xs text-slate-400 mt-1">규칙을 정확히 알면 반칙으로 공격권을 빼앗기지 않고 똑똑한 작전을 세울 수 있어요.</p>
+          <p class="text-xs text-slate-500 mt-1">규칙을 정확히 알면 반칙으로 공격권을 빼앗기지 않고 똑똑한 작전을 세울 수 있어요.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" data-rule-filter="all" class="rule-filter active px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 border border-slate-700 text-slate-300 transition">전체</button>
-          <button type="button" data-rule-filter="basic" class="rule-filter px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 border border-slate-700 text-slate-300 transition">기본 · 코트</button>
-          <button type="button" data-rule-filter="outsafe" class="rule-filter px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 border border-slate-700 text-slate-300 transition">아웃 · 세이프</button>
-          <button type="button" data-rule-filter="fouls" class="rule-filter px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 border border-slate-700 text-slate-300 transition">7대 핵심 파울</button>
+          <button type="button" data-rule-filter="all" class="rule-filter active px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 border border-slate-200 text-slate-600 transition">전체</button>
+          <button type="button" data-rule-filter="basic" class="rule-filter px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 border border-slate-200 text-slate-600 transition">기본 · 코트</button>
+          <button type="button" data-rule-filter="outsafe" class="rule-filter px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 border border-slate-200 text-slate-600 transition">아웃 · 세이프</button>
+          <button type="button" data-rule-filter="fouls" class="rule-filter px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 border border-slate-200 text-slate-600 transition">7대 핵심 파울</button>
         </div>
       </div>
       <div id="rulesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
@@ -432,14 +461,14 @@
   <!-- ===================================================================== -->
   <!-- MODAL: CUSTOM ATTACK / DEFENSE TACTIC CREATOR                         -->
   <!-- ===================================================================== -->
-  <div id="addTacticModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3">
-    <div class="w-full max-w-xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-      <div class="px-5 py-3.5 bg-slate-800/80 border-b border-slate-700 flex items-center justify-between">
+  <div id="addTacticModal" class="hidden fixed inset-0 bg-white/90 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+    <div class="w-full max-w-xl bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3.5 bg-slate-100/80 border-b border-slate-200 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i>
           <h3 class="text-sm sm:text-base font-extrabold text-white">나만의 피구 작전 만들기 (3D 자동 구현)</h3>
         </div>
-        <button id="closeAddTacticBtn" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition">
+        <button id="closeAddTacticBtn" type="button" class="p-1 rounded-lg text-slate-500 hover:text-white hover:bg-slate-200 transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -447,22 +476,22 @@
       <form id="customTacticForm" class="p-5 overflow-y-auto flex flex-col gap-3.5 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-slate-300 font-bold mb-1">작전 분류</label>
-            <select id="ctBadge" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100 focus:outline-none focus:border-sky-400">
+            <label class="block text-slate-600 font-bold mb-1">작전 분류</label>
+            <select id="ctBadge" class="w-full bg-slate-950 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:border-sky-400">
               <option value="공격">공격 작전</option>
               <option value="수비">수비 작전</option>
             </select>
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-slate-300 font-bold mb-1">작전 이름 *</label>
-            <input id="ctName" type="text" required placeholder="예: 우리 반 번개 외야 크로스 슛" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-400" />
+            <label class="block text-slate-600 font-bold mb-1">작전 이름 *</label>
+            <input id="ctName" type="text" required placeholder="예: 우리 반 번개 외야 크로스 슛" class="w-full bg-slate-950 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:border-sky-400" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-slate-300 font-bold mb-1">1단계: 공 잡은 선수 (투구자)</label>
-            <select id="ctThrower1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100">
+            <label class="block text-slate-600 font-bold mb-1">1단계: 공 잡은 선수 (투구자)</label>
+            <select id="ctThrower1" class="w-full bg-slate-950 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800">
               <option value="A9">청팀 내야 #9 (전위 중앙)</option>
               <option value="A8">청팀 내야 #8 (전위 왼쪽)</option>
               <option value="A11">청팀 내야 #11 (전위 오른쪽)</option>
@@ -472,8 +501,8 @@
             </select>
           </div>
           <div>
-            <label class="block text-slate-300 font-bold mb-1">1단계 행동 (패스 또는 바로 슛)</label>
-            <select id="ctAction1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100">
+            <label class="block text-slate-600 font-bold mb-1">1단계 행동 (패스 또는 바로 슛)</label>
+            <select id="ctAction1" class="w-full bg-slate-950 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800">
               <option value="pass_out">우리 외야(#12)에게 높은 패스 (2.4m)</option>
               <option value="pass_in">우리 내야 전위(#9/#2)로 빠른 패스 (1.8m)</option>
               <option value="shoot_low">상대 하체(0.6m)로 바로 강슛!</option>
@@ -484,8 +513,8 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-slate-300 font-bold mb-1">2단계 마무리 공격/수비</label>
-            <select id="ctAction2" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100">
+            <label class="block text-slate-600 font-bold mb-1">2단계 마무리 공격/수비</label>
+            <select id="ctAction2" class="w-full bg-slate-950 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800">
               <option value="corner_shoot">외야 코너 이동 후 대각선 강슛!</option>
               <option value="center_shoot">중앙 밀집 구간 직선 강슛!</option>
               <option value="save_catch">튕긴 공 옆 친구가 달려가 세이프 캐치!</option>
@@ -493,8 +522,8 @@
             </select>
           </div>
           <div>
-            <label class="block text-slate-300 font-bold mb-1">마무리 투구 높이 (3D 궤적)</label>
-            <select id="ctHeight" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-slate-100">
+            <label class="block text-slate-600 font-bold mb-1">마무리 투구 높이 (3D 궤적)</label>
+            <select id="ctHeight" class="w-full bg-slate-950 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-800">
               <option value="0.6">허벅지·무릎 높이 (0.6m · 추천 안전 높이)</option>
               <option value="1.05">가슴 높이 직선구 (1.05m · 빠른 강슛)</option>
               <option value="1.5">어깨·머리 근처 (1.5m · 헤드어택 주의!)</option>
@@ -504,17 +533,17 @@
         </div>
 
         <div>
-          <label class="block text-slate-300 font-bold mb-1">작전 설명 / 코치 포인트</label>
-          <textarea id="ctNote" rows="2" placeholder="예: 외야수가 코너로 빠르게 움직여 상대가 겹칠 때 허벅지 높이로 던져요!" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-400"></textarea>
+          <label class="block text-slate-600 font-bold mb-1">작전 설명 / 코치 포인트</label>
+          <textarea id="ctNote" rows="2" placeholder="예: 외야수가 코너로 빠르게 움직여 상대가 겹칠 때 허벅지 높이로 던져요!" class="w-full bg-slate-950 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:border-sky-400"></textarea>
         </div>
 
         <div>
-          <label class="block text-slate-300 font-bold mb-1">아이들과 함께 생각해 볼 질문 (선택)</label>
-          <input id="ctThink" type="text" placeholder="예: 이 작전을 쓸 때 오버라인을 피하려면 어디서 멈춰야 할까요?" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-400" />
+          <label class="block text-slate-600 font-bold mb-1">아이들과 함께 생각해 볼 질문 (선택)</label>
+          <input id="ctThink" type="text" placeholder="예: 이 작전을 쓸 때 오버라인을 피하려면 어디서 멈춰야 할까요?" class="w-full bg-slate-950 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:border-sky-400" />
         </div>
 
-        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-800">
-          <button id="cancelAddTacticBtn" type="button" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition">취소</button>
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-200">
+          <button id="cancelAddTacticBtn" type="button" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold transition">취소</button>
           <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow transition">저장하고 3D로 보기</button>
         </div>
       </form>
@@ -522,7 +551,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-slate-800/95 border border-sky-400/40 text-xs font-semibold text-white shadow-xl opacity-0 transition-opacity duration-200 z-50">
+  <div id="toast" class="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-slate-100/95 border border-sky-400/40 text-xs font-semibold text-white shadow-xl opacity-0 transition-opacity duration-200 z-50">
     알림
   </div>
 
@@ -2233,23 +2262,23 @@
           const teamStr = throwerObj.team === 'A' ? '청팀' : '홍팀';
           const roleStr = throwerObj.role === 'out' ? '외야' : '내야';
           throwerBadge.textContent = `${teamStr} ${roleStr} #${throwerObj.num}`;
-          throwerBadge.className = throwerObj.team === 'A' ? 'font-extrabold text-sky-300' : 'font-extrabold text-rose-300';
+          throwerBadge.className = throwerObj.team === 'A' ? 'font-extrabold text-sky-700' : 'font-extrabold text-rose-700';
         }
 
         const hVal = Math.max(0.2, b.y);
         ballHeightVal.textContent = `${hVal.toFixed(2)}m`;
         if (hVal >= 1.75) {
           ballHeightTag.textContent = '하이 패스';
-          ballHeightTag.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30';
+          ballHeightTag.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 border border-sky-200';
         } else if (hVal >= 1.25) {
           ballHeightTag.textContent = '머리 높이 주의';
-          ballHeightTag.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/30';
+          ballHeightTag.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-200';
         } else if (hVal <= 0.85) {
           ballHeightTag.textContent = '하체 안전 슛';
-          ballHeightTag.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+          ballHeightTag.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 border border-emerald-200';
         } else {
           ballHeightTag.textContent = '가슴 높이';
-          ballHeightTag.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30';
+          ballHeightTag.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 border border-amber-200';
         }
 
         passCountVal.textContent = `${frame.passCount} / 3`;
@@ -2586,7 +2615,7 @@
             const active = b.dataset.tfilter === tacticFilter;
             b.className = active
               ? 'tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition'
-              : 'tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+              : 'tfilter-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
           });
           renderTacticButtons();
         });
@@ -2628,13 +2657,13 @@
           const card = document.createElement('div');
           card.className = `tactic-btn w-full text-left p-3 rounded-xl border cursor-pointer transition relative ${
             active
-              ? 'active bg-sky-950/70 border-sky-400 shadow-md ring-1 ring-sky-400/50'
-              : 'bg-slate-800/70 border-slate-700/80 hover:bg-slate-800 hover:border-slate-600'
+              ? 'active bg-sky-50 border-sky-400 shadow-md ring-1 ring-sky-400/50'
+              : 'bg-white border-slate-200/80 hover:bg-slate-100 hover:border-slate-600'
           }`;
 
           const badgeCls = t.badge === '공격'
-            ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
-            : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+            ? 'bg-rose-100 text-rose-700 border-rose-200'
+            : 'bg-emerald-100 text-emerald-700 border-emerald-200';
           const catLabel = t.category || (t.isCustom ? '내 작전 · 3D 자동 구현' : `교본 · ${t.badge}`);
           const descText = t.summary || (t.keyframes && t.keyframes[0] ? t.keyframes[0].note : '');
 
@@ -2642,12 +2671,12 @@
             <div class="flex items-center justify-between gap-2 mb-1">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${badgeCls} shrink-0">${t.badge}</span>
-                <span class="text-[10px] font-bold text-slate-400 truncate">${catLabel}</span>
+                <span class="text-[10px] font-bold text-slate-500 truncate">${catLabel}</span>
               </div>
-              <span class="text-[10px] font-mono text-slate-400 shrink-0">${t.duration.toFixed(1)}s</span>
+              <span class="text-[10px] font-mono text-slate-500 shrink-0">${t.duration.toFixed(1)}s</span>
             </div>
-            <div class="text-xs font-extrabold ${active ? 'text-white' : 'text-slate-100'} leading-snug pr-5">${t.name}</div>
-            <p class="text-[11px] text-slate-400 mt-1 line-clamp-2 leading-relaxed">${descText}</p>
+            <div class="text-xs font-extrabold ${active ? 'text-white' : 'text-slate-800'} leading-snug pr-5">${t.name}</div>
+            <p class="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">${descText}</p>
           `;
 
           card.addEventListener('click', () => selectTactic(i));
@@ -2655,14 +2684,43 @@
           if (t.isCustom) {
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
-            delBtn.className = 'absolute top-2.5 right-2.5 p-1 rounded-md text-slate-400 hover:text-rose-400 hover:bg-slate-900 transition';
+            delBtn.className = 'absolute top-2.5 right-2.5 p-1 rounded-md text-slate-500 hover:text-rose-400 hover:bg-white transition';
             delBtn.title = '내가 만든 작전 삭제';
             delBtn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>';
             delBtn.addEventListener('click', (e) => {
               e.stopPropagation();
               customTactics = customTactics.filter(ct => ct.id !== t.id);
               saveCustomTactics();
-              selectTactic(0);
+      
+      // Full-Court Focus Mode (Collapse/Expand Right Tactical Library for Smartboards & Tablets)
+      const toggleFocusModeBtn = document.getElementById('toggleFocusModeBtn');
+      const focusModeLabel = document.getElementById('focusModeLabel');
+      const boardLeftCol = document.getElementById('boardLeftCol');
+      const boardRightAside = document.getElementById('boardRightAside');
+      let isFocusMode = false;
+      if (toggleFocusModeBtn && boardLeftCol && boardRightAside) {
+        toggleFocusModeBtn.addEventListener('click', () => {
+          isFocusMode = !isFocusMode;
+          if (isFocusMode) {
+            boardRightAside.classList.add('hidden');
+            boardLeftCol.classList.remove('lg:col-span-8');
+            boardLeftCol.classList.add('lg:col-span-12');
+            stageWrapper.classList.remove('h-[48vh]', 'max-h-[540px]');
+            stageWrapper.classList.add('h-[64vh]', 'max-h-[700px]');
+            if (focusModeLabel) focusModeLabel.textContent = '전술 목록';
+          } else {
+            boardRightAside.classList.remove('hidden');
+            boardLeftCol.classList.remove('lg:col-span-12');
+            boardLeftCol.classList.add('lg:col-span-8');
+            stageWrapper.classList.remove('h-[64vh]', 'max-h-[700px]');
+            stageWrapper.classList.add('h-[48vh]', 'max-h-[540px]');
+            if (focusModeLabel) focusModeLabel.textContent = '큰 화면';
+          }
+          requestAnimationFrame(() => resizeAll());
+        });
+      }
+
+        selectTactic(0);
               showToast(`"${t.name}" 작전을 삭제했습니다.`);
             });
             card.appendChild(delBtn);
@@ -2908,8 +2966,8 @@
         q.options.forEach((optText, idx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'text-left p-3.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-100 transition flex items-start gap-2.5';
-          btn.innerHTML = `<span class="w-6 h-6 rounded-lg bg-slate-900 border border-slate-700 text-sky-400 font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span><span>${optText}</span>`;
+          btn.className = 'text-left p-3.5 rounded-xl bg-slate-100/90 hover:bg-slate-200 border border-slate-200 text-xs sm:text-sm font-medium text-slate-800 transition flex items-start gap-2.5';
+          btn.innerHTML = `<span class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-sky-400 font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span><span>${optText}</span>`;
           btn.addEventListener('click', () => handleQuizAnswer(idx));
           quizOptionsContainer.appendChild(btn);
         });
@@ -2921,25 +2979,30 @@
         state.quizAnswered = true;
         const q = QUIZ_QUESTIONS[state.quizIndex];
         const isCorrect = chosenIdx === q.correct;
-        if (isCorrect) state.quizScore++;
+        if (isCorrect) {
+          state.quizScore++;
+          if (typeof window.confetti === 'function') {
+            window.confetti({ particleCount: 45, spread: 60, origin: { y: 0.72 } });
+          }
+        }
         updateQuizRank();
 
         quizOptionsContainer.querySelectorAll('button').forEach((b, i) => {
           b.disabled = true;
-          b.classList.remove('hover:bg-slate-700');
-          if (i === q.correct) b.classList.add('bg-emerald-900/50', 'border-emerald-400', 'text-emerald-100');
-          else if (i === chosenIdx && !isCorrect) b.classList.add('bg-rose-900/50', 'border-rose-400', 'text-rose-100');
+          b.classList.remove('hover:bg-slate-200');
+          if (i === q.correct) b.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-100');
+          else if (i === chosenIdx && !isCorrect) b.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-100');
           else b.classList.add('opacity-50');
         });
 
-        quizFeedbackBox.classList.remove('hidden', 'bg-emerald-950/60', 'border-emerald-500/40', 'bg-rose-950/60', 'border-rose-500/40');
+        quizFeedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-500/40', 'bg-rose-50', 'border-rose-500/40');
         if (isCorrect) {
-          quizFeedbackBox.classList.add('bg-emerald-950/60', 'border-emerald-500/40');
-          quizFeedbackTitle.className = 'text-sm font-extrabold text-emerald-300 mb-1';
+          quizFeedbackBox.classList.add('bg-emerald-50', 'border-emerald-500/40');
+          quizFeedbackTitle.className = 'text-sm font-extrabold text-emerald-700 mb-1';
           quizFeedbackTitle.textContent = '정답이에요! 아주 똑똑한 판단입니다.';
         } else {
-          quizFeedbackBox.classList.add('bg-rose-950/60', 'border-rose-500/40');
-          quizFeedbackTitle.className = 'text-sm font-extrabold text-rose-300 mb-1';
+          quizFeedbackBox.classList.add('bg-rose-50', 'border-rose-500/40');
+          quizFeedbackTitle.className = 'text-sm font-extrabold text-rose-700 mb-1';
           quizFeedbackTitle.textContent = '아쉬워요! 규칙과 전술을 함께 확인해 볼까요?';
         }
         quizFeedbackBody.textContent = q.explanation;
@@ -2954,6 +3017,10 @@
           quizCard.classList.add('hidden');
           quizResultCard.classList.remove('hidden');
           quizFinalTitle.textContent = `${quizRankBadge.textContent} 달성! (${state.quizScore} / ${QUIZ_QUESTIONS.length}점)`;
+          if (typeof window.confetti === 'function') {
+            window.confetti({ particleCount: 90, spread: 75, origin: { x: 0.25, y: 0.65 } });
+            window.confetti({ particleCount: 90, spread: 75, origin: { x: 0.75, y: 0.65 } });
+          }
           quizFinalSummary.textContent = state.quizScore >= 7
             ? '초등 학교스포츠클럽 피구 규칙과 핵심 전술을 완벽하게 이해했어요! 이제 3D 작전판에서 나만의 작전도 만들어 보세요.'
             : '잘했어요! 헷갈렸던 파울과 수비 대형을 규칙북과 3D 작전판에서 다시 확인해 보세요.';
@@ -2971,19 +3038,19 @@
         const list = state.ruleFilter === 'all' ? RULES_DATA : RULES_DATA.filter(r => r.cat === state.ruleFilter);
         list.forEach(rule => {
           const card = document.createElement('article');
-          card.className = 'bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3';
-          const tagStyle = rule.cat === 'fouls' ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-            : rule.cat === 'outsafe' ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-              : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+          card.className = 'bg-white border border-slate-200 shadow-sm rounded-2xl p-4 flex flex-col justify-between gap-3';
+          const tagStyle = rule.cat === 'fouls' ? 'bg-rose-50 text-rose-700 border-rose-200'
+            : rule.cat === 'outsafe' ? 'bg-amber-50 text-amber-700 border-amber-200'
+              : 'bg-sky-50 text-sky-700 border-sky-200';
           card.innerHTML = `
             <div>
               <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold border ${tagStyle} mb-2">${rule.tag}</span>
               <h3 class="text-sm sm:text-base font-bold text-white mb-1.5">${rule.title}</h3>
-              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${rule.body}</p>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${rule.body}</p>
             </div>
-            <div class="bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 text-xs text-emerald-300 flex items-start gap-2">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-emerald-700 flex items-start gap-2">
               <span class="font-extrabold shrink-0">실전 팁:</span>
-              <span class="text-slate-200">${rule.tip}</span>
+              <span class="text-slate-700">${rule.tip}</span>
             </div>`;
           rulesGrid.appendChild(card);
         });
@@ -3239,7 +3306,7 @@
         blankBtn.type = 'button';
         blankBtn.id = 'btnRyongBlankBoard';
         blankBtn.title = '기본 선수와 공만 배치된 깨끗한 빈 작전판으로 전환';
-        blankBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-indigo-400/70 bg-indigo-950/85 text-indigo-200 hover:bg-indigo-800 hover:text-white shadow-sm transition cursor-pointer select-none';
+        blankBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-indigo-400/70 bg-indigo-50 text-indigo-800 hover:bg-indigo-50 hover:text-white shadow-sm transition cursor-pointer select-none';
         blankBtn.innerHTML = '<span>📋 빈 작전판</span>';
         blankAnchor.insertAdjacentElement('afterend', blankBtn);
 
@@ -3247,7 +3314,7 @@
         resetBlankBtn.type = 'button';
         resetBlankBtn.id = 'btnRyongBlankReset';
         resetBlankBtn.title = '빈 작전판 기본 대형으로 선수·공 재정렬';
-        resetBlankBtn.className = 'hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-bold border border-slate-500/70 bg-slate-900/90 text-slate-100 hover:bg-slate-700 shadow-sm transition cursor-pointer select-none';
+        resetBlankBtn.className = 'hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-bold border border-slate-500/70 bg-white/90 text-slate-800 hover:bg-slate-200 shadow-sm transition cursor-pointer select-none';
         resetBlankBtn.innerHTML = '<span>↺ 대형 정렬</span>';
         blankBtn.insertAdjacentElement('afterend', resetBlankBtn);
 
@@ -3301,7 +3368,7 @@
             }
             setMoveMode(true);
           } else {
-            blankBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-indigo-400/70 bg-indigo-950/85 text-indigo-200 hover:bg-indigo-800 hover:text-white shadow-sm transition cursor-pointer select-none';
+            blankBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-indigo-400/70 bg-indigo-50 text-indigo-800 hover:bg-indigo-50 hover:text-white shadow-sm transition cursor-pointer select-none';
             blankBtn.innerHTML = '<span>📋 빈 작전판</span>';
             resetBlankBtn.classList.add('hidden');
             if (subEl) {
@@ -3356,26 +3423,26 @@
   </script>
 
   <!-- 룡쌤의 플레이북 (Ryong's Playbook) 제작자 크레딧 · 라이선스 푸터 -->
-  <div id="ryongCreditBar" class="w-full bg-slate-900 text-slate-300 border-t border-slate-800 px-4 py-2 text-[11px] sm:text-xs shrink-0">
+  <div id="ryongCreditBar" class="w-full bg-white text-slate-600 border-t border-slate-200 px-4 py-2 text-[11px] sm:text-xs shrink-0">
     <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="font-extrabold text-white">© 2027 룡쌤의 플레이북 (Ryong's Playbook)</span>
+        <span class="font-extrabold text-slate-900">© 2027 룡쌤의 플레이북 (Ryong's Playbook)</span>
         <span class="text-slate-500">·</span>
         <span>초등 3D 피구 전술 코치보드 v1.0</span>
       </div>
       <div class="flex items-center gap-2.5 flex-wrap">
-        <span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-200 font-semibold">CC BY-NC-SA 4.0 · 출처 표기 · 비영리 학교 수업 무료</span>
-        <button type="button" onclick="openRyongCreditModal()" class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-2">제작자 · 라이선스 안내</button>
+        <span class="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-semibold">CC BY-NC-SA 4.0 · 출처 표기 · 비영리 학교 수업 무료</span>
+        <button type="button" onclick="openRyongCreditModal()" class="text-sky-700 hover:text-sky-800 font-bold underline underline-offset-2">제작자 · 라이선스 안내</button>
       </div>
     </div>
   </div>
 
   <!-- 제작자 · 라이선스 안내 모달 -->
-  <div id="ryongCreditModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeRyongCreditModal()">
+  <div id="ryongCreditModal" class="hidden fixed inset-0 z-50 bg-white/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeRyongCreditModal()">
     <div class="bg-white text-slate-900 rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3.5">
       <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
         <div>
-          <span class="inline-block px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-extrabold tracking-wide mb-1">RYONG'S PLAYBOOK</span>
+          <span class="inline-block px-2 py-0.5 rounded-full bg-white text-white text-[10px] font-extrabold tracking-wide mb-1">RYONG'S PLAYBOOK</span>
           <h3 class="text-base font-extrabold text-slate-900">룡쌤의 플레이북 (Ryong's Playbook)</h3>
         </div>
         <button type="button" onclick="closeRyongCreditModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="닫기">
@@ -3404,7 +3471,7 @@
       </div>
 
       <div class="flex justify-end pt-1">
-        <button type="button" onclick="closeRyongCreditModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">확인</button>
+        <button type="button" onclick="closeRyongCreditModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-white text-xs font-bold">확인</button>
       </div>
     </div>
   </div>
@@ -3482,6 +3549,19 @@
       c.fillText(text, x + padX, y + boxH / 2 + 0.5);
       c.restore();
     }
+  </script>
+
+  <script id="rp-db-home">
+    window.addEventListener('DOMContentLoaded', () => {
+      const hdr = document.querySelector('header > div > div');
+      if (hdr && !hdr.querySelector('.rp-home-btn')) {
+        const a = document.createElement('a');
+        a.href = './index.html';
+        a.className = 'rp-home-btn px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 border border-slate-200 text-xs font-extrabold flex items-center gap-1 shrink-0';
+        a.textContent = '← 12종목';
+        hdr.insertBefore(a, hdr.firstChild);
+      }
+    });
   </script>
 </body>
 </html>
