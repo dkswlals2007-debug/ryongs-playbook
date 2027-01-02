@@ -11,7 +11,7 @@
 
 * **종목별 20종 전술 + 나만의 3D 작전**: 공격 10종·수비 10종 기본 전술에 더해, 교사·학생이 직접 단계를 입력하면 3D 애니메이션으로 자동 구현되는 `+ 나만의 작전` 기능을 제공합니다.
 
-* **수업용 판서·시점 전환·캡처**: 5종 카메라 프리셋과 자유 회전/확대, 2D 펜·화살표·구역 판서, `선수표시` 토글 및 워터마크 PNG 캡처를 지원합니다.
+* **빈 작전판 · 개별 선수·공 직접 드래그 & 수업용 판서**: **`📋 빈 작전판`** 모드로 경기장과 기본 선수·공만 깔끔하게 띄운 뒤, 전자칠판·태블릿에서 **`✋ 선수 이동`**으로 원하는 선수나 공을 직접 끌어 배치하며 **`펜`·`화살표`·`구역`** 판서로 즉석 지도할 수 있습니다(5종 카메라 프리셋·`선수표시` 토글·워터마크 PNG 캡처 지원).
 
 * **생각하는 퀴즈 & 초등 공식 규칙북**: 종목별 8문항 인터랙티브 SVG 퀴즈와 12장 필터형 규칙 카드로 경기 규칙을 쉽고 정확하게 익힐 수 있습니다.
 
@@ -23,29 +23,29 @@
 
 ## 수록 종목 (12종목)
 
- 1. [1탄 초등 3D 피구](https://www.google.com/search?q=https%3A%2F%2Fdkswlals2007-debug.github.io%2Fryongs-playbook%2Fdodgeball_tactical_board.html) (`dodgeball_tactical_board.html`) — 12인제 · 18m×9m
+ 1. [1탄 초등 3D 피구](https://dkswlals2007-debug.github.io/ryongs-playbook/dodgeball_tactical_board.html) (`dodgeball_tactical_board.html`) — 12인제 · 18m×9m
 
- 2. [2탄 초등 3D 킨볼](https://www.google.com/search?q=https%3A%2F%2Fdkswlals2007-debug.github.io%2Fryongs-playbook%2Fkinball_3d_board.html) (`kinball_3d_board.html`) — 3팀 12인제 · 1.22m 대형공
+ 2. [2탄 초등 3D 킨볼](https://dkswlals2007-debug.github.io/ryongs-playbook/kinball_3d_board.html) (`kinball_3d_board.html`) — 3팀 12인제 · 1.22m 대형공
 
- 3. [3탄 초등 3D 배드민턴 복식](https://www.google.com/search?q=https%3A%2F%2Fdkswlals2007-debug.github.io%2Fryongs-playbook%2Fbadminton_3d_board.html) (`badminton_3d_board.html`) — 2대2 · 13.4m×6.1m
+ 3. [3탄 초등 3D 배드민턴 복식](https://dkswlals2007-debug.github.io/ryongs-playbook/badminton_3d_board.html) (`badminton_3d_board.html`) — 2대2 · 13.4m×6.1m
 
- 4. [4탄 초등 3D 9인제 배구](https://www.google.com/search?q=https%3A%2F%2Fdkswlals2007-debug.github.io%2Fryongs-playbook%2Fvolleyball_3d_board.html) (`volleyball_3d_board.html`) — 9대9 · 네트 190cm
+ 4. [4탄 초등 3D 9인제 배구](https://dkswlals2007-debug.github.io/ryongs-playbook/volleyball_3d_board.html) (`volleyball_3d_board.html`) — 9대9 · 네트 190cm
 
- 5. [5탄 초등 3D 티볼](https://www.google.com/search?q=https%3A%2F%2Fdkswlals2007-debug.github.io%2Fryongs-playbook%2Fteeball_3d_board.html) (`teeball_3d_board.html`) — 10인제 · 누간 18m
+ 5. [5탄 초등 3D 티볼](https://dkswlals2007-debug.github.io/ryongs-playbook/teeball_3d_board.html) (`teeball_3d_board.html`) — 10인제 · 누간 18m
 
- 6. [6탄 초등 3D 풋살](https://www.google.com/search?q=https%3A%2F%2Fdkswlals2007-debug.github.io%2Fryongs-playbook%2Ffutsal_3d_board.html) (`futsal_3d_board.html`) — 5대5 · 30m×16m · 4초 룰
+ 6. [6탄 초등 3D 풋살](https://dkswlals2007-debug.github.io/ryongs-playbook/futsal_3d_board.html) (`futsal_3d_board.html`) — 5대5 · 30m×16m · 4초 룰
 
- 7. [7탄 초등 3D 플로어볼](https://www.google.com/search?q=https%3A%2F%2Fdkswlals2007-debug.github.io%2Fryongs-playbook%2Ffloorball_3d_board.html) (`floorball_3d_board.html`) — 6대6 · 30m×16m 링크보드
+ 7. [7탄 초등 3D 플로어볼](https://dkswlals2007-debug.github.io/ryongs-playbook/floorball_3d_board.html) (`floorball_3d_board.html`) — 6대6 · 30m×16m 링크보드
 
- 8. [8탄 초등 3D 넷볼](https://www.google.com/search?q=https%3A%2F%2Fdkswlals2007-debug.github.io%2Fryongs-playbook%2Fnetball_3d_board.html) (`netball_3d_board.html`) — 7대7 · 3등분 코트 · 3초 룰
+ 8. [8탄 초등 3D 넷볼](https://dkswlals2007-debug.github.io/ryongs-playbook/netball_3d_board.html) (`netball_3d_board.html`) — 7대7 · 3등분 코트 · 3초 룰
 
- 9. [9탄 초등 3D 정식 농구 (5대5)](https://www.google.com/search?q=https%3A%2F%2Fdkswlals2007-debug.github.io%2Fryongs-playbook%2Fbasketball_3d_board.html) (`basketball_3d_board.html`) — 5대5 · 28m×15m · 5호공
+ 9. [9탄 초등 3D 정식 농구 (5대5)](https://dkswlals2007-debug.github.io/ryongs-playbook/basketball_3d_board.html) (`basketball_3d_board.html`) — 5대5 · 28m×15m · 5호공
 
-10. [10탄 초등 3D 플라잉디스크 (얼티미트)](https://www.google.com/search?q=https%3A%2F%2Fdkswlals2007-debug.github.io%2Fryongs-playbook%2Fultimate_3d_board.html) (`ultimate_3d_board.html`) — 7대7 · 75m×37m · 스톨 10초
+10. [10탄 초등 3D 플라잉디스크 (얼티미트)](https://dkswlals2007-debug.github.io/ryongs-playbook/ultimate_3d_board.html) (`ultimate_3d_board.html`) — 7대7 · 75m×37m · 스톨 10초
 
-11. [11탄 초등 3D 8인제 축구](https://www.google.com/search?q=https%3A%2F%2Fdkswlals2007-debug.github.io%2Fryongs-playbook%2Fsoccer8_3d_board.html) (`soccer8_3d_board.html`) — 8대8 · 64m×48m · KFA 초등 8인제
+11. [11탄 초등 3D 8인제 축구](https://dkswlals2007-debug.github.io/ryongs-playbook/soccer8_3d_board.html) (`soccer8_3d_board.html`) — 8대8 · 64m×48m · KFA 초등 8인제
 
-12. [12탄 초등 3D 족구](https://www.google.com/search?q=https%3A%2F%2Fdkswlals2007-debug.github.io%2Fryongs-playbook%2Fjokgu_3d_board.html) (`jokgu_3d_board.html`) — 4대4 · 13m×5.5m · 네트 90cm
+12. [12탄 초등 3D 족구](https://dkswlals2007-debug.github.io/ryongs-playbook/jokgu_3d_board.html) (`jokgu_3d_board.html`) — 4대4 · 13m×5.5m · 네트 90cm
 
 ## 이용 허락 조건 및 권리 안내 (CC BY-NC-SA 4.0)
 
@@ -69,8 +69,8 @@
 
   * 본 저장소의 GitHub 커밋(Commit) 이력은 최초 공개 시점을 입증하는 선행 공개 기록이며, 무단 도용 또는 표절 출품이 확인될 경우 「저작권법」·「부정경쟁방지법」상 법적 조치와 더불어 해당 대회 주최·심사 기관에 선행 공개물 도용 이의제기(심사 제외·입상 취소 요청)를 진행할 수 있습니다.
 
-&lt;details&gt;
-&lt;summary&gt;&lt;strong&gt;상세 법적 분석 펼쳐보기 (대한민국 저작권법 · 아이디어 권한 · 부정경쟁방지법 · AI 협업 기준)&lt;/strong&gt;&lt;/summary&gt;
+<details>
+<summary><strong>상세 법적 분석 펼쳐보기 (대한민국 저작권법 · 아이디어 권한 · 부정경쟁방지법 · AI 협업 기준)</strong></summary>
 
 ### 1. 저작권의 보호 대상과 귀속 (대한민국 저작권법 기준)
 
@@ -112,7 +112,7 @@
 
 * 문화체육관광부·한국저작권위원회의 **「생성형 AI 저작권 안내서」** 법리에 따라, 단순 AI 산출물 자체가 아닌 **제작자가 기획·프롬프트 설계·코드 수정·검수·재배열 과정에서 투입한 인간의 창작적 기여 부분**과 12개 종목 콘텐츠를 체계적으로 선별·배열한 **편집저작물 전체**에 대해 제작자의 저작권이 성립합니다.
 
-&lt;/details&gt;
+</details>
 
 ## 제3자 오픈소스 라이브러리 고지
 

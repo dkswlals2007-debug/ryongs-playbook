@@ -2361,7 +2361,8 @@
       );
       camera.lookAt(camState.target);
 
-      updateSceneAtTime(playTime);
+      if (isPlaying) window.__ryongManualPos = false;
+      if (!window.__ryongManualPos) updateSceneAtTime(playTime);
       renderer.render(scene, camera);
     }
 
@@ -2847,6 +2848,341 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadCustomTactics();
       initThree();
+
+      // === [룡쌤의 플레이북] 개별 선수·공 직접 드래그 이동 모드 (전자칠판·태블릿 최적화) ===
+      (function initRyongDirectDrag() {
+        if (window.__ryongDragInitDone) return;
+        window.__ryongDragInitDone = true;
+        window.__ryongMoveMode = false;
+
+        const orbitBtn = document.querySelector('[data-tool="orbit"]');
+        if (!orbitBtn || !orbitBtn.parentNode) return;
+
+        // 1. 툴바에 '선수 이동' 버튼 추가
+        const moveBtn = document.createElement('button');
+        moveBtn.type = 'button';
+        moveBtn.id = 'btnRyongMove';
+        moveBtn.title = '선수나 공을 직접 드래그해 배치 (재생·초기화 시 원위치)';
+        moveBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition cursor-pointer select-none';
+        moveBtn.innerHTML = '<span>✋ 선수 이동</span>';
+        orbitBtn.insertAdjacentElement('afterend', moveBtn);
+
+        let __ryongInternalClick = false;
+        window.__ryongManualPos = false;
+
+        // 초기화·전술 선택·타임라인 조작 시 수동 배치 해제하여 원래 전술 대형으로 복귀
+        document.addEventListener('click', (ev) => {
+          const el = ev.target && ev.target.closest ? ev.target.closest('button, [data-tactic], .tactic-card, .tactic-item') : null;
+          if (!el || el.id === 'btnRyongMove') return;
+          const idLow = (el.id || '').toLowerCase();
+          const txtLow = (el.textContent || '').trim();
+          if (
+            idLow.includes('reset') || idLow.includes('replay') || idLow.includes('restart') ||
+            txtLow.includes('초기화') || txtLow.includes('다시') ||
+            el.classList.contains('tactic-card') || el.classList.contains('tactic-item') || el.hasAttribute('data-tactic')
+          ) {
+            window.__ryongManualPos = false;
+          }
+        }, true);
+        document.addEventListener('input', (ev) => {
+          if (ev.target && ev.target.type === 'range') window.__ryongManualPos = false;
+        }, true);
+
+        const setMoveMode = (active) => {
+          window.__ryongMoveMode = !!active;
+          if (active) {
+            // 2D 판서 오버레이를 비활성화하기 위해 orbit 도구로 내부 전환
+            if (orbitBtn) {
+              __ryongInternalClick = true;
+              try { orbitBtn.click(); } finally { __ryongInternalClick = false; }
+            }
+            window.__ryongMoveMode = true;
+            moveBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border border-amber-500 bg-amber-500 text-white shadow-sm transition cursor-pointer select-none';
+            if (renderer && renderer.domElement) {
+              renderer.domElement.style.cursor = 'grab';
+              renderer.domElement.style.touchAction = 'none';
+            }
+          } else {
+            moveBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition cursor-pointer select-none';
+            if (renderer && renderer.domElement) {
+              renderer.domElement.style.cursor = '';
+            }
+            if (dragRing) dragRing.visible = false;
+          }
+        };
+
+        moveBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setMoveMode(!window.__ryongMoveMode);
+        });
+
+        // 다른 도구(3D 회전·펜·화살표·구역) 클릭 시 선수 이동 모드 자동 해제
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (__ryongInternalClick) return;
+            if (window.__ryongMoveMode) setMoveMode(false);
+          }, true);
+        });
+
+        // 2. 드래그 선택 강조 링 (3D 코트 바닥 표시)
+        const dragRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.42, 0.58, 28),
+          new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0.92 })
+        );
+        dragRing.rotation.x = -Math.PI / 2;
+        dragRing.position.y = 0.04;
+        dragRing.visible = false;
+        if (typeof scene !== 'undefined' && scene) scene.add(dragRing);
+
+        const raycaster = new THREE.Raycaster();
+        const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+        const ndc = new THREE.Vector2();
+        const hitPt = new THREE.Vector3();
+        let activeDrag = null; // { obj, isBall, baseY }
+        const bounds = { maxX: 15.5, maxZ: 8.8 };
+        const hitRadius = 1.65;
+
+        const getGroundPoint = (clientX, clientY) => {
+          const dom = renderer.domElement;
+          const rect = dom.getBoundingClientRect();
+          ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+          ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(ndc, camera);
+          return raycaster.ray.intersectPlane(floorPlane, hitPt) ? hitPt.clone() : null;
+        };
+
+        const attachListeners = () => {
+          if (!renderer || !renderer.domElement) return;
+          const dom = renderer.domElement;
+
+          dom.addEventListener('pointerdown', (e) => {
+            if (!window.__ryongMoveMode) return;
+            const pt = getGroundPoint(e.clientX, e.clientY);
+            if (!pt) return;
+
+            const playerList = (Object.values(playerMeshes)).filter(Boolean);
+            const ballObj = ballMesh;
+
+            // 1) 직접 3D 메시 Raycast (중계 시점 등에서 정확한 터치 지원)
+            let chosen = null;
+            let chosenIsBall = false;
+            const allTargets = ballObj ? [...playerList, ballObj] : [...playerList];
+            const hits = raycaster.intersectObjects(allTargets, true);
+            if (hits.length > 0) {
+              let curr = hits[0].object;
+              while (curr) {
+                if (ballObj && curr === ballObj) { chosen = ballObj; chosenIsBall = true; break; }
+                if (playerList.includes(curr)) { chosen = curr; chosenIsBall = false; break; }
+                curr = curr.parent;
+              }
+            }
+
+            // 2) 바닥 투영 최근접 탐색 (전자칠판·태블릿 탑뷰 손가락 터치 보정)
+            if (!chosen) {
+              let bestDist = hitRadius;
+              if (ballObj) {
+                const bd = Math.hypot(ballObj.position.x - pt.x, ballObj.position.z - pt.z);
+                if (bd < bestDist) { bestDist = bd; chosen = ballObj; chosenIsBall = true; }
+              }
+              for (const pl of playerList) {
+                const d = Math.hypot(pl.position.x - pt.x, pl.position.z - pt.z);
+                if (d < bestDist) { bestDist = d; chosen = pl; chosenIsBall = false; }
+              }
+            }
+
+            if (!chosen) return;
+
+            // 드래그 시작: 카메라 회전 차단 & 재생 중이면 자동 일시정지
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if (isPlaying) {
+              const pBtn = document.querySelector('#btn-play');
+              if (pBtn) pBtn.click();
+            }
+
+            window.__ryongManualPos = true;
+            activeDrag = {
+              obj: chosen,
+              isBall: chosenIsBall,
+              baseY: chosenIsBall ? Math.max(0.28, chosen.position.y) : 0
+            };
+            dragRing.position.set(chosen.position.x, 0.04, chosen.position.z);
+            dragRing.visible = true;
+            dom.style.cursor = 'grabbing';
+            try { dom.setPointerCapture(e.pointerId); } catch (_) {}
+          }, { capture: true, passive: false });
+
+          dom.addEventListener('pointermove', (e) => {
+            if (!window.__ryongMoveMode || !activeDrag) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            const pt = getGroundPoint(e.clientX, e.clientY);
+            if (!pt) return;
+            const nx = Math.max(-bounds.maxX, Math.min(bounds.maxX, pt.x));
+            const nz = Math.max(-bounds.maxZ, Math.min(bounds.maxZ, pt.z));
+            activeDrag.obj.position.x = nx;
+            activeDrag.obj.position.z = nz;
+            if (activeDrag.isBall) {
+              activeDrag.obj.position.y = activeDrag.baseY;
+              const sh = typeof ballShadow !== 'undefined' ? ballShadow : null;
+              if (sh) { sh.position.x = nx; sh.position.z = nz; }
+              const ln = null;
+              if (ln && ln.geometry && ln.geometry.attributes && ln.geometry.attributes.position) {
+                const arr = ln.geometry.attributes.position.array;
+                arr[0] = nx; arr[2] = nz; arr[3] = nx; arr[4] = activeDrag.baseY; arr[5] = nz;
+                ln.geometry.attributes.position.needsUpdate = true;
+              }
+            }
+            dragRing.position.set(nx, 0.04, nz);
+            // 플로어볼·넷볼 등 HTML 라벨 오버레이 즉시 동기화
+            if (!activeDrag.isBall && typeof playerMeshes === 'object' && playerMeshes && typeof renderer !== 'undefined') {
+              const rect = renderer.domElement.getBoundingClientRect();
+              Object.keys(playerMeshes).forEach(pid => {
+                const lbl = document.getElementById('lbl_' + pid);
+                const pm = playerMeshes[pid];
+                if (lbl && pm && pm.position) {
+                  const v = new THREE.Vector3(pm.position.x, 1.95, pm.position.z).project(camera);
+                  lbl.style.left = ((v.x * 0.5 + 0.5) * rect.width) + 'px';
+                  lbl.style.top  = ((-v.y * 0.5 + 0.5) * rect.height) + 'px';
+                }
+              });
+            }
+          }, { capture: true, passive: false });
+
+          const endDrag = (e) => {
+            if (!activeDrag) return;
+            e.stopImmediatePropagation();
+            activeDrag = null;
+            dragRing.visible = false;
+            dom.style.cursor = window.__ryongMoveMode ? 'grab' : '';
+            try { if (dom.hasPointerCapture(e.pointerId)) dom.releasePointerCapture(e.pointerId); } catch (_) {}
+          };
+          dom.addEventListener('pointerup', endDrag, { capture: true });
+          dom.addEventListener('pointercancel', endDrag, { capture: true });
+        };
+
+        attachListeners();
+
+        // === [룡쌤의 플레이북] 📋 빈 작전판 모드 (자유 전술 지도 · 선수 이동 & 판서 전용) ===
+        window.__ryongBlankBoard = false;
+
+        const topCamBtn = document.querySelector('[data-cam="top"]');
+        const blankAnchor = topCamBtn || moveBtn;
+
+        const blankBtn = document.createElement('button');
+        blankBtn.type = 'button';
+        blankBtn.id = 'btnRyongBlankBoard';
+        blankBtn.title = '기본 선수와 공만 배치된 깨끗한 빈 작전판으로 전환';
+        blankBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-indigo-400/70 bg-indigo-950/85 text-indigo-200 hover:bg-indigo-800 hover:text-white shadow-sm transition cursor-pointer select-none';
+        blankBtn.innerHTML = '<span>📋 빈 작전판</span>';
+        blankAnchor.insertAdjacentElement('afterend', blankBtn);
+
+        const resetBlankBtn = document.createElement('button');
+        resetBlankBtn.type = 'button';
+        resetBlankBtn.id = 'btnRyongBlankReset';
+        resetBlankBtn.title = '빈 작전판 기본 대형으로 선수·공 재정렬';
+        resetBlankBtn.className = 'hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-bold border border-slate-500/70 bg-slate-900/90 text-slate-100 hover:bg-slate-700 shadow-sm transition cursor-pointer select-none';
+        resetBlankBtn.innerHTML = '<span>↺ 대형 정렬</span>';
+        blankBtn.insertAdjacentElement('afterend', resetBlankBtn);
+
+        const applyBlankFormation = () => {
+          
+          const posMap = {
+            b1: [-4.8, 0], b2: [-2.6, -4.4], b3: [-2.6, 4.4], b4: [-6.8, -3.2], b5: [-1.2, 0],
+            r1: [ 4.8, 0], r2: [ 2.6,  4.4], r3: [ 2.6,-4.4], r4: [ 6.8,  3.2], r5: [ 1.2, 0]
+          };
+          Object.keys(posMap).forEach(k => {
+            const m = playerMeshes[k];
+            if (!m) return;
+            m.position.set(posMap[k][0], 0, posMap[k][1]);
+            m.rotation.y = k.startsWith('b') ? Math.PI / 2 : -Math.PI / 2;
+          });
+          if (ballMesh) {
+            ballMesh.position.set(0, 0.16, 0);
+            if (typeof ballShadow !== 'undefined' && ballShadow) ballShadow.position.set(0, 0.02, 0);
+          }
+        
+          const tr = null;
+          if (tr) tr.visible = false;
+        };
+
+        let savedTitleText = null;
+        const setBlankBoardMode = (active) => {
+          window.__ryongBlankBoard = !!active;
+          const subEl = document.querySelector('#hud-subtitle');
+          const titleEl = document.querySelector('#hud-title');
+          const tr = null;
+
+          if (active) {
+            if (isPlaying) {
+              const pBtn = document.querySelector('#btn-play');
+              if (pBtn) pBtn.click();
+            }
+            window.__ryongManualPos = true;
+            applyBlankFormation();
+
+            blankBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-indigo-400 bg-indigo-600 text-white shadow-md transition cursor-pointer select-none';
+            blankBtn.innerHTML = '<span>📋 빈 작전판 ON</span>';
+            resetBlankBtn.classList.remove('hidden');
+
+            if (subEl) {
+              if (subEl.parentNode && subEl.parentNode.children.length <= 2) subEl.parentNode.style.visibility = 'hidden';
+              else subEl.style.visibility = 'hidden';
+            }
+            if (titleEl) {
+              if (savedTitleText === null) savedTitleText = titleEl.textContent;
+              titleEl.textContent = '📋 빈 작전판 (자유 전술 지도)';
+            }
+            setMoveMode(true);
+          } else {
+            blankBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-indigo-400/70 bg-indigo-950/85 text-indigo-200 hover:bg-indigo-800 hover:text-white shadow-sm transition cursor-pointer select-none';
+            blankBtn.innerHTML = '<span>📋 빈 작전판</span>';
+            resetBlankBtn.classList.add('hidden');
+            if (subEl) {
+              if (subEl.parentNode && subEl.parentNode.children.length <= 2) subEl.parentNode.style.visibility = '';
+              else subEl.style.visibility = '';
+            }
+            if (titleEl && savedTitleText !== null) {
+              titleEl.textContent = savedTitleText;
+              savedTitleText = null;
+            }
+            if (tr) tr.visible = true;
+            window.__ryongManualPos = false;
+            
+          if (typeof currentTactic !== 'undefined' && currentTactic && typeof selectTactic === 'function') selectTactic(currentTactic);
+        
+          }
+        };
+
+        blankBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setBlankBoardMode(!window.__ryongBlankBoard);
+        });
+
+        resetBlankBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          window.__ryongManualPos = true;
+          applyBlankFormation();
+        });
+
+        const playBtnRef = document.querySelector('#btn-play');
+        if (playBtnRef) {
+          playBtnRef.addEventListener('click', () => {
+            if (window.__ryongBlankBoard && !(isPlaying)) {
+              setBlankBoardMode(false);
+            }
+          }, true);
+        }
+        document.querySelectorAll('#tactic-list').forEach(el => {
+          el.addEventListener('click', () => {
+            if (window.__ryongBlankBoard) {
+              setBlankBoardMode(false);
+              setMoveMode(false);
+            }
+          }, true);
+        });
+      })();
+
       initEvents();
       renderRules('all');
       renderQuiz();
